@@ -9,6 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import org.mozilla.fenix.kako.KakoSlot
+import org.mozilla.fenix.kako.KakoTheme
 import org.mozilla.fenix.wallpapers.WallpaperTheme
 
 /**
@@ -62,18 +65,36 @@ data class TabStripColors(
 
         /** Returns the default [TabStripColors] instance. */
         @Composable
-        fun default() =
-            TabStripColors(
-                backgroundBrush = SolidColor(MaterialTheme.colorScheme.surface),
+        fun default(): TabStripColors {
+            // Fork: the 白い熊 火狐 tab strip draws its fills from the settable
+            // TAB_SELECTED / TAB_UNSELECTED slots on a TOOLBAR_FILL backdrop
+            // (tabs distinguish by traced borders, not fills).
+            KakoTheme.revision.intValue
+            val context = LocalContext.current
+            val upstream =
+                TabStripColors(
+                    backgroundBrush = SolidColor(MaterialTheme.colorScheme.surface),
+                    tabItemBackgroundColors =
+                        TabColors(
+                            activeColor = MaterialTheme.colorScheme.surface,
+                            inactiveColor = Color.Transparent,
+                        ),
+                    tabItemContentColors = defaultTabItemContentColors(),
+                    closeButtonColors = defaultCloseButtonColors(),
+                    addTabButtonColor = MaterialTheme.colorScheme.onSurface,
+                )
+            if (!KakoTheme.isEnabled(context)) {
+                return upstream
+            }
+            return upstream.copy(
+                backgroundBrush = SolidColor(Color(KakoTheme.color(context, KakoSlot.TOOLBAR_FILL))),
                 tabItemBackgroundColors =
                     TabColors(
-                        activeColor = MaterialTheme.colorScheme.surface,
-                        inactiveColor = Color.Transparent,
+                        activeColor = Color(KakoTheme.color(context, KakoSlot.TAB_SELECTED)),
+                        inactiveColor = Color(KakoTheme.color(context, KakoSlot.TAB_UNSELECTED)),
                     ),
-                tabItemContentColors = defaultTabItemContentColors(),
-                closeButtonColors = defaultCloseButtonColors(),
-                addTabButtonColor = MaterialTheme.colorScheme.onSurface,
             )
+        }
 
         /**
          * Returns the [TabStripColors] used when the tab strip is drawn directly over a universal edge-to-edge
