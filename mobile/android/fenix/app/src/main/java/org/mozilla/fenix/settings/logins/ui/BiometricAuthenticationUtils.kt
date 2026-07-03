@@ -25,6 +25,7 @@ import mozilla.components.ui.widgets.withCenterAlignedButtons
 import org.mozilla.fenix.R
 import org.mozilla.fenix.ext.components
 import org.mozilla.fenix.ext.secure
+import org.mozilla.fenix.kako.showKako
 import org.mozilla.fenix.settings.biometric.BiometricPromptFeature
 import org.mozilla.fenix.settings.biometric.ext.isDeviceLockSetUp
 
@@ -212,7 +213,7 @@ private fun showPinDialogWarning(
             }
             create().withCenterAlignedButtons()
         }
-        .show()
+        .showKako()
         .secure(activity)
     activity.components.settings.incrementSecureWarningCount()
 }
