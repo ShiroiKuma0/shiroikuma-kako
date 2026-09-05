@@ -69,7 +69,6 @@ import org.mozilla.fenix.components.llm.Llm
 import org.mozilla.fenix.components.llm.ext.accessTokenProvider
 import org.mozilla.fenix.components.menu.MenuCustomizationRepository
 import org.mozilla.fenix.components.menu.configuration.BrowserMenuConfiguration
-import org.mozilla.fenix.components.metrics.MetricsMiddleware
 import org.mozilla.fenix.components.tabs.DefaultTabRepository
 import org.mozilla.fenix.crashes.CrashReportingAppMiddleware
 import org.mozilla.fenix.crashes.SettingsCrashReportCache
@@ -90,10 +89,8 @@ import org.mozilla.fenix.home.blocklist.BlocklistHandler
 import org.mozilla.fenix.home.blocklist.BlocklistMiddleware
 import org.mozilla.fenix.home.collections.migration.CollectionsMigrationRepository
 import org.mozilla.fenix.home.collections.migration.DefaultCollectionsMigrationRepository
-import org.mozilla.fenix.home.middleware.HomeTelemetryMiddleware
 import org.mozilla.fenix.home.setup.store.DefaultSetupChecklistRepository
 import org.mozilla.fenix.home.setup.store.SetupChecklistPreferencesMiddleware
-import org.mozilla.fenix.home.setup.store.SetupChecklistTelemetryMiddleware
 import org.mozilla.fenix.ipprotection.store.DefaultIPProtectionPromptRepository
 import org.mozilla.fenix.listentopage.ListenToPageAIControlFeature
 import org.mozilla.fenix.messaging.state.MessagingMiddleware
@@ -248,7 +245,7 @@ class Components(
     }
 
     val analytics by lazy {
-        Analytics(context, settings, nimbus, performance.visualCompletenessQueue, buildMetadata)
+        Analytics(context, settings, nimbus, buildMetadata)
     }
 
     val remoteSettingsService = lazy {
@@ -351,10 +348,6 @@ class Components(
                             performance.visualCompletenessQueue,
                         ),
                         MessagingMiddleware(controller = nimbus.messaging),
-                        MetricsMiddleware(
-                            metrics = analytics.metrics,
-                            nimbusEventStore = nimbus.events,
-                        ),
                         CrashReportingAppMiddleware(
                             CrashMiddleware(
                                 cache = SettingsCrashReportCache(settings),
@@ -362,10 +355,8 @@ class Components(
                                 currentTimeInMillis = currentTimeMillis,
                             )
                         ),
-                        HomeTelemetryMiddleware(),
-                        SetupChecklistPreferencesMiddleware(DefaultSetupChecklistRepository(context, settings)),
-                        SetupChecklistTelemetryMiddleware(),
-                        ReviewPromptMiddleware(
+                                SetupChecklistPreferencesMiddleware(DefaultSetupChecklistRepository(context, settings)),
+                                ReviewPromptMiddleware(
                                 continuousOnboardingInProgress = {
                                     settings.continuousOnboardingFeatureEnabled &&
                                         !settings.continuousOnboardingCompleted
@@ -442,7 +433,6 @@ class Components(
             browserStoreProvider = DefaultDistributionBrowserStoreProvider(core.store),
             distributionProviderChecker = DefaultDistributionProviderChecker(context),
             distributionSettings = DefaultDistributionSettings(settings),
-            metricController = analytics.metrics,
         )
     }
 
