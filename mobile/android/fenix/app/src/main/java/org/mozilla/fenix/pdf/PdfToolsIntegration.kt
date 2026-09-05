@@ -35,8 +35,6 @@ import mozilla.components.browser.state.store.BrowserStore
 import mozilla.components.compose.base.theme.layout.AcornWindowSize
 import mozilla.components.support.base.feature.LifecycleAwareFeature
 import mozilla.components.support.ktx.android.view.ImeInsetsSynchronizer
-import mozilla.telemetry.glean.private.NoExtras
-import org.mozilla.fenix.GleanMetrics.PdfViewer
 import org.mozilla.fenix.R
 import org.mozilla.fenix.components.share.tryDispatchPdfShareAction
 import org.mozilla.fenix.pdf.ui.PdfTools
@@ -232,15 +230,11 @@ class PdfToolsIntegration(
     /** Opens the dialog for adding a signature to the PDF. */
     internal fun handleSignClick() {
         isSigning = true
-        PdfViewer.signTapped.record(NoExtras())
     }
 
     /** Erases the signature that was typed. */
     internal fun handleSignClearClick() {
         signature.clearText()
-        PdfViewer.signDialogClearTapped.record(
-            PdfViewer.SignDialogClearTappedExtra(signatureType = SignatureType.Typed.telemetryName)
-        )
     }
 
     /** Adds the typed signature to the PDF and closes the dialog. */
@@ -249,18 +243,8 @@ class PdfToolsIntegration(
             return
         }
 
-        PdfViewer.signDialogAddTapped.record(
-            PdfViewer.SignDialogAddTappedExtra(signatureType = SignatureType.Typed.telemetryName)
-        )
-
         val engineSession = currentSession?.engineState?.engineSession
         if (engineSession == null) {
-            PdfViewer.signDialogAddFailure.record(
-                PdfViewer.SignDialogAddFailureExtra(
-                    reason = SignatureFailure.NoEngineSession.telemetryName,
-                    signatureType = SignatureType.Typed.telemetryName,
-                )
-            )
             dismissSignatureDialog()
             return
         }
@@ -284,20 +268,11 @@ class PdfToolsIntegration(
         engineSession.addSignatureToPdf(
             text = signature.text.toString(),
             onResult = {
-                PdfViewer.signDialogAddCompleted.record(
-                    PdfViewer.SignDialogAddCompletedExtra(signatureType = SignatureType.Typed.telemetryName)
-                )
                 if (isAddingSignature) {
                     dismissSignatureDialog()
                 }
             },
             onException = {
-                PdfViewer.signDialogAddFailure.record(
-                    PdfViewer.SignDialogAddFailureExtra(
-                        reason = SignatureFailure.EngineError.telemetryName,
-                        signatureType = SignatureType.Typed.telemetryName,
-                    )
-                )
                 if (isAddingSignature) {
                     dismissSignatureDialog()
                 }
@@ -312,9 +287,6 @@ class PdfToolsIntegration(
         } else {
             dismissSignatureDialog()
         }
-        PdfViewer.signDialogCloseTapped.record(
-            PdfViewer.SignDialogCloseTappedExtra(signatureType = SignatureType.Typed.telemetryName)
-        )
     }
 
     /** Clears out the state if the user navigates away. */
@@ -335,7 +307,6 @@ class PdfToolsIntegration(
 
     /** Saves the PDF the selected tab is displaying to the device. */
     internal fun handleDownloadClick() {
-        PdfViewer.downloadTapped.record(NoExtras())
         currentSession?.id?.let {
             browserStore.dispatch(EngineAction.SaveToPdfAction(it))
         }
@@ -343,7 +314,6 @@ class PdfToolsIntegration(
 
     /** Prints the PDF the selected tab is displaying. */
     internal fun handlePrintClick() {
-        PdfViewer.printTapped.record(NoExtras())
         currentSession?.id?.let {
             browserStore.dispatch(EngineAction.PrintContentAction(it))
         }
@@ -351,7 +321,6 @@ class PdfToolsIntegration(
 
     /** Shares the PDF the selected tab is displaying. */
     internal fun handleShareClick() {
-        PdfViewer.shareTapped.record(NoExtras())
         val tab = currentSession ?: return
         browserStore.tryDispatchPdfShareAction(tabId = tab.id, url = tab.content.url)
     }
