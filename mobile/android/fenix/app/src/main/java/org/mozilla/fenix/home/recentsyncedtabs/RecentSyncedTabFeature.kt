@@ -5,7 +5,6 @@
 package org.mozilla.fenix.home.recentsyncedtabs
 
 import android.content.Context
-import android.os.SystemClock
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +28,6 @@ import mozilla.components.service.fxa.store.SyncStore
 import mozilla.components.service.fxa.sync.SyncReason
 import mozilla.components.support.base.feature.LifecycleAwareFeature
 import mozilla.components.support.ktx.kotlin.tryGetHostFromUrl
-import org.mozilla.fenix.GleanMetrics.RecentSyncedTabs
 import org.mozilla.fenix.components.AppStore
 import org.mozilla.fenix.components.appstate.AppAction
 
@@ -58,7 +56,6 @@ class RecentSyncedTabFeature(
     private val currentTimeMillis: () -> Long = { System.currentTimeMillis() },
 ) : LifecycleAwareFeature {
 
-    private var syncStartMillis: Long? = null
     private var lastSyncedTabs: List<RecentSyncedTab>? = null
 
     override fun start() {
@@ -109,9 +106,6 @@ class RecentSyncedTabFeature(
     }
 
     private fun dispatchLoading() {
-        // TODO(bug 2103545): Avoid Glean's start/stopAndAccumulate API here, because it crashes when this runs
-        // before Glean init. Switch back once Glean's timers are safe to use before init.
-        syncStartMillis = SystemClock.uptimeMillis()
         if (appStore.state.recentSyncedTabState == RecentSyncedTabState.None) {
             appStore.dispatch(AppAction.RecentSyncedTabStateChange(RecentSyncedTabState.Loading))
         }
@@ -172,7 +166,6 @@ class RecentSyncedTabFeature(
         if (syncedTabs.isEmpty()) {
             appStore.dispatch(AppAction.RecentSyncedTabStateChange(RecentSyncedTabState.None))
         } else {
-            recordMetrics(syncedTabs.first(), lastSyncedTabs?.first())
             appStore.dispatch(AppAction.RecentSyncedTabStateChange(RecentSyncedTabState.Success(syncedTabs)))
             lastSyncedTabs = syncedTabs
         }
@@ -184,19 +177,6 @@ class RecentSyncedTabFeature(
         }
     }
 
-    private fun recordMetrics(
-        tab: RecentSyncedTab,
-        lastSyncedTab: RecentSyncedTab?,
-    ) {
-        RecentSyncedTabs.recentSyncedTabShown[tab.deviceType.name.lowercase()].add()
-        syncStartMillis?.let {
-            RecentSyncedTabs.recentSyncedTabTimeToLoad.accumulateSingleSample(SystemClock.uptimeMillis() - it)
-            syncStartMillis = null
-        }
-        if (tab == lastSyncedTab) {
-            RecentSyncedTabs.latestSyncedTabIsStale.add()
-        }
-    }
 
     private suspend fun isSyncedTabsEngineEnabled(): Boolean =
         withContext(ioDispatcher) {

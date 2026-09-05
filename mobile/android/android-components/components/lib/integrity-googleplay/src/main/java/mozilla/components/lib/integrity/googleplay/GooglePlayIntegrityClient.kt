@@ -15,7 +15,6 @@ import kotlinx.coroutines.withTimeout
 import mozilla.components.concept.integrity.IntegrityClient
 import mozilla.components.concept.integrity.IntegrityToken
 import mozilla.components.concept.integrity.RequestHashProvider
-import mozilla.components.lib.integrity.googleplay.GleanMetrics.Integrity
 import mozilla.components.lib.integrity.googleplay.ext.prepare
 
 /**
@@ -173,12 +172,6 @@ internal constructor(
                 }
             } catch (_: TimeoutCancellationException) {}
 
-            Integrity.warmedUp.record(
-                Integrity.WarmedUpExtra(
-                    success = tokenProvider?.isSuccess == true,
-                    durationMs = (currentTimeMillis() - start).toInt(),
-                )
-            )
         }
         return tokenProvider?.isSuccess == true
     }
@@ -223,13 +216,7 @@ internal constructor(
                 }
             }
             .also { result ->
-                Integrity.tokenRequest.record(
-                    Integrity.TokenRequestExtra(
-                        retries = retries,
-                        requestSuccess = result.isSuccess,
-                        consumer = consumer.value,
-                    )
-                )
+
             }
     }
 

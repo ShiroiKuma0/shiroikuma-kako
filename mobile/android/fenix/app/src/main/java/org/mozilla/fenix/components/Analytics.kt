@@ -8,31 +8,18 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import androidx.work.WorkManager
 import mozilla.components.lib.crash.CrashReporter
 import mozilla.components.lib.crash.runtimetagproviders.BuildRuntimeTagProvider
 import mozilla.components.lib.crash.runtimetagproviders.EnvironmentRuntimeProvider
 import mozilla.components.lib.crash.runtimetagproviders.ExperimentDataRuntimeTagProvider
 import mozilla.components.lib.crash.runtimetagproviders.VersionInfoProvider
 import mozilla.components.lib.crash.service.CrashReporterService
-import mozilla.components.lib.crash.service.GleanCrashReporterService
 import mozilla.components.lib.crash.service.socorro.MozillaSocorroService
 import mozilla.components.lib.crash.store.CrashReportOption
-import mozilla.components.support.utils.Browsers
 import mozilla.components.support.utils.BuildMetadata
-import mozilla.components.support.utils.RunWhenReadyQueue
 import mozilla.components.support.utils.ext.packageManagerCompatHelper
 import org.mozilla.fenix.HomeActivity
 import org.mozilla.fenix.R
-import org.mozilla.fenix.components.metrics.DefaultMetricsStorage
-import org.mozilla.fenix.components.metrics.FirstSessionMetricsService
-import org.mozilla.fenix.components.metrics.GleanMetricsService
-import org.mozilla.fenix.components.metrics.GleanProfileIdPreferenceStore
-import org.mozilla.fenix.components.metrics.GleanUsageReportingMetricsService
-import org.mozilla.fenix.components.metrics.InstallReferrerMetricsService
-import org.mozilla.fenix.components.metrics.InstallationMetricsService
-import org.mozilla.fenix.components.metrics.MetricController
-import org.mozilla.fenix.components.metrics.MetricsStorage
 import org.mozilla.fenix.crashes.CrashFactCollector
 import org.mozilla.fenix.crashes.NimbusExperimentDataProvider
 import org.mozilla.fenix.crashes.ReleaseRuntimeTagProvider
@@ -44,12 +31,14 @@ import org.mozilla.geckoview.BuildConfig.MOZ_APP_VENDOR
 import org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION
 import org.mozilla.geckoview.BuildConfig.MOZ_UPDATE_CHANNEL
 
-/** Component group for all functionality related to analytics e.g. crash reporting and telemetry. */
+/**
+ * Component group for crash reporting. 白い熊 火狐 collects no telemetry, so there is no
+ * metrics controller here.
+ */
 class Analytics(
     private val context: Context,
     private val settings: Settings,
     private val nimbusComponents: NimbusComponents,
-    private val runWhenReadyQueue: RunWhenReadyQueue,
     val buildMetadata: BuildMetadata,
 ) {
     val crashReporter: CrashReporter by lazy {
@@ -86,28 +75,11 @@ class Analytics(
                 crashReportingIntentFlags,
             )
 
-        val gleanServerEndpoint =
-            if (Config.channel.isNightlyOrDebug) {
-                // for testing, if custom glean server url is set in the secret menu, use it to initialize Glean
-                getCustomGleanServerUrlIfAvailable(context)
-            } else {
-                null
-            }
-
         CrashReporter(
             context = context,
             services = services,
-            telemetryServices =
-                listOf(
-                    GleanCrashReporterService(
-                        context,
-                        appChannel = MOZ_UPDATE_CHANNEL,
-                        appVersion = MOZ_APP_VERSION,
-                        appBuildId = MOZ_APP_BUILDID,
-                        isUploadEnabled = settings.isTelemetryEnabled,
-                        serverEndpoint = gleanServerEndpoint,
-                    )
-                ),
+            // 白い熊 火狐 ships without Glean, so there is no telemetry crash service.
+            telemetryServices = emptyList(),
             shouldPrompt = CrashReporter.Prompt.ALWAYS,
             promptConfiguration =
                 CrashReporter.PromptConfiguration(
@@ -133,31 +105,6 @@ class Analytics(
         CrashFactCollector(crashReporter)
     }
 
-    val metricsStorage: MetricsStorage by lazy {
-        DefaultMetricsStorage(
-            context = context,
-            settings = settings,
-            checkDefaultBrowser = { Browsers.isDefaultBrowser(context) },
-        )
-    }
-
-    val metrics: MetricController by lazy {
-        MetricController.create(
-            listOf(
-                GleanMetricsService(context),
-                FirstSessionMetricsService(context),
-                InstallReferrerMetricsService(context, settings),
-                GleanUsageReportingMetricsService(gleanProfileIdStore = GleanProfileIdPreferenceStore(context)),
-                InstallationMetricsService(runWhenReadyQueue, { WorkManager.getInstance(context) }),
-            ),
-            isDataTelemetryEnabled = { settings.isTelemetryEnabled },
-            isMarketingDataTelemetryEnabled = {
-                settings.isMarketingTelemetryEnabled && settings.hasMadeMarketingTelemetrySelection
-            },
-            isUsageTelemetryEnabled = { settings.isDailyUsagePingEnabled },
-            settings,
-        )
-    }
 }
 
 private val Context.versionInfoProvider: VersionInfoProvider

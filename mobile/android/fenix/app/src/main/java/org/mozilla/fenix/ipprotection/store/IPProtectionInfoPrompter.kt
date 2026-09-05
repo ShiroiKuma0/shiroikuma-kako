@@ -13,7 +13,6 @@ import mozilla.components.feature.ipprotection.store.state.Authorized
 import mozilla.components.feature.ipprotection.store.state.EligibilityStatus
 import mozilla.components.feature.ipprotection.store.state.IPProtectionState
 import mozilla.components.lib.state.helpers.AbstractBinding
-import org.mozilla.fenix.GleanMetrics.Vpn
 import org.mozilla.fenix.components.AppStore
 import org.mozilla.fenix.components.appstate.AppAction
 
@@ -61,7 +60,6 @@ class IPProtectionInfoPrompter(
             if (resetTime != null && repository.lastDataLimitNoticeCycleResetTime != resetTime) {
                 repository.lastDataLimitNoticeCycleResetTime = resetTime
 
-                Vpn.bandwidthLimitError.record()
                 appStore.dispatch(
                     action =
                         AppAction.IPProtectionSnackbarAction.ShowActionSettingsSnackbar(

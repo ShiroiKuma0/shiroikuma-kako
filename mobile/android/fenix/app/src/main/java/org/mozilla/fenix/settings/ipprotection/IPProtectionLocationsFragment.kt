@@ -21,7 +21,6 @@ import mozilla.components.feature.ipprotection.store.IPProtectionStore
 import mozilla.components.feature.ipprotection.store.state.Location
 import mozilla.components.lib.state.ext.observeAsComposableState
 import mozilla.components.support.base.feature.ViewBoundFeatureWrapper
-import org.mozilla.fenix.GleanMetrics.Vpn
 import org.mozilla.fenix.R
 import org.mozilla.fenix.components.components
 import org.mozilla.fenix.e2e.SystemInsetsPaddedFragment
@@ -83,7 +82,6 @@ class IPProtectionLocationsFragment : Fragment(), SystemInsetsPaddedFragment {
                 IPProtectionWarningBinding(
                     store = requireComponents.ipProtection.store,
                     proxyUnavailable = {
-                        Vpn.proxyUnavailable.record()
                         findNavController().navigate(HomeFragmentDirections.actionGlobalIpProtectionUnavailableDialog())
                     },
                 ),

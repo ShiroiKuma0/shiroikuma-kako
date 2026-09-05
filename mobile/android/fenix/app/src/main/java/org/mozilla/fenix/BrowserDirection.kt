@@ -38,5 +38,4 @@ enum class BrowserDirection(@param:IdRes val fragmentId: Int) {
     FromTranslationsDialogFragment(R.id.translationsDialogFragment),
     FromDownloadLanguagesPreferenceFragment(R.id.downloadLanguagesPreferenceFragment),
     FromWebCompatReporterFragment(R.id.webCompatReporterFragment),
-    FromGleanDebugToolsFragment(R.id.gleanDebugToolsFragment),
 }
