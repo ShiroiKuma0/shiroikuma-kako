@@ -16,7 +16,6 @@ import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
 import mozilla.components.support.locale.LocaleManager
 import mozilla.components.support.utils.ext.getParcelableCompat
-import org.mozilla.fenix.GleanMetrics.SearchWidget
 import org.mozilla.fenix.HomeActivity
 import org.mozilla.fenix.IntentReceiverActivity
 import org.mozilla.fenix.ext.components
@@ -96,11 +95,6 @@ class VoiceSearchActivity : AppCompatActivity() {
                     },
                 )
             }
-        SearchWidget.voiceButton.record(
-            SearchWidget.VoiceButtonExtra(
-                widgetType = previousIntent?.getStringExtra(SearchWidgetIntents.EXTRA_WIDGET_TYPE)
-            )
-        )
 
         startForResult.launch(intentSpeech)
     }

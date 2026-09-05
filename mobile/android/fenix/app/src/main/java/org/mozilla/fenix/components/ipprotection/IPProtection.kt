@@ -66,7 +66,6 @@ class IPProtection(
                         lazyAppStore = lazyAppStore,
                         messages = snackbarMessages,
                     ),
-                    IPProtectionTelemetryMiddleware(),
                     IPProtectionPreferencesMiddleware(ipProtectionRepository),
                     IPProtectionLocationMiddleware(repository = DefaultIPProtectionLocationRepository(context)),
                     engineMiddleware,
