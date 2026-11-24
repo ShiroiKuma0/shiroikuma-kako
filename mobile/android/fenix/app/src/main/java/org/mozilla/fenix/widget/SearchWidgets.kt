@@ -8,8 +8,6 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
-import org.mozilla.fenix.GleanMetrics.Metrics
-import org.mozilla.fenix.GleanMetrics.SearchWidget
 import org.mozilla.fenix.ext.components
 import org.mozilla.fenix.utils.Settings
 import org.mozilla.fenix.widget.glance.CompactSearchBarWidgetReceiver
@@ -48,19 +46,11 @@ object SearchWidgets {
                 }
                 .toMap()
 
-        // Widgets already on the home screen before the IDs were first persisted are not recorded as added.
-        if (settings.searchWidgetIds.isNotEmpty() || !settings.searchWidgetInstalled) {
-            widgetTypesById
-                .filterKeys { it !in settings.searchWidgetIds }
-                .values
-                .forEach { SearchWidget.widgetAdded.record(SearchWidget.WidgetAddedExtra(widgetType = it)) }
-        }
         settings.searchWidgetIds = widgetTypesById.keys
 
         val installed = widgetTypesById.isNotEmpty()
         if (settings.searchWidgetInstalled != installed) {
             settings.searchWidgetInstalled = installed
-            Metrics.searchWidgetInstalled.set(installed)
         }
     }
 }

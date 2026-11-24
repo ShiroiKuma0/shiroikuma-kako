@@ -29,7 +29,6 @@ import org.mozilla.fenix.ipprotection.store.FenixIPProtectionEligibilityStorage
 import org.mozilla.fenix.ipprotection.store.IPProtectionPreferencesMiddleware
 import org.mozilla.fenix.ipprotection.store.IPProtectionSnackbarMessages
 import org.mozilla.fenix.ipprotection.store.IPProtectionSnackbarMiddleware
-import org.mozilla.fenix.ipprotection.store.IPProtectionTelemetryMiddleware
 import org.mozilla.fenix.utils.Settings
 
 /**
