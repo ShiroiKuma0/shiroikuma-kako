@@ -73,9 +73,6 @@ import mozilla.components.support.utils.ext.getWindowInsets
 import mozilla.components.support.utils.ext.isLandscape
 import mozilla.components.support.utils.ext.pixelSizeFor
 import mozilla.components.support.utils.ext.top
-import mozilla.telemetry.glean.private.NoExtras
-import org.mozilla.fenix.GleanMetrics.CustomizeMenu
-import org.mozilla.fenix.GleanMetrics.Events
 import org.mozilla.fenix.HomeActivity
 import org.mozilla.fenix.R
 import org.mozilla.fenix.components.menu.compose.CustomizeMenuPopup
@@ -85,7 +82,6 @@ import org.mozilla.fenix.components.menu.configuration.BrowserMenuConfiguration
 import org.mozilla.fenix.components.menu.configuration.CustomTabMenuConfiguration
 import org.mozilla.fenix.components.menu.configuration.HomeMenuConfiguration
 import org.mozilla.fenix.components.menu.middleware.MenuMiddleware
-import org.mozilla.fenix.components.menu.middleware.MenuTelemetryMiddleware
 import org.mozilla.fenix.components.menu.middleware.ToolbarMenuHighlightMiddleware
 import org.mozilla.fenix.ext.components
 import org.mozilla.fenix.ext.isToolbarAtBottom
@@ -112,9 +108,6 @@ class MenuFragment : BottomSheetDialogFragment() {
     private val ipProtectionSnackbarBinding = ViewBoundFeatureWrapper<IPProtectionSnackbarBinding>()
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        if (args.accessPoint != MenuAccessPoint.Preview) {
-            Events.toolbarMenuVisible.record(NoExtras())
-        }
 
         return MenuBottomSheetDialog(requireContext(), theme).apply {
             setOnShowListener { setupBottomSheet(this) }
@@ -399,7 +392,6 @@ class MenuFragment : BottomSheetDialogFragment() {
                         host = DefaultMenuHost(findNavController()),
                         scope = viewLifecycleOwner.lifecycle.coroutineScope,
                     ),
-                    MenuTelemetryMiddleware(accessPoint = args.accessPoint),
                     ToolbarMenuHighlightMiddleware(
                         accessPoint = args.accessPoint,
                         isRestored = isRestored,
