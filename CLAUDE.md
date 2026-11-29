@@ -278,6 +278,33 @@ desktop product as a second step.
   "follow the system's language".
 - Check after a build: `unzip -p <app>/omni.ja res/multilocale.txt` prints `ja,en-US`.
 
+## What an adoption must run again (161.0+002, 2026-11-29)
+
+- **`tools/kako/gen_languages.py`** — the short list of the "App language" picker, written once.
+  It measures every language against upstream's strings and refuses to write when its table and
+  the measure disagree, so a language that crossed the four-fifths line is noticed. It writes
+  `app/kako-languages.txt` (which `app/build.gradle` cuts `SUPPORTED_LOCALE_ARRAY` down to),
+  `KakoLanguageTable.kt`, and the flag PNGs of both products (extracted from the system's Noto
+  Color Emoji font).
+- **`tools/kako/apply_toasts.py`** — points every `Toast.makeText(` at `ForkToast.makeText(`,
+  the drop-in through which a toast takes the toast roles; `--check` lists call sites upstream
+  has added since.
+- **Check the desktop UI page without a display**: a small Marionette test against the built
+  browser (`./mach marionette-test --headless <test>.py`, navigating to
+  `chrome://browser/content/kako/kako-ui.html`) reads the page's structure — sections, chips,
+  swatches, the language dialog. No screenshots.
+
+## Desktop additions of 161.0+002
+
+- The UI page exports and imports its own state (`KakoTheme.exportState` / `importState`): the
+  master switch, every stored role, section order and fold state, as one JSON file. The app
+  language is not in it; it is not the page's own.
+- Developer Tools and the PDF viewer's toolbar are fed from roles through
+  `kako-devtools.css` and `kako-pdf.css` (白い熊, 2026-11-29); the reader view's page keeps its
+  reading colours.
+- The fork's sheets are scoped with `regexp("about:(?!blank|srcdoc).*")`, never
+  `url-prefix("about:")`, which also matched documents of web pages.
+
 ## What the app-data backup covers (and the trap in it)
 
 `KakoExim.Cat` is the whole contract — **seventeen** categories, archive format

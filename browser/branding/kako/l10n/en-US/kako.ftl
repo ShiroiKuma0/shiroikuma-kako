@@ -66,6 +66,7 @@ kako-ui-role-changed =
     .title = Changed from its default
 kako-ui-role-pick =
     .title = Choose a colour
+    .aria-label = Choose a colour
 kako-ui-role-hex =
     .title = Colour value: #RRGGBB, or #RRGGBBAA with opacity
     .aria-label = Colour value
@@ -236,3 +237,66 @@ kako-role-badge-filled-text = Filled badge label
 kako-section-language = App language
 kako-ui-language-row = Language:
 kako-ui-language-system = System default
+
+## Export / Import -- a section of the UI page
+
+kako-section-exim = Export / Import
+kako-ui-export = Export…
+kako-ui-export-desc = Writes the colours you have set, the section order and the open sections to one file.
+kako-ui-import = Import…
+kako-ui-import-desc = Reads such a file and replaces what this page holds with it. The app language is not part of the file.
+kako-ui-export-title = Export 白い熊 火狐 UI
+kako-ui-import-title = Import 白い熊 火狐 UI
+kako-ui-file-filter = 白い熊 火狐 UI files
+# Variables:
+#   $path (string) - The full path of the file that was written.
+kako-ui-export-done = Exported to { $path }
+# Variables:
+#   $path (string) - The full path of the file that could not be written.
+kako-ui-export-failed = Could not write { $path }.
+kako-ui-import-done = Imported. The page will now be shown again.
+# Variables:
+#   $path (string) - The full path of the file that could not be read.
+kako-ui-import-unreadable = Could not read { $path }. It is not a JSON file.
+kako-ui-import-bad-format = This is not a 白い熊 火狐 UI file. Nothing was changed.
+kako-ui-import-bad-version = This file was written by a newer version. Nothing was changed.
+# Variables:
+#   $name (string) - The name of the colour role the file holds and this version does not know.
+kako-ui-import-bad-role = The file names a colour this version does not have: { $name }. Nothing was changed.
+# Variables:
+#   $name (string) - The name of the colour role whose value is not a colour.
+kako-ui-import-bad-colour = The value of { $name } is not a colour. Nothing was changed.
+kako-ui-import-bad-sections = The file’s list of sections is not valid. Nothing was changed.
+kako-ui-language-row-desc = The language of the browser’s own menus and pages. It applies at once.
+
+## The colour dialog of a role
+
+kako-ui-picker-presets =
+    .aria-label = Presets
+kako-ui-picker-hex = Value
+kako-ui-picker-invalid = Enter #RRGGBB, or #RRGGBBAA with opacity.
+kako-ui-picker-default = Default
+kako-ui-picker-ok = OK
+
+## Developer Tools -- a section of the UI page
+
+kako-section-devtools = Developer Tools
+kako-role-devtools-background = Ground
+kako-role-devtools-text = Text
+kako-role-devtools-text-secondary = Secondary text
+kako-role-devtools-toolbar = Toolbar ground
+kako-role-devtools-toolbar-text = Toolbar label
+kako-role-devtools-frame = Frame and splitter
+kako-role-devtools-selection = Selected row ground
+kako-role-devtools-selection-text = Selected row text
+kako-role-devtools-hover = Row under the pointer
+kako-role-devtools-icon = Icon
+kako-role-devtools-link = Link
+kako-role-devtools-syntax-blue = Syntax: blue
+kako-role-devtools-syntax-green = Syntax: green
+kako-role-devtools-syntax-red = Syntax: red and errors
+kako-role-devtools-syntax-orange = Syntax: orange and warnings
+kako-role-devtools-syntax-pink = Syntax: pink
+kako-role-devtools-syntax-purple = Syntax: purple
+kako-role-devtools-syntax-yellow = Syntax: yellow
+kako-role-devtools-syntax-comment = Syntax: comments

@@ -1,0 +1,70 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* 白い熊 火狐 -- the PDF viewer's own bars, fed from the colour roles.
+ *
+ * A USER sheet, registered by KakoTheme.sys.mjs. No colour is written here.
+ *
+ * The viewer (resource://pdf.js/web/viewer.html) paints its toolbar, sidebar,
+ * fields, menus and dialogs from variables its stylesheet declares on the
+ * root (toolkit/components/pdfjs/content/web/viewer.css). They are pointed at
+ * the roles of the things they are: the toolbar's, the sidebar's, the fields',
+ * the menus' and the dialogs'. The generated role sheet declares the roles for
+ * resource:// documents.
+ *
+ * The pages of the document are content and are not touched; only the ground
+ * they lie on takes the background role.
+ */
+
+@-moz-document url-prefix("resource://pdf.js/") {
+  :root {
+    --main-color: var(--kako-toolbar_label) !important;
+    --body-bg-color: var(--kako-background) !important;
+    --scrollbar-color: var(--kako-scrollbar_thumb) !important;
+    --scrollbar-bg-color: var(--kako-scrollbar_track) !important;
+    --toolbar-icon-bg-color: var(--kako-toolbar_icon) !important;
+    --toolbar-icon-hover-bg-color: var(--kako-toolbar_icon) !important;
+    --toolbar-bg-color: var(--kako-toolbar_fill) !important;
+    --toolbar-border-color: var(--kako-toolbar_separator) !important;
+    --sidebar-narrow-bg-color: var(--kako-sidebar_background) !important;
+    --sidebar-toolbar-bg-color: var(--kako-toolbar_fill) !important;
+    --button-hover-color: var(--kako-toolbar_button_hover) !important;
+    --button-hover-text-color: var(--kako-toolbar_label) !important;
+    --toggled-btn-color: var(--kako-toolbar_icon) !important;
+    --toggled-btn-text-color: var(--kako-toolbar_label) !important;
+    --toggled-btn-bg-color: var(--kako-toolbar_button_active) !important;
+    --toggled-hover-active-btn-color: var(--kako-toolbar_button_active) !important;
+    --dropdown-btn-bg-color: var(--kako-field_ground) !important;
+    --dropdown-btn-border: 1px solid var(--kako-field_frame) !important;
+    --separator-color: var(--kako-toolbar_separator) !important;
+    --field-color: var(--kako-field_text) !important;
+    --field-bg-color: var(--kako-field_ground) !important;
+    --field-border-color: var(--kako-field_frame) !important;
+    --doorhanger-bg-color: var(--kako-menu_background) !important;
+    --doorhanger-border-color: var(--kako-menu_border) !important;
+    --doorhanger-hover-color: var(--kako-menu_label) !important;
+    --doorhanger-separator-color: var(--kako-menu_divider) !important;
+  }
+
+  /* These are declared by the viewer on the element that uses them, not on
+   * the root, so they are set there too. */
+  .dialog {
+    --dialog-bg-color: var(--kako-dialog_background) !important;
+    --dialog-border-color: var(--kako-dialog_border) !important;
+  }
+
+  .treeView {
+    --treeitem-color: var(--kako-list_text) !important;
+    --treeitem-bg-color: var(--kako-list_hover) !important;
+    --treeitem-hover-color: var(--kako-list_text) !important;
+    --treeitem-selected-color: var(--kako-list_selected_text) !important;
+    --treeitem-selected-bg-color: var(--kako-list_selected) !important;
+  }
+
+  #viewsManager,
+  .sidebar {
+    --sidebar-bg-color: var(--kako-sidebar_background) !important;
+    --sidebar-border-color: var(--kako-sidebar_border) !important;
+  }
+}

@@ -34,8 +34,12 @@
  * properties --text-color or --border-color had it overridden, and every
  * <dialog> element on the web was painted in the dialog colours. Now that the
  * values are var(--kako-…), which only the fork's documents declare, an
- * unscoped rule would not even paint -- it would blank the site's value. */
-@-moz-document url-prefix("chrome://"), url-prefix("about:") {
+ * unscoped rule would not even paint -- it would blank the site's value.
+ *
+ * The about: part is a pattern that leaves out about:blank and about:srcdoc:
+ * those are what a web page's own frames are called, and a plain
+ * url-prefix("about:") styled the buttons, fields and headings inside them. */
+@-moz-document url-prefix("chrome://"), regexp("about:(?!blank|srcdoc).*") {
   :root {
     /* --- design-system tokens (the ones dialogs actually use) --- */
     --background-color-canvas: var(--kako-background) !important;
@@ -160,7 +164,7 @@
  * would restyle the checkboxes of every site 白い熊 visits.
  * ------------------------------------------------------------------------ */
 
-@-moz-document url-prefix("chrome://"), url-prefix("about:") {
+@-moz-document url-prefix("chrome://"), regexp("about:(?!blank|srcdoc).*") {
   :root {
     --kako-undecided-stroke: var(--kako-check_off);
     --kako-undecided-fill: color-mix(in srgb, var(--kako-check_on) 6%, transparent);
@@ -295,6 +299,12 @@
     background-image: radial-gradient(circle at 50%, var(--kako-check_mark) 3.5px, transparent 3.5px) !important;
   }
 
+}
+
+/* Dropdowns and text fields. Not in the Developer Tools, whose filter boxes
+ * and inline editors sit inside toolbars and tree rows: kako-devtools.css
+ * colours those without reshaping them. */
+@-moz-document regexp("chrome://(?!devtools/).*"), regexp("about:(?!blank|srcdoc|devtools-toolbox).*") {
   /* --- Dropdowns and text fields ------------------------------------------
    *
    * The same grammar one step further: a control at rest wears the dim ring,
@@ -385,6 +395,9 @@
     color: var(--kako-field_hint) !important;
   }
 
+}
+
+@-moz-document url-prefix("chrome://"), regexp("about:(?!blank|srcdoc).*") {
   /* Selected text, everywhere in the chrome and on about: pages -- not just in
    * the fields above, which is where this rule started. */
   ::selection {
@@ -529,7 +542,7 @@
  * tag selector has to name both.
  * ------------------------------------------------------------------------ */
 
-@-moz-document url-prefix("chrome://"), url-prefix("about:") {
+@-moz-document url-prefix("chrome://"), regexp("about:(?!blank|srcdoc).*") {
   moz-message-bar,
   notification-message {
     --message-bar-background-color: var(--kako-toast_background) !important;
@@ -552,7 +565,7 @@
  * a chosen row can be set apart from ordinary text on the UI page.
  * ------------------------------------------------------------------------ */
 
-@-moz-document url-prefix("chrome://"), url-prefix("about:") {
+@-moz-document url-prefix("chrome://"), regexp("about:(?!blank|srcdoc).*") {
   :is(h1, h2, h3) {
     color: var(--kako-text_heading) !important;
   }
@@ -575,5 +588,68 @@
   treechildren::-moz-tree-cell-text(selected),
   treechildren::-moz-tree-image(selected) {
     color: var(--kako-list_selected_text) !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Category lists: the navigation of Settings and of the add-ons manager, and
+ * the Library's left pane. Their icons were all one colour; each now takes the
+ * colour of what its row is about, from the menu icon roles, keyed by a word
+ * of the row's id as the menu rows are.
+ *
+ * moz-page-nav-button draws its icon inside its shadow root with currentColor.
+ * The host is given a local property, which inherits into the shadow tree,
+ * and the icon reads it.
+ * ------------------------------------------------------------------------ */
+
+@-moz-document url-prefix("chrome://"), regexp("about:(?!blank|srcdoc).*") {
+  moz-page-nav-button {
+    --kako-nav-icon: var(--kako-menu_icon_view);
+  }
+
+  moz-page-nav-button:is([id*="sync" i], [id*="update" i], [id*="recent" i], [id*="experimental" i]) {
+    --kako-nav-icon: var(--kako-menu_icon_connect);
+  }
+
+  moz-page-nav-button:is([id*="language" i], [id*="locale" i], [id*="dictionar" i], [id*="search" i], [id*="ai-" i]) {
+    --kako-nav-icon: var(--kako-menu_icon_message);
+  }
+
+  moz-page-nav-button:is([id*="password" i], [id*="account" i], [id*="accessibility" i]) {
+    --kako-nav-icon: var(--kako-menu_icon_contact);
+  }
+
+  moz-page-nav-button:is([id*="download" i], [id*="extension" i], [id*="plugin" i], [id*="discover" i]) {
+    --kako-nav-icon: var(--kako-menu_icon_share);
+  }
+
+  moz-page-nav-button:is([id*="privacy" i], [id*="permission" i]) {
+    --kako-nav-icon: var(--kako-menu_icon_block);
+  }
+
+  .page-nav-icon {
+    fill: var(--kako-nav-icon, currentColor) !important;
+  }
+
+  /* The Library's left pane: history, downloads and tags each in a colour of
+   * their own; bookmarks and their containers stay in the view role. */
+  #placesList > treechildren::-moz-tree-image(title) {
+    -moz-context-properties: fill, fill-opacity !important;
+    fill: var(--kako-menu_icon_view) !important;
+    fill-opacity: 1 !important;
+  }
+
+  #placesList > treechildren::-moz-tree-image(query, OrganizerQuery_history____v),
+  #placesList > treechildren::-moz-tree-image(title, query, dayContainer) {
+    fill: var(--kako-menu_icon_connect) !important;
+  }
+
+  #placesList > treechildren::-moz-tree-image(query, OrganizerQuery_downloads__v) {
+    fill: var(--kako-menu_icon_share) !important;
+  }
+
+  #placesList > treechildren::-moz-tree-image(title, query, tagContainer),
+  #placesList > treechildren::-moz-tree-image(query, OrganizerQuery_tags_______v) {
+    fill: var(--kako-menu_icon_message) !important;
   }
 }

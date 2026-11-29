@@ -41,13 +41,41 @@ const STATIC_SHEETS = [
   // page's own rules; a user sheet outranks author !important and does not
   // depend on which document about:newtab happens to load.
   "chrome://branding/content/kako-newtab-user.css",
+  // The Developer Tools and the PDF viewer's own bars: documents that paint
+  // themselves from variables of their own, pointed at roles here.
+  "chrome://branding/content/kako-devtools.css",
+  "chrome://branding/content/kako-pdf.css",
 ];
 
 // Web pages never see the variables: the declaring rule is confined to the
-// documents the fork styles.
+// documents the fork styles. The about: part is a pattern that leaves out
+// about:blank and about:srcdoc, which are what a web page's own frames are
+// called.
 const SCOPE =
-  '@-moz-document url-prefix("chrome://"), url-prefix("about:"), ' +
+  '@-moz-document url-prefix("chrome://"), ' +
+  'regexp("about:(?!blank|srcdoc).*"), ' +
   'url-prefix("resource://"), url-prefix("moz-extension://")';
+
+// The file the UI page exports and imports.
+const EXPORT_FORMAT = "shiroikuma-kako-ui";
+const EXPORT_VERSION = 1;
+
+// Words that say a prompt's accepting button deletes something. The one list,
+// English and Japanese; matched against the button's label and the prompt's
+// title, in lower case.
+const DELETE_WORDS = [
+  "delete",
+  "remove",
+  "clear",
+  "forget",
+  "uninstall",
+  "discard",
+  "削除",
+  "消去",
+  "取り除",
+  "アンインストール",
+  "破棄",
+];
 
 const L10N_BASE = "chrome://branding/content/l10n/";
 const L10N_LOCALES = ["en-US", "ja"];
@@ -87,6 +115,12 @@ const SECTIONS = Object.freeze(
     ["pages", "chrome://global/skin/icons/settings.svg", "section_base"],
     ["newtab", "chrome://browser/skin/new-tab.svg", "section_frame"],
     ["toasts", "chrome://global/skin/icons/lightbulb.svg", "section_flash"],
+    [
+      "devtools",
+      "chrome://global/skin/icons/performance.svg",
+      "section_frame",
+    ],
+    ["exim", "chrome://browser/skin/share.svg", "section_reach"],
     [
       "maintenance",
       "chrome://global/skin/icons/developer.svg",
@@ -262,6 +296,28 @@ const ROLE_TABLE = [
   ["badge_text", "toasts", "text"],
   ["badge_filled", "toasts", "accent"],
   ["badge_filled_text", "toasts", "text_on_accent"],
+
+  // Developer Tools. The syntax colours default to the colours that carry a
+  // meaning elsewhere, so that the palette stays one palette.
+  ["devtools_background", "devtools", "background"],
+  ["devtools_text", "devtools", "text"],
+  ["devtools_text_secondary", "devtools", "text_secondary"],
+  ["devtools_toolbar", "devtools", "background"],
+  ["devtools_toolbar_text", "devtools", "text"],
+  ["devtools_frame", "devtools", "mix(background,accent,0.7)"],
+  ["devtools_selection", "devtools", "list_selected"],
+  ["devtools_selection_text", "devtools", "list_selected_text"],
+  ["devtools_hover", "devtools", "list_hover"],
+  ["devtools_icon", "devtools", "accent"],
+  ["devtools_link", "devtools", "text_link"],
+  ["devtools_syntax_blue", "devtools", "menu_icon_contact"],
+  ["devtools_syntax_green", "devtools", "menu_icon_connect"],
+  ["devtools_syntax_red", "devtools", "menu_delete"],
+  ["devtools_syntax_orange", "devtools", "menu_icon_share"],
+  ["devtools_syntax_pink", "devtools", "menu_icon_block"],
+  ["devtools_syntax_purple", "devtools", "menu_icon_message"],
+  ["devtools_syntax_yellow", "devtools", "accent"],
+  ["devtools_syntax_comment", "devtools", "note"],
 ];
 
 const ROLES = Object.freeze(
@@ -337,6 +393,7 @@ export const KakoTheme = {
     Services.prefs.addObserver(PREF_BRANCH, this);
     Services.obs.addObserver(this, "webextension-langpack-startup");
     Services.obs.addObserver(this, "webextension-langpack-shutdown");
+    Services.obs.addObserver(this, "common-dialog-loaded");
   },
 
   observe(subject, topic, data) {
@@ -348,6 +405,10 @@ export const KakoTheme = {
       }
       return;
     }
+    if (topic == "common-dialog-loaded") {
+      this._markDestructive(subject);
+      return;
+    }
     let langpackId = subject?.wrappedJSObject?.langpack?.langpackId;
     if (!langpackId) {
       return;
@@ -356,6 +417,42 @@ export const KakoTheme = {
       this._registerShadow(langpackId);
     } else if (this._shadowSources.delete(langpackId)) {
       L10nRegistry.getInstance().removeSources(["kako-" + langpackId]);
+    }
+  },
+
+  // ----- prompts ---------------------------------------------------------
+
+  /*
+   * A prompt that deletes has nothing in its markup that says so: the
+   * accepting button is an ordinary one with a label. Its label and the
+   * prompt's title are read here, and where one of DELETE_WORDS is in them the
+   * button is marked kako-destructive, which kako-controls.css draws as the
+   * pill in the delete role. Window prompts and the ones inside a tab or a
+   * sub-dialog are the same document and send the same notification.
+   *
+   * @param {Window} win the window of commonDialog.xhtml
+   */
+  _markDestructive(win) {
+    try {
+      let doc = win?.document;
+      let button = doc?.getElementById("commonDialog")?.getButton?.("accept");
+      if (!button) {
+        return;
+      }
+      let text = [
+        button.label,
+        doc.title,
+        doc.getElementById("infoTitle")?.textContent,
+      ]
+        .filter(Boolean)
+        .join("\n")
+        .toLowerCase();
+      button.toggleAttribute(
+        "kako-destructive",
+        DELETE_WORDS.some(word => text.includes(word))
+      );
+    } catch (e) {
+      console.error("kako: failed to read a prompt's buttons", e);
     }
   },
 
@@ -566,6 +663,91 @@ export const KakoTheme = {
 
   resetOrder() {
     Services.prefs.clearUserPref(PREF_ORDER);
+  },
+
+  // ----- export and import ---------------------------------------------------
+
+  /*
+   * What the UI page holds, as one object for one JSON file: the master
+   * switch, every role that has a value of its own, the section order and the
+   * open sections. The app's language is not in it -- that is the browser's
+   * setting, not the page's.
+   */
+  exportState() {
+    let colors = {};
+    for (let role of ROLES) {
+      if (this.isSet(role.key)) {
+        colors[role.key] = toHex(this._stored(role.key));
+      }
+    }
+    let list = pref =>
+      Services.prefs.getStringPref(pref, "").split(",").filter(Boolean);
+    return {
+      format: EXPORT_FORMAT,
+      version: EXPORT_VERSION,
+      enabled: this.enabled,
+      colors,
+      sectionOrder: list(PREF_ORDER),
+      sectionsOpen: list(PREF_OPEN),
+    };
+  },
+
+  /*
+   * Checks a parsed file from top to bottom before anything is written, so
+   * that a file with one bad line changes nothing.
+   *
+   * @param {object} data
+   * @returns {string|null} why the file is refused -- "format", "version",
+   *   "role:<name>", "colour:<name>" or "sections" -- or null when it is good
+   */
+  checkState(data) {
+    if (
+      !data ||
+      typeof data != "object" ||
+      data.format !== EXPORT_FORMAT ||
+      typeof data.enabled != "boolean" ||
+      !data.colors ||
+      typeof data.colors != "object" ||
+      Array.isArray(data.colors)
+    ) {
+      return "format";
+    }
+    if (data.version !== EXPORT_VERSION) {
+      return "version";
+    }
+    for (let [key, value] of Object.entries(data.colors)) {
+      if (!ROLE_BY_KEY.has(key)) {
+        return "role:" + key;
+      }
+      if (typeof value != "string" || !parseHex(value)) {
+        return "colour:" + key;
+      }
+    }
+    let known = SECTIONS.map(section => section.key);
+    for (let list of [data.sectionOrder, data.sectionsOpen]) {
+      if (!Array.isArray(list) || list.some(key => !known.includes(key))) {
+        return "sections";
+      }
+    }
+    return null;
+  },
+
+  /*
+   * Replaces what the page holds with the file's. The caller has run
+   * checkState; a file that fails it throws here and writes nothing.
+   */
+  importState(data) {
+    let refused = this.checkState(data);
+    if (refused) {
+      throw new Error("kako: refused the file: " + refused);
+    }
+    this.resetAll();
+    for (let [key, value] of Object.entries(data.colors)) {
+      this.set(key, value);
+    }
+    Services.prefs.setStringPref(PREF_ORDER, data.sectionOrder.join(","));
+    Services.prefs.setStringPref(PREF_OPEN, data.sectionsOpen.join(","));
+    this.enabled = data.enabled;
   },
 
   // ----- the app's language -----------------------------------------------

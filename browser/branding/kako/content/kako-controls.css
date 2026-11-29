@@ -10,10 +10,11 @@
  * role, var(--kako-…), declared by the sheet KakoTheme generates.
  *
  * Scoped with @-moz-document because a user sheet applies to EVERY document,
- * web pages included.
+ * web pages included. The about: part leaves out about:blank and about:srcdoc,
+ * which are what a web page's own frames are called.
  */
 
-@-moz-document url-prefix("chrome://"), url-prefix("about:") {
+@-moz-document url-prefix("chrome://"), regexp("about:(?!blank|srcdoc).*") {
   /* --- Buttons: pills, never filled ---------------------------------------
    *
    * Every push button is an outlined pill with the ground showing through.
@@ -114,6 +115,12 @@
     --button-border-color-ghost: transparent !important;
   }
 
+}
+
+/* The pills themselves. Not in the Developer Tools: their toolbars are rows of
+ * small glyph and tab buttons that a pill deforms; kako-devtools.css styles
+ * the push buttons there. */
+@-moz-document regexp("chrome://(?!devtools/).*"), regexp("about:(?!blank|srcdoc|devtools-toolbox).*") {
   /* moz-button's visible box. Its type sits on the span itself. */
   .button-background:not([type~="ghost"], [type~="icon"], [type~="toolbar"], [type~="menuitem"], [type~="muted"]) {
     border-width: 1.25px !important;
@@ -154,7 +161,14 @@
     --urlbarview-border-radius: calc(var(--border-radius-medium) + 2px) !important;
   }
 
-  button:not(.text-link, .toggle-button, [id="main-button"], [id="chevron-button"]) {
+  :is(
+      button,
+      input:is([type="button"], [type="submit"], [type="reset"]),
+      .urlbarView-button:not(:empty, .urlbarView-button-menu),
+      .urlbarView-row span[role="button"]:not(:empty, .urlbarView-button-menu),
+      div.button:has(a.box-link-anchor),
+      toolbarbutton.panel-banner-item
+    ):not(.text-link, .toggle-button, [id="main-button"], [id="chevron-button"]) {
     appearance: none !important;
     border: var(--kako-pill-width, 1.25px) solid var(--kako-pill-frame, var(--kako-button_border)) !important;
     border-radius: 999px !important;
@@ -163,21 +177,49 @@
     font-weight: var(--kako-pill-weight, normal) !important;
   }
 
-  button:not(.text-link, .toggle-button, [id="main-button"], [id="chevron-button"]):not([disabled]):hover {
+  :is(
+      button,
+      input:is([type="button"], [type="submit"], [type="reset"]),
+      .urlbarView-button:not(:empty, .urlbarView-button-menu),
+      .urlbarView-row span[role="button"]:not(:empty, .urlbarView-button-menu),
+      div.button:has(a.box-link-anchor),
+      toolbarbutton.panel-banner-item
+    ):not(.text-link, .toggle-button, [id="main-button"], [id="chevron-button"]):not([disabled]):hover {
     background-color: var(--kako-pill-hover) !important;
   }
 
-  button:not(.text-link, .toggle-button, [id="main-button"], [id="chevron-button"]):not([disabled]):hover:active {
+  :is(
+      button,
+      input:is([type="button"], [type="submit"], [type="reset"]),
+      .urlbarView-button:not(:empty, .urlbarView-button-menu),
+      .urlbarView-row span[role="button"]:not(:empty, .urlbarView-button-menu),
+      div.button:has(a.box-link-anchor),
+      toolbarbutton.panel-banner-item
+    ):not(.text-link, .toggle-button, [id="main-button"], [id="chevron-button"]):not([disabled]):hover:active {
     background-color: var(--kako-button_ripple) !important;
   }
 
-  button:not(.text-link, .toggle-button, [id="main-button"], [id="chevron-button"])[disabled] {
+  :is(
+      button,
+      input:is([type="button"], [type="submit"], [type="reset"]),
+      .urlbarView-button:not(:empty, .urlbarView-button-menu),
+      .urlbarView-row span[role="button"]:not(:empty, .urlbarView-button-menu),
+      div.button:has(a.box-link-anchor),
+      toolbarbutton.panel-banner-item
+    ):not(.text-link, .toggle-button, [id="main-button"], [id="chevron-button"])[disabled] {
     opacity: 0.38 !important;
   }
 
-  /* The accepting button of a dialog, and in-content's primary class: the main
-   * pill. Also while disabled -- weight is what says which button it is. */
-  button:is(.primary, [default="true"], [dlgtype="accept"]):not(.text-link, .toggle-button, [id="main-button"], [id="chevron-button"]) {
+  /* The default button of a dialog, and in-content's primary class: the main
+   * pill. Also while disabled -- weight is what says which button it is. The
+   * accepting button counts while the dialog names no other default; where the
+   * default is Cancel (a question that deletes), only Cancel is thick. */
+  :is(
+      button:is(.primary, [default="true"]),
+      button[dlgtype="accept"]:not(:has(~ button[default="true"]:not([dlgtype="accept"])), button[default="true"]:not([dlgtype="accept"]) ~ *),
+      input:is([type="button"], [type="submit"]):is(.primary, [default]),
+      .urlbarView-button[primary]:not(:empty)
+    ):not(.text-link, .toggle-button, [id="main-button"], [id="chevron-button"]) {
     --kako-pill-width: 3px;
     --kako-pill-weight: bold;
     --kako-pill-frame: var(--kako-button_main_border);
@@ -185,8 +227,10 @@
   }
 
   /* A deleting button. After the main rule, so that a dialog whose accepting
-   * button deletes gets a thick pill in the delete colour. */
-  button:is(.danger, .danger-button, .destructive, [type="destructive"]):not(.text-link, .toggle-button, [id="main-button"], [id="chevron-button"]) {
+   * button deletes gets a thick pill in the delete colour. kako-destructive is
+   * set by KakoTheme.sys.mjs on the accepting button of a prompt that deletes,
+   * which carries no class to say so. */
+  button:is(.danger, .danger-button, .destructive, [type="destructive"], [kako-destructive]):not(.text-link, .toggle-button, [id="main-button"], [id="chevron-button"]) {
     --kako-pill-frame: var(--kako-button_delete);
     --kako-pill-ink: var(--kako-button_delete);
   }
@@ -196,6 +240,40 @@
     margin-inline: 4px !important;
   }
 
+  /* A design-system button of the ghost type is a glyph -- unless it carries a
+   * label, and then it is a bare-text button, which the theme does not have. */
+  .button-background.labelled[type~="ghost"]:not([type~="icon"], [type~="toolbar"], [type~="menuitem"]) {
+    border: 1.25px solid var(--kako-button_border) !important;
+    border-radius: 999px !important;
+    color: var(--kako-button_text) !important;
+    font-weight: normal !important;
+  }
+
+  /* The button of a file field. */
+  input[type="file"]::file-selector-button {
+    appearance: none !important;
+    border: 1.25px solid var(--kako-button_border) !important;
+    border-radius: 999px !important;
+    background-color: var(--kako-button_background) !important;
+    color: var(--kako-button_text) !important;
+    font-weight: normal !important;
+  }
+
+  /* A row of Settings that opens something is drawn by a <button> (moz-box-
+   * button, which the pill rule above reaches inside its shadow root) or by a
+   * box around a link (moz-box-link, named in that rule); both keep the › the
+   * design system gives them. The link's own colour gives way to the pill's. */
+  div.button:has(a.box-link-anchor) a.box-link-anchor {
+    color: inherit !important;
+  }
+
+  /* The update banner of the application menu: a text button, not a slab. */
+  toolbarbutton.panel-banner-item {
+    padding-inline: 14px !important;
+  }
+}
+
+@-moz-document url-prefix("chrome://"), regexp("about:(?!blank|srcdoc).*") {
   /* --- Switches: an outlined pill with a solid dot -------------------------
    *
    * One shape for both states: a 52 x 28 track drawn as a 2px outline with the

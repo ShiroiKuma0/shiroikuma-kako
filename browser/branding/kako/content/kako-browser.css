@@ -20,7 +20,7 @@
  * back to the theme. No colour is written here.
  */
 
-@-moz-document url-prefix("chrome://"), url-prefix("about:") {
+@-moz-document url-prefix("chrome://"), regexp("about:(?!blank|srcdoc).*") {
   :root {
     /* frame, frame_inactive, tab_background_text */
     --lwt-accent-color: var(--kako-window_frame) !important;
