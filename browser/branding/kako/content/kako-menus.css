@@ -10,23 +10,26 @@
  *
  * The rule: a row that DOES something is an outlined pill as wide as the menu,
  * so that it cannot be taken for a line of text. A row that opens a submenu
- * keeps its ›. A row that is ticked or chosen (a checkbox or radio item) stays
- * a plain row with its mark -- it is a state, not an action. Group dividers are
+ * or a dialog, a window or a picker carries a ›. A row that is ticked is a
+ * plain row with the outlined switch at its right end, and a row that is one
+ * choice of several a plain row with a ring -- states, not actions. Group dividers are
  * a clear 1px line in the darker accent. A disabled row is the same pill at
  * 38%, and a row that deletes lends the delete colour to frame, label and icon.
  *
  * Dropdown lists (menulist > menupopup, which is also what a web page's
  * <select> opens) are lists of pure choices and stay plain rows.
  *
- * Icons: a row shows the icon it already has, coloured by what the row does
- * where its id says so. Rows that have no icon upstream do not get one here.
+ * Icons: every action row and every toggle row has one, at the left, in one
+ * column, coloured by what the row does as its id says. A row that has no icon
+ * upstream is given one, by a word of its id, with a generic glyph where the
+ * id names nothing known.
  *
  * A row reads three local properties, set afresh on every row so that a
  * submenu never inherits its parent row's colours:
  *   --kako-row-frame, --kako-row-ink, --kako-row-icon
  */
 
-@-moz-document url-prefix("chrome://"), url-prefix("about:") {
+@-moz-document url-prefix("chrome://"), regexp("about:(?!blank|srcdoc).*") {
   /* --- The surfaces ------------------------------------------------------ */
 
   menupopup {
@@ -43,6 +46,14 @@
     --panel-separator-color: var(--kako-menu_divider) !important;
   }
 
+  /* The brief hint under a button ("Copied", "Saved to bookmarks"): a toast,
+   * so it takes the toast's roles, not a panel's. */
+  panel#confirmation-hint {
+    --panel-background-color: var(--kako-toast_background) !important;
+    --panel-text-color: var(--kako-toast_text) !important;
+    --panel-border-color: var(--kako-toast_border) !important;
+  }
+
   panel-list {
     --panel-list-background-color: var(--kako-menu_background) !important;
     --panel-list-border-color: var(--kako-menu_border) !important;
@@ -57,34 +68,238 @@
     --kako-row-frame: var(--kako-menu_row_frame);
     --kako-row-ink: var(--kako-menu_label);
     --kako-row-icon: var(--kako-menu_icon_view);
+    /* The icon of a row that has none of its own and whose id names nothing
+     * below: no action row is ever without one. */
+    --kako-row-glyph: url("chrome://global/skin/icons/cursor-arrow.svg");
   }
 
   /* What the row does, read off its id: the icon's colour says it before the
    * label does. */
-  :is(menuitem, menu, toolbarbutton.subviewbutton):is([id*="reload" i], [id*="refresh" i], [id*="sync" i], [id*="restore" i], [id*="undo" i]) {
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="reload" i], [id*="refresh" i], [id*="sync" i], [id*="restore" i], [id*="undo" i]) {
     --kako-row-icon: var(--kako-menu_icon_connect);
   }
 
-  :is(menuitem, menu, toolbarbutton.subviewbutton):is([id*="translat" i], [id*="edit" i], [id*="rename" i], [id*="email" i], [id*="note" i]) {
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="translat" i], [id*="edit" i], [id*="rename" i], [id*="email" i], [id*="note" i]) {
     --kako-row-icon: var(--kako-menu_icon_message);
   }
 
-  :is(menuitem, menu, toolbarbutton.subviewbutton):is([id*="password" i], [id*="login" i], [id*="fxa" i], [id*="account" i], [id*="profile" i]) {
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="password" i], [id*="login" i], [id*="fxa" i], [id*="account" i], [id*="profile" i]) {
     --kako-row-icon: var(--kako-menu_icon_contact);
   }
 
-  :is(menuitem, menu, toolbarbutton.subviewbutton):is([id*="copy" i], [id*="share" i], [id*="save" i], [id*="send" i], [id*="export" i], [id*="print" i], [id*="download" i]) {
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="copy" i], [id*="share" i], [id*="save" i], [id*="send" i], [id*="export" i], [id*="print" i], [id*="download" i]) {
     --kako-row-icon: var(--kako-menu_icon_share);
   }
 
-  :is(menuitem, menu, toolbarbutton.subviewbutton):is([id*="private" i], [id*="block" i], [id*="mute" i], [id*="lock" i]) {
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="private" i], [id*="block" i], [id*="mute" i], [id*="lock" i]) {
     --kako-row-icon: var(--kako-menu_icon_block);
   }
 
-  :is(menuitem, menu, toolbarbutton.subviewbutton):is([id*="delete" i], [id*="remove" i], [id*="forget" i], [id*="uninstall" i]) {
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="delete" i], [id*="remove" i], [id*="forget" i], [id*="uninstall" i]) {
     --kako-row-frame: var(--kako-menu_delete);
     --kako-row-ink: var(--kako-menu_delete);
     --kako-row-icon: var(--kako-menu_delete);
+  }
+
+  /* --- The icon a row is given where upstream supplies none ----------------
+   *
+   * Keyed by a word of the row's id, like the colours above. The kind of thing
+   * comes first and what is done to it after, so that "copy link" shows the
+   * copy glyph and "close tab" the close one: a later line wins. A row that
+   * has an icon of its own (an image, a favicon, upstream's own glyph) keeps
+   * it; this only fills the gap.
+   * ---------------------------------------------------------------------- */
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="tab" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/tab.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="window" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/window.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="open" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/open-in-new.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="view" i], [id*="show" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/eye.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="sidebar" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/sidebar-expanded.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="link" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/link.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="image" i], [id*="picture" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/canvas.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="video" i], [id*="media" i], [id*="audio" i], [id*="play" i]) {
+    --kako-row-glyph: url("chrome://global/skin/media/play-fill.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="page" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/defaultFavicon.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="history" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/history.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="library" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/library.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="home" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/home.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="extension" i], [id*="addon" i]) {
+    --kako-row-glyph: url("chrome://mozapps/skin/extensions/extension.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="help" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/help.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="about" i], [id*="info" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/info.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="new-tab" i], [id*="newtab" i], [id*="newNavigatorTab" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/new-tab.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="select" i], [id*="edit" i], [id*="rename" i], [id*="note" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/edit.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="copy" i], [id*="duplicate" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/edit-copy.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="-cut" i], [id*="_cut" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/edit-cut.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="paste" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/edit-paste.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="save" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/save.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="download" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/downloads/downloads.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="print" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/print.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="bookmark" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/bookmark.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="pin" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/pin.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="share" i], [id*="export" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/share.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="import" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/import.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="send" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/send-tab.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="email" i], [id*="mail" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/mail.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="reload" i], [id*="refresh" i], [id*="restore" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/reload.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="sync" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/sync.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="undo" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/undo.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="search" i], [id*="find" i], [id*="zoom" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/search-glass.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="translat" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/translations.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="password" i], [id*="login" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/login.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="fxa" i], [id*="account" i], [id*="profile" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/users.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="private" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/privateBrowsing.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="lock" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/security.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="block" i], [id*="mute" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/block.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="fullscreen" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/fullscreen.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="reader" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/reader-mode.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="screenshot" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/screenshot.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="settings" i], [id*="preferences" i], [id*="options" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/settings.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="customiz" i], [id*="kako-ui" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/customize.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="inspect" i], [id*="devtools" i], [id*="developer" i], [id*="source" i], [id*="debug" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/developer.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="close" i], [id*="quit" i], [id*="exit" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/close.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="delete" i], [id*="remove" i], [id*="uninstall" i]) {
+    --kako-row-glyph: url("chrome://global/skin/icons/delete.svg");
+  }
+
+  :is(menuitem, menu, toolbarbutton.subviewbutton, .widget-overflow-list > toolbarbutton.toolbarbutton-1):is([id*="forget" i], [id*="clear" i]) {
+    --kako-row-glyph: url("chrome://browser/skin/forget.svg");
   }
 
   /* Every row of a menu has the same box, so that labels share one edge: the
@@ -103,9 +318,90 @@
     border-color: var(--kako-row-frame) !important;
   }
 
-  /* A ticked or chosen row: its mark in the mark's own role. */
-  menupopup:not(menulist > menupopup) > menuitem:is([type="checkbox"], [type="radio"]) {
-    fill: var(--kako-check_on) !important;
+  /* One icon column: every row but a radio one shows an icon, at the left,
+   * inside the pill, in the colour of what the row does. upstream hides the
+   * icon of a row that is not marked iconic, and on GNU/Linux hands a
+   * checkable row's icon to GTK to draw as a check box; both are undone. */
+  menupopup:not(menulist > menupopup) > :is(menuitem:not([type="radio"]), menu) > .menu-icon {
+    display: revert !important;
+    visibility: inherit !important;
+    appearance: none !important;
+    -moz-context-properties: fill, fill-opacity, stroke !important;
+    fill: var(--kako-row-icon) !important;
+    stroke: var(--kako-row-icon) !important;
+  }
+
+  menupopup:not(menulist > menupopup) > :is(menuitem:not(.menuitem-iconic, [image], [type="radio"]), menu:not(.menu-iconic)) > .menu-icon {
+    content: var(--kako-row-glyph) !important;
+  }
+
+  /* --- Toggle rows: plain, with the outlined switch at the right end -------
+   *
+   * A checkable row is a state, not an action: no pill, 36px tall, and the
+   * theme's switch where a check box used to be -- a 2px outline with a solid
+   * dot, at the right and in the on colours when ticked, at the left and in
+   * the off colours when not. Drawn here, so that the platform draws nothing.
+   * ---------------------------------------------------------------------- */
+
+  menupopup:not(menulist > menupopup) > menuitem[type="checkbox"],
+  toolbarbutton.subviewbutton[type="checkbox"]:not(.toolbaritem-combined-buttons > *) {
+    min-height: 36px !important;
+  }
+
+  menupopup:not(menulist > menupopup) > menuitem[type="checkbox"]::after,
+  toolbarbutton.subviewbutton[type="checkbox"]:not(.toolbaritem-combined-buttons > *)::after {
+    content: "" !important;
+    display: block !important;
+    flex: none !important;
+    box-sizing: border-box !important;
+    width: 36px !important;
+    height: 20px !important;
+    margin-inline: 12px 0 !important;
+    border: 2px solid var(--kako-switch_off) !important;
+    border-radius: 999px !important;
+    /* The dot: 46% of the track's height, the same gap from the frame all round. */
+    background: radial-gradient(circle at 8px 50%, var(--kako-switch_off_dot) 0 4.6px, transparent 5.1px) !important;
+  }
+
+  menupopup:not(menulist > menupopup) > menuitem[type="checkbox"][checked]:not([checked="false"])::after,
+  toolbarbutton.subviewbutton[type="checkbox"][checked]:not([checked="false"], .toolbaritem-combined-buttons > *)::after {
+    border-color: var(--kako-switch_on) !important;
+    background: radial-gradient(circle at calc(100% - 8px) 50%, var(--kako-switch_on_dot) 0 4.6px, transparent 5.1px) !important;
+  }
+
+  menupopup:not(menulist > menupopup) > menuitem[type="checkbox"]:-moz-locale-dir(rtl)::after,
+  toolbarbutton.subviewbutton[type="checkbox"]:not(.toolbaritem-combined-buttons > *):-moz-locale-dir(rtl)::after {
+    scale: -1 1 !important;
+  }
+
+  /* --- Choice rows: a ring, filled when chosen ----------------------------
+   *
+   * A radio row is one choice of several. It has no icon; its mark is the
+   * theme's selection mark in the radio roles, drawn here.
+   * ---------------------------------------------------------------------- */
+
+  menupopup:not(menulist > menupopup) > menuitem[type="radio"] > .menu-icon,
+  toolbarbutton.subviewbutton:is([type="radio"], [checked]:not([type="checkbox"])):not(.subviewbutton-back, .toolbaritem-combined-buttons > *) > .toolbarbutton-icon {
+    display: none !important;
+  }
+
+  menupopup:not(menulist > menupopup) > menuitem[type="radio"]::before,
+  toolbarbutton.subviewbutton:is([type="radio"], [checked]:not([type="checkbox"])):not(.subviewbutton-back, .toolbaritem-combined-buttons > *)::before {
+    content: "" !important;
+    display: block !important;
+    flex: none !important;
+    box-sizing: border-box !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin-inline: 0 0.5em !important;
+    border: 2px solid var(--kako-radio_off) !important;
+    border-radius: 50% !important;
+  }
+
+  menupopup:not(menulist > menupopup) > menuitem[type="radio"][checked]:not([checked="false"])::before,
+  toolbarbutton.subviewbutton[checked]:not([checked="false"], [type="checkbox"], .subviewbutton-back, .toolbaritem-combined-buttons > *)::before {
+    border-color: var(--kako-radio_on) !important;
+    background: radial-gradient(circle, var(--kako-radio_on) 0 3.5px, transparent 4px) !important;
   }
 
   menupopup > :is(menuitem, menu)[_moz-menuactive]:not([disabled="true"]) {
@@ -123,6 +419,26 @@
   menupopup > menu::after {
     fill: var(--kako-row-ink) !important;
     fill-opacity: 1 !important;
+  }
+
+  /* The same › on a row that opens a dialog, a window or a picker: its label
+   * ends in an ellipsis, in whichever of the two spellings the locale uses. */
+  menupopup:not(menulist > menupopup) > menuitem:is([label$="\2026"], [label$="..."]):not([type="checkbox"], [type="radio"])::after {
+    content: "" !important;
+    display: block !important;
+    flex: none !important;
+    width: var(--menu-arrow-size, 16px) !important;
+    height: var(--menu-arrow-size, 16px) !important;
+    margin-inline: 0.5em 0 !important;
+    background-image: url("chrome://global/skin/icons/arrow-right.svg") !important;
+    background-size: var(--menu-arrow-size, 16px) !important;
+    -moz-context-properties: fill, fill-opacity !important;
+    fill: var(--kako-row-ink) !important;
+    fill-opacity: 1 !important;
+  }
+
+  menupopup:not(menulist > menupopup) > menuitem:is([label$="\2026"], [label$="..."]):not([type="checkbox"], [type="radio"]):-moz-locale-dir(rtl)::after {
+    background-image: url("chrome://global/skin/icons/arrow-left.svg") !important;
   }
 
   /* A dropdown's rows are choices: plain, in the menu's colours. */
@@ -161,8 +477,9 @@
   /* --- The application menu and panel subviews ----------------------------
    *
    * A subview button is the panel's menu row. Left alone: the back arrow of a
-   * subview's header (a glyph), the zoom and edit controls (glyph groups), and
-   * the rows that carry a tick.
+   * subview's header (a glyph) and the zoom and edit controls (glyph groups).
+   * A row that carries a state is drawn above, with the menus' toggle and
+   * choice rows.
    * ---------------------------------------------------------------------- */
 
   toolbarbutton.subviewbutton:not(.subviewbutton-back, [type="checkbox"], [type="radio"], [checked], .toolbaritem-combined-buttons > *),
@@ -173,8 +490,34 @@
     color: var(--kako-row-ink) !important;
   }
 
-  toolbarbutton.subviewbutton:not(.subviewbutton-back, .toolbaritem-combined-buttons > *) > .toolbarbutton-icon {
+  /* The icon of a row. Not !important: a row upstream gives an icon (its own
+   * glyph, a favicon, an add-on's icon) declares it in an author sheet, which
+   * outranks this, so only a row without one takes the glyph. */
+  toolbarbutton.subviewbutton:not(.subviewbutton-back, [type="radio"], .toolbaritem-combined-buttons > *) {
+    list-style-image: var(--kako-row-glyph);
+  }
+
+  /* upstream gives a ticked row a tick for an icon; the switch says that now. */
+  toolbarbutton.subviewbutton[type="checkbox"]:not(.toolbaritem-combined-buttons > *) {
+    list-style-image: var(--kako-row-glyph) !important;
+  }
+
+  toolbarbutton.subviewbutton:not(.subviewbutton-back, .toolbaritem-combined-buttons > *) > .toolbarbutton-icon,
+  .widget-overflow-list > toolbarbutton.toolbarbutton-1 .toolbarbutton-icon {
+    -moz-context-properties: fill, fill-opacity, stroke !important;
     fill: var(--kako-row-icon) !important;
+    stroke: var(--kako-row-icon) !important;
+  }
+
+  /* One icon column, one label edge: the measures upstream gives its own
+   * iconic rows. */
+  toolbarbutton.subviewbutton:not(.subviewbutton-back, .subviewbutton-iconic, [image], .toolbaritem-combined-buttons > *) > .toolbarbutton-icon {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  toolbarbutton.subviewbutton:not(.subviewbutton-back, .toolbaritem-combined-buttons > *) > .toolbarbutton-text {
+    padding-inline-start: var(--space-small, 8px) !important;
   }
 
   toolbarbutton.subviewbutton:not([disabled="true"]):is(:hover, [open]),
@@ -189,6 +532,41 @@
   toolbarbutton.subviewbutton-nav::after {
     fill: var(--kako-row-ink) !important;
     fill-opacity: 1 !important;
+  }
+
+  /* The › of a row that opens a page, a dialog or a window rather than a
+   * subview: the rows of the application menu that do, and any row whose label
+   * ends in an ellipsis. It is ::before moved to the end, because ::after is
+   * where upstream writes the row's keyboard shortcut. */
+  toolbarbutton.subviewbutton:is(
+      #appMenu-settings-button,
+      #appMenu-kako-ui-button,
+      #appMenu-extensions-themes-button,
+      #appMenu-downloads-button,
+      #appMenu-passwords-button,
+      [label$="\2026"],
+      [label$="..."]
+    ):not(.subviewbutton-nav, .subviewbutton-back, [type="checkbox"], [type="radio"], [checked], .toolbaritem-combined-buttons > *)::before {
+    content: url("chrome://global/skin/icons/arrow-right.svg") !important;
+    display: flex !important;
+    flex: none !important;
+    order: 99 !important;
+    margin-inline-start: var(--space-medium, 8px) !important;
+    -moz-context-properties: fill, fill-opacity !important;
+    fill: var(--kako-row-ink) !important;
+    fill-opacity: 1 !important;
+  }
+
+  toolbarbutton.subviewbutton:is(
+      #appMenu-settings-button,
+      #appMenu-kako-ui-button,
+      #appMenu-extensions-themes-button,
+      #appMenu-downloads-button,
+      #appMenu-passwords-button,
+      [label$="\2026"],
+      [label$="..."]
+    ):not(.subviewbutton-nav, .subviewbutton-back, [type="checkbox"], [type="radio"], [checked], .toolbaritem-combined-buttons > *):-moz-locale-dir(rtl)::before {
+    content: url("chrome://global/skin/icons/arrow-left.svg") !important;
   }
 
   toolbarbutton.subviewbutton[shortcut]::after {

@@ -1,0 +1,125 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* 白い熊 火狐 -- the Developer Tools, fed from the colour roles.
+ *
+ * A USER sheet, registered by KakoTheme.sys.mjs. No colour is written here.
+ *
+ * The tools paint themselves from the --theme-* variables their own
+ * stylesheet declares on the root (devtools/client/themes/variables.css), once
+ * for a light and once for a dark scheme. Every one that is a colour of the
+ * frame, the text, a selection or the syntax is pointed at a role of the
+ * "Developer Tools" section of the UI page; a user sheet's !important outranks
+ * the tools' own declarations in either scheme.
+ *
+ * The generic pill and field rules of kako-controls.css and kako-dialog.css
+ * leave these documents out: a toolbar here is a row of small glyph buttons
+ * and tabs. The tools' real push buttons are made pills below.
+ */
+
+@-moz-document url-prefix("chrome://devtools/"), url-prefix("about:devtools-toolbox") {
+  :root {
+    --theme-body-background: var(--kako-devtools_background) !important;
+    --theme-body-emphasized-background: color-mix(in srgb, var(--kako-devtools_hover) 50%, var(--kako-devtools_background)) !important;
+    --theme-body-alternate-emphasized-background: var(--kako-devtools_hover) !important;
+    --theme-sidebar-background: var(--kako-devtools_background) !important;
+    --theme-body-color: var(--kako-devtools_text) !important;
+    --theme-text-color-strong: var(--kako-devtools_text) !important;
+    --theme-text-color-alt: var(--kako-devtools_text_secondary) !important;
+    --theme-text-color-inactive: var(--kako-devtools_text_secondary) !important;
+    --theme-link-color: var(--kako-devtools_link) !important;
+    --theme-internal-link-color: var(--kako-devtools_link) !important;
+    --theme-toolbar-background: var(--kako-devtools_toolbar) !important;
+    --theme-toolbar-background-alt: var(--kako-devtools_toolbar) !important;
+    --theme-tab-toolbar-background: var(--kako-devtools_toolbar) !important;
+    --theme-toolbar-alternate-background: var(--kako-devtools_toolbar) !important;
+    --theme-toolbar-color: var(--kako-devtools_toolbar_text) !important;
+    --theme-toolbar-hover: var(--kako-devtools_hover) !important;
+    --theme-toolbar-hover-active: var(--kako-devtools_selection) !important;
+    --theme-toolbar-hover-color: var(--kako-devtools_toolbar_text) !important;
+    --theme-toolbar-background-hover: var(--kako-devtools_hover) !important;
+    --theme-toolbar-selected-background: var(--kako-devtools_toolbar) !important;
+    --theme-toolbar-selected-color: var(--kako-devtools_icon) !important;
+    --theme-toolbar-selected-hover: var(--kako-devtools_hover) !important;
+    --theme-toolbar-selected-hover-color: var(--kako-devtools_icon) !important;
+    --theme-toolbar-separator: var(--kako-devtools_frame) !important;
+    --theme-toolbarbutton-background: transparent !important;
+    --theme-toolbarbutton-color: var(--kako-devtools_toolbar_text) !important;
+    --theme-toolbarbutton-hover-background: var(--kako-devtools_hover) !important;
+    --theme-toolbarbutton-hover-color: var(--kako-devtools_toolbar_text) !important;
+    --theme-toolbarbutton-checked-background: var(--kako-devtools_selection) !important;
+    --theme-toolbarbutton-checked-color: var(--kako-devtools_icon) !important;
+    --theme-toolbarbutton-checked-hover-background: var(--kako-devtools_selection) !important;
+    --theme-toolbarbutton-checked-hover-color: var(--kako-devtools_icon) !important;
+    --theme-toolbarbutton-active-background: var(--kako-devtools_selection) !important;
+    --theme-accordion-header-background: var(--kako-devtools_toolbar) !important;
+    --theme-accordion-header-color: var(--kako-devtools_toolbar_text) !important;
+    --theme-accordion-header-hover-background: var(--kako-devtools_hover) !important;
+    --theme-accordion-header-hover-color: var(--kako-devtools_toolbar_text) !important;
+    --theme-splitter-color: var(--kako-devtools_frame) !important;
+    --theme-emphasized-splitter-color: var(--kako-devtools_frame) !important;
+    --theme-emphasized-splitter-color-hover: var(--kako-devtools_icon) !important;
+    --theme-selection-background: var(--kako-devtools_selection) !important;
+    --theme-selection-background-hover: var(--kako-devtools_hover) !important;
+    --theme-selection-focus-background: var(--kako-devtools_selection) !important;
+    --theme-selection-color: var(--kako-devtools_selection_text) !important;
+    --theme-text-selection-background: var(--kako-text_selection) !important;
+    --theme-text-selection-color: var(--kako-text_selection_text) !important;
+    --theme-text-selection-unfocused-background: var(--kako-devtools_selection) !important;
+    --theme-icon-color: var(--kako-devtools_icon) !important;
+    --theme-icon-hover-color: var(--kako-devtools_icon) !important;
+    --theme-icon-alternate-hover-color: var(--kako-devtools_icon) !important;
+    --theme-icon-checked-color: var(--kako-devtools_icon) !important;
+    --theme-icon-dimmed-color: var(--kako-devtools_text_secondary) !important;
+    --theme-icon-disabled-color: var(--kako-devtools_text_secondary) !important;
+    --theme-icon-error-color: var(--kako-devtools_syntax_red) !important;
+    --theme-icon-warning-color: var(--kako-devtools_syntax_orange) !important;
+    --theme-popup-background: var(--kako-menu_background) !important;
+    --theme-popup-color: var(--kako-menu_label) !important;
+    --theme-popup-border-color: var(--kako-menu_border) !important;
+    --theme-popup-hover-background: var(--kako-menu_highlight) !important;
+    --theme-popup-hover-color: var(--kako-menu_label) !important;
+    --theme-select-background: var(--kako-field_ground) !important;
+    --theme-select-color: var(--kako-field_text) !important;
+    --theme-select-hover-border-color: var(--kako-field_frame_focused) !important;
+    --theme-button-background: var(--kako-button_background) !important;
+    --theme-button-active-background: var(--kako-button_ripple) !important;
+    --theme-focus-outline-color: var(--kako-focus_outline) !important;
+    --theme-focus-textinput-outline-color: var(--kako-focus_outline) !important;
+    --theme-search-results-background: var(--kako-devtools_selection) !important;
+    --theme-search-results-color: var(--kako-devtools_selection_text) !important;
+    --theme-search-results-border-color: var(--kako-devtools_frame) !important;
+    --theme-highlight-blue: var(--kako-devtools_syntax_blue) !important;
+    --theme-highlight-bluegrey: var(--kako-devtools_syntax_blue) !important;
+    --theme-highlight-green: var(--kako-devtools_syntax_green) !important;
+    --theme-highlight-red: var(--kako-devtools_syntax_red) !important;
+    --theme-highlight-orange: var(--kako-devtools_syntax_orange) !important;
+    --theme-highlight-lightorange: var(--kako-devtools_syntax_orange) !important;
+    --theme-highlight-pink: var(--kako-devtools_syntax_pink) !important;
+    --theme-highlight-purple: var(--kako-devtools_syntax_purple) !important;
+    --theme-highlight-purple-text: var(--kako-devtools_syntax_purple) !important;
+    --theme-highlight-yellow: var(--kako-devtools_syntax_yellow) !important;
+    --theme-highlight-gray: var(--kako-devtools_syntax_comment) !important;
+    --theme-comment: var(--kako-devtools_syntax_comment) !important;
+    --theme-text-color-error: var(--kako-devtools_syntax_red) !important;
+  }
+
+  /* The tools' push buttons: the ones that stand by themselves in a panel
+   * rather than in a toolbar. */
+  .devtools-button.devtools-button-standalone {
+    border: 1.25px solid var(--kako-button_border) !important;
+    border-radius: 999px !important;
+    background-color: var(--kako-button_background) !important;
+    color: var(--kako-button_text) !important;
+    padding-inline: 12px !important;
+  }
+
+  .devtools-button.devtools-button-standalone:not(:disabled):hover {
+    background-color: color-mix(in srgb, var(--kako-button_ripple) 55%, transparent) !important;
+  }
+
+  .devtools-button.devtools-button-standalone:disabled {
+    opacity: 0.38 !important;
+  }
+}

@@ -66,6 +66,7 @@ kako-ui-role-changed =
     .title = 既定から変更されています
 kako-ui-role-pick =
     .title = 色を選ぶ
+    .aria-label = 色を選ぶ
 kako-ui-role-hex =
     .title = 色の値：#RRGGBB、不透明度を含める場合は #RRGGBBAA
     .aria-label = 色の値
@@ -236,3 +237,66 @@ kako-role-badge-filled-text = 塗りつぶしバッジの文字
 kako-section-language = アプリの言語
 kako-ui-language-row = 言語:
 kako-ui-language-system = システムの既定
+
+## Export / Import -- a section of the UI page
+
+kako-section-exim = エクスポート / インポート
+kako-ui-export = エクスポート…
+kako-ui-export-desc = 設定した色、セクションの順序、開いているセクションを 1 つのファイルに書き出します。
+kako-ui-import = インポート…
+kako-ui-import-desc = 書き出したファイルを読み込み、このページの内容を置き換えます。アプリの言語はファイルに含まれません。
+kako-ui-export-title = 白い熊 火狐 UI をエクスポート
+kako-ui-import-title = 白い熊 火狐 UI をインポート
+kako-ui-file-filter = 白い熊 火狐 UI ファイル
+# Variables:
+#   $path (string) - The full path of the file that was written.
+kako-ui-export-done = { $path } にエクスポートしました。
+# Variables:
+#   $path (string) - The full path of the file that could not be written.
+kako-ui-export-failed = { $path } に書き込めませんでした。
+kako-ui-import-done = インポートしました。ページを表示し直します。
+# Variables:
+#   $path (string) - The full path of the file that could not be read.
+kako-ui-import-unreadable = { $path } を読み込めませんでした。JSON ファイルではありません。
+kako-ui-import-bad-format = 白い熊 火狐 UI のファイルではありません。何も変更していません。
+kako-ui-import-bad-version = このファイルは新しいバージョンで書き出されたものです。何も変更していません。
+# Variables:
+#   $name (string) - The name of the colour role the file holds and this version does not know.
+kako-ui-import-bad-role = このバージョンにない色がファイルに含まれています: { $name }。何も変更していません。
+# Variables:
+#   $name (string) - The name of the colour role whose value is not a colour.
+kako-ui-import-bad-colour = { $name } の値が色ではありません。何も変更していません。
+kako-ui-import-bad-sections = ファイル内のセクションの一覧が正しくありません。何も変更していません。
+kako-ui-language-row-desc = ブラウザーのメニューやページの表示言語です。選ぶとすぐに切り替わります。
+
+## The colour dialog of a role
+
+kako-ui-picker-presets =
+    .aria-label = 色の候補
+kako-ui-picker-hex = 値
+kako-ui-picker-invalid = #RRGGBB、または不透明度付きの #RRGGBBAA で入力してください。
+kako-ui-picker-default = 既定値
+kako-ui-picker-ok = OK
+
+## Developer Tools -- a section of the UI page
+
+kako-section-devtools = 開発ツール
+kako-role-devtools-background = 背景
+kako-role-devtools-text = 文字
+kako-role-devtools-text-secondary = 補助テキスト
+kako-role-devtools-toolbar = ツールバーの背景
+kako-role-devtools-toolbar-text = ツールバーの文字
+kako-role-devtools-frame = 枠と分割線
+kako-role-devtools-selection = 選択中の行の背景
+kako-role-devtools-selection-text = 選択中の行の文字
+kako-role-devtools-hover = ポインターを置いた行
+kako-role-devtools-icon = アイコン
+kako-role-devtools-link = リンク
+kako-role-devtools-syntax-blue = 構文：青
+kako-role-devtools-syntax-green = 構文：緑
+kako-role-devtools-syntax-red = 構文：赤とエラー
+kako-role-devtools-syntax-orange = 構文：橙と警告
+kako-role-devtools-syntax-pink = 構文：桃色
+kako-role-devtools-syntax-purple = 構文：紫
+kako-role-devtools-syntax-yellow = 構文：黄
+kako-role-devtools-syntax-comment = 構文：コメント
