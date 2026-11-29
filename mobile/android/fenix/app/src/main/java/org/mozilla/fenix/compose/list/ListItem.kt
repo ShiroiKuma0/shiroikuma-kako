@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
@@ -67,8 +66,10 @@ import mozilla.components.compose.base.badge.BADGE_SIZE_SMALL
 import mozilla.components.compose.base.badge.BadgedIcon
 import mozilla.components.compose.base.button.IconButton
 import mozilla.components.compose.base.button.RadioButton
+import mozilla.components.compose.base.fork.Checkbox
 import mozilla.components.compose.base.modifier.thenConditional
 import mozilla.components.compose.base.theme.information
+import mozilla.components.support.ktx.android.view.ForkToast
 import mozilla.components.ui.icons.R as iconsR
 import org.mozilla.fenix.compose.Favicon
 import org.mozilla.fenix.theme.FirefoxTheme
@@ -971,7 +972,7 @@ private fun TextListItemWithIconPreview() {
                 onClick = {},
                 iconPainter = painterResource(iconsR.drawable.mozac_ic_folder_24),
                 iconDescription = "click me",
-                onIconClick = { Toast.makeText(context, "icon click", TOAST_LENGTH).show() },
+                onIconClick = { ForkToast.makeText(context, "icon click", TOAST_LENGTH).show() },
             )
 
             TextListItem(
@@ -1121,7 +1122,7 @@ private fun IconListItemWithAfterListActionPreview() {
                 beforeIconDescription = null,
                 afterIconPainter = painterResource(iconsR.drawable.mozac_ic_more_vertical_round_24),
                 afterIconDescription = "click me",
-                onAfterIconClick = { Toast.makeText(context, "icon click", TOAST_LENGTH).show() },
+                onAfterIconClick = { ForkToast.makeText(context, "icon click", TOAST_LENGTH).show() },
             )
         }
     }
@@ -1140,9 +1141,9 @@ private fun FaviconListItemPreview() {
                 label = "Favicon + right icon + clicks",
                 url = "",
                 description = "Description text",
-                onClick = { Toast.makeText(context, "list item click", TOAST_LENGTH).show() },
+                onClick = { ForkToast.makeText(context, "list item click", TOAST_LENGTH).show() },
                 iconPainter = painterResource(iconsR.drawable.mozac_ic_more_vertical_round_24),
-                onIconClick = { Toast.makeText(context, "icon click", TOAST_LENGTH).show() },
+                onIconClick = { ForkToast.makeText(context, "icon click", TOAST_LENGTH).show() },
                 showDivider = true,
             )
 
@@ -1151,7 +1152,7 @@ private fun FaviconListItemPreview() {
                 url = "",
                 description = "Description text",
                 faviconPainter = painterResource(id = iconsR.drawable.mozac_ic_collection_24),
-                onClick = { Toast.makeText(context, "list item click", TOAST_LENGTH).show() },
+                onClick = { ForkToast.makeText(context, "list item click", TOAST_LENGTH).show() },
             )
 
             FaviconListItem(
@@ -1159,7 +1160,7 @@ private fun FaviconListItemPreview() {
                 url = "",
                 description = "Description text",
                 faviconPainter = painterResource(id = iconsR.drawable.mozac_ic_collection_24),
-                onClick = { Toast.makeText(context, "list item click", TOAST_LENGTH).show() },
+                onClick = { ForkToast.makeText(context, "list item click", TOAST_LENGTH).show() },
             )
         }
     }

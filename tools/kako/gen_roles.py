@@ -40,7 +40,7 @@ SECTIONS = [
     ('FIELDS', 'Text fields', 'テキスト入力欄'),
     ('BARS', 'Bars', 'バー'),
     ('PAGES', 'Settings pages', '設定ページ'),
-    ('TOASTS', 'Toasts and snackbars', 'トーストとスナックバー'),
+    ('TOASTS', 'Toasts, snackbars and hints', 'トースト・スナックバー・ヒント'),
     ('SCREENS', 'Shared screen colours', '画面共通の色'),
 ]
 
@@ -180,6 +180,9 @@ ROLES = [
     ('TOAST_BORDER', 'TOASTS', 'Toast frame', 'トーストの枠', 'MENU_BORDER'),
     ('TOAST_TEXT', 'TOASTS', 'Toast text', 'トーストの文字', 'TEXT'),
     ('TOAST_ACTION', 'TOASTS', 'Toast action', 'トーストの操作ボタン', 'ACCENT'),
+    ('TOOLTIP_GROUND', 'TOASTS', 'Long-press hint ground', '長押しヒントの背景', 'TOAST_BACKGROUND'),
+    ('TOOLTIP_FRAME', 'TOASTS', 'Long-press hint frame', '長押しヒントの枠', 'TOAST_BORDER'),
+    ('TOOLTIP_TEXT', 'TOASTS', 'Long-press hint text', '長押しヒントの文字', 'TOAST_TEXT'),
 
     # Entries of the Material colour scheme that upstream's screens read directly.
     ('SCHEME_CONTAINER', 'SCREENS', 'Highlighted area ground', '強調された領域の背景', 'mix(BACKGROUND,ACCENT,0.25)'),

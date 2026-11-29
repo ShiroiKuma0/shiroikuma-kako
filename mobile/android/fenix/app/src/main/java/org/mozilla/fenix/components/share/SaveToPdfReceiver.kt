@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import mozilla.components.support.ktx.android.view.ForkToast
 import org.mozilla.fenix.R
 import org.mozilla.fenix.ext.components
 
@@ -19,7 +20,7 @@ class SaveToPdfReceiver : BroadcastReceiver() {
         if (id != null) {
             saveToPdfUseCase.invoke(id)
         } else {
-            Toast.makeText(context, R.string.unable_to_save_to_pdf_error, Toast.LENGTH_SHORT).show()
+            ForkToast.makeText(context, R.string.unable_to_save_to_pdf_error, Toast.LENGTH_SHORT).show()
         }
     }
 }

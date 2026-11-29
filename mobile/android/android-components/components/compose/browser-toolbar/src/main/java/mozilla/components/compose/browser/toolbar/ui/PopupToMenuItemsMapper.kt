@@ -43,7 +43,7 @@ import com.google.accompanist.drawablepainter.rememberDrawablePainter
 import mozilla.components.compose.base.fork.ForkMenuDivider
 import mozilla.components.compose.base.fork.ForkMenuHeader
 import mozilla.components.compose.base.fork.ForkMenuPillRow
-import mozilla.components.compose.base.fork.forkMenuIconForName
+import mozilla.components.compose.base.fork.forkMenuIconOrDefault
 import mozilla.components.compose.base.modifier.thenConditional
 import mozilla.components.compose.base.theme.AcornForkOverrides
 import mozilla.components.compose.base.theme.AcornTheme
@@ -55,6 +55,7 @@ import mozilla.components.compose.browser.toolbar.store.BrowserToolbarInteractio
 import mozilla.components.compose.browser.toolbar.store.BrowserToolbarInteraction.BrowserToolbarMenu
 import mozilla.components.compose.browser.toolbar.store.BrowserToolbarInteraction.CombinedEventAndMenu
 import mozilla.components.compose.browser.toolbar.store.BrowserToolbarMenuItem
+import mozilla.components.compose.browser.toolbar.store.BrowserToolbarMenuItem.BrowserToolbarMenuAccentDivider
 import mozilla.components.compose.browser.toolbar.store.BrowserToolbarMenuItem.BrowserToolbarMenuButton
 import mozilla.components.compose.browser.toolbar.store.BrowserToolbarMenuItem.BrowserToolbarMenuButton.ContentDescription.StringContentDescription
 import mozilla.components.compose.browser.toolbar.store.BrowserToolbarMenuItem.BrowserToolbarMenuButton.ContentDescription.StringResContentDescription
@@ -62,7 +63,6 @@ import mozilla.components.compose.browser.toolbar.store.BrowserToolbarMenuItem.B
 import mozilla.components.compose.browser.toolbar.store.BrowserToolbarMenuItem.BrowserToolbarMenuButton.Icon.DrawableResIcon
 import mozilla.components.compose.browser.toolbar.store.BrowserToolbarMenuItem.BrowserToolbarMenuButton.Text.StringResText
 import mozilla.components.compose.browser.toolbar.store.BrowserToolbarMenuItem.BrowserToolbarMenuButton.Text.StringText
-import mozilla.components.compose.browser.toolbar.store.BrowserToolbarMenuItem.BrowserToolbarMenuAccentDivider
 import mozilla.components.compose.browser.toolbar.store.BrowserToolbarMenuItem.BrowserToolbarMenuDivider
 
 @Stable
@@ -204,7 +204,7 @@ private fun ForkToolbarMenuRow(
         when (icon) {
             is DrawableIcon -> rememberDrawablePainter(icon.drawable)
             is DrawableResIcon -> painterResource(icon.resourceId)
-            null -> forkMenuIconForName(textName)?.let { painterResource(it) }
+            null -> painterResource(forkMenuIconOrDefault(textName))
         }
     val role = forkIconRoleForName(iconName).takeIf { it != ForkIconRole.VIEW } ?: forkIconRoleForName(textName)
 

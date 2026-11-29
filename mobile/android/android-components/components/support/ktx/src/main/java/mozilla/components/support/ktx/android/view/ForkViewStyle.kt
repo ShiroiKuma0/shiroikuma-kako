@@ -18,6 +18,13 @@ object ForkViewStyle {
     @Volatile
     var hook: Hook? = null
 
+    /**
+     * Dresses a toast that [ForkToast] made, given the context it was made with and the text it
+     * shows. Set once by Fenix; null leaves the toast as the system draws it.
+     */
+    @Volatile
+    var toast: ((android.content.Context, android.widget.Toast, CharSequence) -> Unit)? = null
+
     /** What Fenix implements. */
     interface Hook {
         /**
