@@ -342,7 +342,6 @@ object KakoTheme {
         fun c(slot: KakoSlot) = Color(color(context, slot))
         val ground = c(KakoSlot.BACKGROUND)
         return darkColorPalette.copy(
-            formDefault = c(KakoSlot.TEXT_SECONDARY),
             information = c(KakoSlot.SCHEME_INFORMATION),
             onInformation = ground,
             informationContainer = ground,
