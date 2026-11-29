@@ -21,9 +21,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import org.mozilla.fenix.R
+import org.mozilla.fenix.kako.KakoTheme
 import org.mozilla.fenix.wallpapers.Wallpaper
 
 /**
@@ -41,7 +43,13 @@ fun WallpaperBackground(
     onLoadFailed: () -> Unit = {},
 ) {
     if (wallpaper.name == Wallpaper.EDGE_TO_EDGE) {
-        EdgeToEdgeGradient()
+        // Fork: under the 白い熊 火狐 theme the homepage stays on the window's background role;
+        // upstream's gradient would grey it out. (Until 160 the window background did this, and
+        // the fork kept it in HomepageEdgeToEdgeFeature, which upstream has removed.)
+        KakoTheme.revision.intValue
+        if (!KakoTheme.isEnabled(LocalContext.current)) {
+            EdgeToEdgeGradient()
+        }
         return
     }
 

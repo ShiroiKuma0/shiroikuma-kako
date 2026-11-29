@@ -257,12 +257,6 @@ class PdfToolsIntegration(
         isAddingSignatureTimeout = scope?.launch {
             delay(ADDING_SIGNATURE_TIMEOUT_MS)
 
-            PdfViewer.signDialogAddFailure.record(
-                PdfViewer.SignDialogAddFailureExtra(
-                    reason = SignatureFailure.Timeout.telemetryName,
-                    signatureType = SignatureType.Typed.telemetryName,
-                )
-            )
             dismissSignatureDialog()
         }
         engineSession.addSignatureToPdf(
