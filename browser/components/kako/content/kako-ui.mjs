@@ -280,16 +280,41 @@ function buildRows(key) {
 
 // ----- the app's language ---------------------------------------------------
 
-// A language's own name and region, each in that language.
+// The pinned pair, in this order: 日本語, then English.
+const PINNED_LANGUAGES = ["ja", "en-US"];
+
+// The likely country of a language the package declares without one; it picks
+// the flag, the country line and the tag shown. What is stored stays the tag.
+const LIKELY_COUNTRY = { ja: "JP", en: "US" };
+
+// The flags the package carries (browser/components/kako/content/flags, written
+// by tools/kako/gen_languages.py); every other language gets the globe.
+const FLAGS = ["jp", "us"];
+const FLAG_BASE = "chrome://browser/content/kako/flags/";
+
+/*
+ * What a row shows of a language: its name and its country, each in that
+ * language, the tag with its likely country, and the flag.
+ */
 function languageNames(tag) {
   let locale = new Intl.Locale(tag);
   let name = new Intl.DisplayNames([tag], { type: "language" }).of(
     locale.language
   );
-  let region = locale.region
-    ? new Intl.DisplayNames([tag], { type: "region" }).of(locale.region)
+  let country = locale.region || LIKELY_COUNTRY[locale.language] || "";
+  let region = country
+    ? new Intl.DisplayNames([tag], { type: "region" }).of(country)
     : "";
-  return [name.charAt(0).toLocaleUpperCase(tag) + name.slice(1), region];
+  let flag = FLAGS.includes(country.toLowerCase())
+    ? country.toLowerCase()
+    : "globe";
+  return {
+    tag,
+    name: name.charAt(0).toLocaleUpperCase(tag) + name.slice(1),
+    region,
+    shown: locale.region || !country ? tag : `${tag}-${country}`,
+    flag,
+  };
 }
 
 // The one row of the section: a pill that opens the list.
@@ -297,7 +322,7 @@ function languageRow() {
   let current = KakoTheme.language;
   let value = el("span");
   if (current) {
-    value.textContent = languageNames(current)[0];
+    value.textContent = languageNames(current).name;
   } else {
     value.setAttribute("data-l10n-id", "kako-ui-language-system");
   }
@@ -312,57 +337,80 @@ function languageRow() {
   return el("div", { class: "action-row" }, button);
 }
 
+// One language as a button: a pill of the pinned pair, or a row of the box.
+function languageButton(entry, current, pill) {
+  let isCurrent = (entry ? entry.tag : "") == current;
+  let label = el("span", { class: "language-name" });
+  if (entry) {
+    label.textContent = entry.name;
+  } else {
+    label.setAttribute("data-l10n-id", "kako-ui-language-system");
+  }
+  let names = el("span", { class: "language-names" }, label);
+  if (entry?.region) {
+    let line = el("span", { class: "language-region" });
+    line.textContent = entry.region;
+    names.append(line);
+  }
+  let row = el(
+    "button",
+    {
+      class:
+        "language" + (pill ? " pinned" : "") + (isCurrent ? " current" : ""),
+      type: "button",
+      role: "radio",
+      "aria-checked": String(isCurrent),
+    },
+    el("span", { class: "language-mark", "aria-hidden": "true" }),
+    el("img", {
+      class: "language-flag",
+      src: FLAG_BASE + (entry ? entry.flag : "globe") + ".png",
+      alt: "",
+    }),
+    names
+  );
+  if (entry) {
+    let code = el("span", { class: "language-tag" });
+    code.textContent = entry.shown;
+    row.append(code);
+  }
+  row.addEventListener("click", () => {
+    $("languages").hidden = true;
+    if (!isCurrent) {
+      KakoTheme.language = entry ? entry.tag : "";
+      // The page reads its strings once; show it again in the new language.
+      window.location.reload();
+    }
+  });
+  return row;
+}
+
 /*
- * The list: "System default" first, then every language the package carries,
- * each in its own language, sorted by name. Rows are plain; only the current
- * one sits in a pill. Choosing a row applies it at once.
+ * The dialog. 日本語, then English, as two pills that never scroll -- the
+ * current one thick, the other thin. Under them one framed box that scrolls by
+ * itself: "System default" first, then every other language the package
+ * carries, by its own name, as plain rows with the current one in a thick
+ * pill. A language chosen earlier that the package no longer lists stays in
+ * force and gets a row of its own. Choosing one applies it at once.
  */
 function openLanguages() {
   let current = KakoTheme.language;
-  let list = $("languages-list");
-  list.replaceChildren();
-  let entries = KakoTheme.shippedLanguages
-    .map(tag => [tag, ...languageNames(tag)])
-    .sort((a, b) => a[1].localeCompare(b[1]));
-  for (let [tag, name, region] of [["", "", ""], ...entries]) {
-    let label = el("span", { class: "language-name" });
-    if (tag) {
-      label.textContent = name;
-    } else {
-      label.setAttribute("data-l10n-id", "kako-ui-language-system");
-    }
-    let names = el("span", { class: "language-names" }, label);
-    if (region) {
-      let line = el("span", { class: "language-region" });
-      line.textContent = region;
-      names.append(line);
-    }
-    let row = el(
-      "button",
-      {
-        class: "language" + (tag == current ? " current" : ""),
-        type: "button",
-        role: "radio",
-        "aria-checked": String(tag == current),
-      },
-      el("span", { class: "language-mark", "aria-hidden": "true" }),
-      names
-    );
-    if (tag) {
-      let code = el("span", { class: "language-tag" });
-      code.textContent = tag;
-      row.append(code);
-    }
-    row.addEventListener("click", () => {
-      $("languages").hidden = true;
-      if (tag != current) {
-        KakoTheme.language = tag;
-        // The page reads its strings once; show it again in the new language.
-        window.location.reload();
-      }
-    });
-    list.append(row);
+  let shipped = KakoTheme.shippedLanguages;
+  let pinned = PINNED_LANGUAGES.filter(tag => shipped.includes(tag));
+  let rest = shipped.filter(tag => !pinned.includes(tag));
+  if (current && !shipped.includes(current)) {
+    rest.push(current);
   }
+  let boxed = rest
+    .map(languageNames)
+    .sort((a, b) => a.name.localeCompare(b.name) || a.tag.localeCompare(b.tag));
+
+  $("languages-pinned").replaceChildren(
+    ...pinned.map(tag => languageButton(languageNames(tag), current, true))
+  );
+  $("languages-list").replaceChildren(
+    ...[null, ...boxed].map(entry => languageButton(entry, current, false))
+  );
   $("languages").hidden = false;
   $("languages-cancel").focus();
 }
