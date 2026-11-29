@@ -17,6 +17,7 @@ import androidx.core.content.getSystemService
 import mozilla.components.browser.state.state.CustomTabSessionState
 import mozilla.components.feature.pwa.R
 import mozilla.components.feature.session.SessionUseCases
+import mozilla.components.support.ktx.android.view.ForkToast
 
 /** Callback for [WebAppSiteControlsFeature] that lets the displayed notification be customized. */
 interface SiteControlsBuilder {
@@ -54,7 +55,7 @@ interface SiteControlsBuilder {
                 ACTION_COPY -> {
                     context.getSystemService<ClipboardManager>()?.let { clipboardManager ->
                         clipboardManager.setPrimaryClip(ClipData.newPlainText(tab.content.url, tab.content.url))
-                        Toast.makeText(
+                        ForkToast.makeText(
                                 context,
                                 context.getString(R.string.mozac_feature_pwa_copy_success),
                                 Toast.LENGTH_SHORT,

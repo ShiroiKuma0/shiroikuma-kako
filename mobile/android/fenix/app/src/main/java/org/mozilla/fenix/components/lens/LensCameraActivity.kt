@@ -39,6 +39,7 @@ import kotlinx.coroutines.withContext
 import mozilla.components.feature.qr.QrAnalyzer
 import mozilla.components.feature.qr.QrScanActivity
 import mozilla.components.support.base.log.logger.Logger
+import mozilla.components.support.ktx.android.view.ForkToast
 import org.mozilla.fenix.BuildConfig
 import org.mozilla.fenix.R
 import org.mozilla.fenix.ext.components
@@ -70,7 +71,7 @@ class LensCameraActivity : AppCompatActivity() {
         if (isGranted) {
             launchCameraFragment()
         } else {
-            Toast.makeText(this, R.string.lens_camera_permission_denied, Toast.LENGTH_SHORT).show()
+            ForkToast.makeText(this, R.string.lens_camera_permission_denied, Toast.LENGTH_SHORT).show()
             cancelAndFinish()
         }
     }
@@ -409,7 +410,7 @@ class LensCameraActivity : AppCompatActivity() {
     @VisibleForTesting
     internal fun handleQrDecodeResult(qrString: String?) {
         if (qrString.isNullOrEmpty()) {
-            Toast.makeText(this, R.string.lens_camera_qr_no_code_found, Toast.LENGTH_SHORT).show()
+            ForkToast.makeText(this, R.string.lens_camera_qr_no_code_found, Toast.LENGTH_SHORT).show()
             return
         }
         val resultIntent =

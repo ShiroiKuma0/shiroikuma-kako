@@ -24,6 +24,7 @@ import mozilla.components.feature.qr.QrScanActivity
 import mozilla.components.lib.state.ext.flowScoped
 import mozilla.components.support.base.feature.LifecycleAwareFeature
 import mozilla.components.support.base.feature.ViewBoundFeatureWrapper
+import mozilla.components.support.ktx.android.view.ForkToast
 import org.mozilla.fenix.R
 import org.mozilla.fenix.components.appstate.AppAction.LensAction
 import org.mozilla.fenix.components.lens.LensCameraActivity
@@ -106,7 +107,7 @@ class LensFeature(
         if (isGranted) {
             launchCameraActivity()
         } else {
-            Toast.makeText(context, R.string.lens_camera_permission_denied, Toast.LENGTH_SHORT).show()
+            ForkToast.makeText(context, R.string.lens_camera_permission_denied, Toast.LENGTH_SHORT).show()
             appStore.dispatch(LensAction.LensDismissed)
         }
     }

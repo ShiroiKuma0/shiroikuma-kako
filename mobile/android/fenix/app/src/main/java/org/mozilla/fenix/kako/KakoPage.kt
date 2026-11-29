@@ -233,10 +233,19 @@ internal fun TextView.setKakoLabelIcon(@DrawableRes iconRes: Int, color: Int) {
     val icon = AppCompatResources.getDrawable(context, iconRes)?.mutate() ?: return
     val size = max((textSize * LABEL_ICON_SCALE).toInt(), context.kakoDp(LABEL_ICON_MIN_DP))
     icon.setTint(color)
-    val wrapped = FirstLineIcon(icon, this)
+    val first = compoundDrawablesRelative[0] !is FirstLineIcon
+    val wrapped = FirstLineIcon(icon, this, iconRes, color)
     wrapped.setBounds(0, 0, size, size)
     setCompoundDrawablesRelative(wrapped, null, null, null)
     compoundDrawablePadding = size / 2
+    if (first) {
+        // The font pass may run after the row is built: read the size again at each layout.
+        addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val now = compoundDrawablesRelative[0] as? FirstLineIcon ?: return@addOnLayoutChangeListener
+            val want = max((textSize * LABEL_ICON_SCALE).toInt(), context.kakoDp(LABEL_ICON_MIN_DP))
+            if (now.bounds.width() != want) post { setKakoLabelIcon(now.iconRes, now.color) }
+        }
+    }
 }
 
 /** How far the text of a label with an icon from [setKakoLabelIcon] stands from the label's start. */
@@ -245,7 +254,16 @@ internal fun TextView.kakoLabelIconGutter(): Int {
     return size + size / 2
 }
 
-private class FirstLineIcon(icon: Drawable, private val label: TextView) : DrawableWrapper(icon) {
+/**
+ * Draws an icon beside the first line of [label]: a compound drawable is centred on the whole
+ * view, which drifts away from the label once it wraps.
+ */
+internal class FirstLineIcon(
+    icon: Drawable,
+    private val label: TextView,
+    @DrawableRes val iconRes: Int = 0,
+    val color: Int = 0,
+) : DrawableWrapper(icon) {
     override fun draw(canvas: Canvas) {
         val content = label.height - label.compoundPaddingTop - label.compoundPaddingBottom
         val shift = if (label.lineCount > 1) (content - label.lineHeight) / 2f else 0f

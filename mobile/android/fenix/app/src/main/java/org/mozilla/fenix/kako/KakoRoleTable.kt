@@ -777,6 +777,27 @@ enum class KakoSlot(
         R.color.kako_role_toast_action,
         { c(KakoSlot.ACCENT) },
     ),
+    TOOLTIP_GROUND(
+        "kako_theme_tooltip_ground",
+        KakoSection.TOASTS,
+        R.string.kako_slot_tooltip_ground,
+        R.color.kako_role_tooltip_ground,
+        { c(KakoSlot.TOAST_BACKGROUND) },
+    ),
+    TOOLTIP_FRAME(
+        "kako_theme_tooltip_frame",
+        KakoSection.TOASTS,
+        R.string.kako_slot_tooltip_frame,
+        R.color.kako_role_tooltip_frame,
+        { c(KakoSlot.TOAST_BORDER) },
+    ),
+    TOOLTIP_TEXT(
+        "kako_theme_tooltip_text",
+        KakoSection.TOASTS,
+        R.string.kako_slot_tooltip_text,
+        R.color.kako_role_tooltip_text,
+        { c(KakoSlot.TOAST_TEXT) },
+    ),
     SCHEME_CONTAINER(
         "kako_theme_scheme_container",
         KakoSection.SCREENS,

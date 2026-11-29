@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import mozilla.components.compose.base.theme.AcornForkOverrides
 import mozilla.components.compose.base.theme.AcornTheme
 
 private val BottomSheetHandleWidth = 32.dp
@@ -51,7 +52,8 @@ fun BottomSheetHandle(
                 }
             },
         shape = CircleShape,
-        color = color,
+        // Fork: the handle has a colour role of its own.
+        color = AcornForkOverrides.items?.sheetHandle ?: color,
     ) {
         Box(modifier = Modifier.size(width = BottomSheetHandleWidth, height = BottomSheetHandleHeight))
     }

@@ -18,7 +18,7 @@
     <string name="kako_section_fields">テキスト入力欄</string>
     <string name="kako_section_bars">バー</string>
     <string name="kako_section_pages">設定ページ</string>
-    <string name="kako_section_toasts">トーストとスナックバー</string>
+    <string name="kako_section_toasts">トースト・スナックバー・ヒント</string>
     <string name="kako_section_screens">画面共通の色</string>
     <string name="kako_slot_background">背景</string>
     <string name="kako_slot_text">テキスト</string>
@@ -125,6 +125,9 @@
     <string name="kako_slot_toast_border">トーストの枠</string>
     <string name="kako_slot_toast_text">トーストの文字</string>
     <string name="kako_slot_toast_action">トーストの操作ボタン</string>
+    <string name="kako_slot_tooltip_ground">長押しヒントの背景</string>
+    <string name="kako_slot_tooltip_frame">長押しヒントの枠</string>
+    <string name="kako_slot_tooltip_text">長押しヒントの文字</string>
     <string name="kako_slot_scheme_container">強調された領域の背景</string>
     <string name="kako_slot_scheme_on_container">強調された領域の文字</string>
     <string name="kako_slot_scheme_secondary">第二のアクセント</string>

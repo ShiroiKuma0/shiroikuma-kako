@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import mozilla.components.compose.base.theme.AcornForkOverrides
 import mozilla.components.compose.base.theme.AcornShapes
 import mozilla.components.compose.base.theme.AcornTheme
 
@@ -100,7 +101,11 @@ private fun Thumb(isDragInProgress: Boolean) {
                 // so a slider that expands on drag needs a separate renderable size
                 // and drawable size
                 .requiredSize(width = width, height = height)
-                .background(color = MaterialTheme.colorScheme.primary, shape = AcornShapes.large)
+                .background(
+                    // Fork: the slider has colour roles of its own.
+                    color = AcornForkOverrides.items?.sliderActive ?: MaterialTheme.colorScheme.primary,
+                    shape = AcornShapes.large,
+                )
     )
 }
 
@@ -122,7 +127,7 @@ private fun EmptyTrack() {
             Modifier.fillMaxWidth()
                 .height(AcornTheme.layout.size.static50)
                 .background(
-                    color = MaterialTheme.colorScheme.outline,
+                    color = AcornForkOverrides.items?.sliderInactive ?: MaterialTheme.colorScheme.outline,
                     shape = MaterialTheme.shapes.medium,
                 )
     ) {}
@@ -143,7 +148,7 @@ private fun FilledTrack(fraction: Float, isDragInProgress: Boolean) {
             Modifier.fillMaxWidth(fraction)
                 .height(height.value)
                 .background(
-                    color = MaterialTheme.colorScheme.primary,
+                    color = AcornForkOverrides.items?.sliderActive ?: MaterialTheme.colorScheme.primary,
                     shape = MaterialTheme.shapes.medium,
                 )
     ) {}

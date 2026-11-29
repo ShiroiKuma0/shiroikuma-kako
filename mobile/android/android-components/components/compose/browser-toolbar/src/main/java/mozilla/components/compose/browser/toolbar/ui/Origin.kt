@@ -52,6 +52,7 @@ import mozilla.components.compose.base.modifier.thenConditional
 import mozilla.components.compose.base.text.FadedText
 import mozilla.components.compose.base.text.TruncationDirection.END
 import mozilla.components.compose.base.text.TruncationDirection.START
+import mozilla.components.compose.base.theme.AcornForkOverrides
 import mozilla.components.compose.base.theme.AcornTheme
 import mozilla.components.compose.browser.toolbar.R
 import mozilla.components.compose.browser.toolbar.concept.BrowserToolbarTestTags.ADDRESSBAR_TITLE
@@ -186,7 +187,8 @@ private fun Title(
         style =
             TextStyle(
                 fontSize = URL_TEXT_SIZE_ALONE.sp,
-                color = MaterialTheme.colorScheme.onSurface,
+                // Fork: the address text has a colour role of its own.
+                color = AcornForkOverrides.items?.toolbarText ?: MaterialTheme.colorScheme.onSurface,
             ),
         truncationDirection = textGravity.toTextTruncationDirection(),
         fadeLength = FADE_LENGTH.dp,
@@ -220,12 +222,16 @@ private fun Url(
         fadedTextStyle =
             materialTextStyle.merge(
                 fontSize = fontSize.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = AcornForkOverrides.items?.toolbarHint ?: MaterialTheme.colorScheme.onSurfaceVariant,
             ),
         boldedTextStyle =
             materialTextStyle.merge(
                 fontSize = fontSize.sp,
-                color = color,
+                // Fork: the address in the address-text role, a hint or a dimmed address in the hint role.
+                color =
+                    AcornForkOverrides.items?.let {
+                        if (color == MaterialTheme.colorScheme.onSurface) it.toolbarText else it.toolbarHint
+                    } ?: color,
             ),
         modifier = Modifier.testTag(ADDRESSBAR_URL),
     )

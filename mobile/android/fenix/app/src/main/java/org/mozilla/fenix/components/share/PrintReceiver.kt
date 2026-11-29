@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import mozilla.components.feature.session.SessionUseCases
+import mozilla.components.support.ktx.android.view.ForkToast
 import org.mozilla.fenix.R
 import org.mozilla.fenix.ext.components
 
@@ -20,7 +21,7 @@ class PrintReceiver : BroadcastReceiver() {
         if (id != null) {
             printUseCase.invoke(id)
         } else {
-            Toast.makeText(context, R.string.unable_to_print_page_error, Toast.LENGTH_SHORT).show()
+            ForkToast.makeText(context, R.string.unable_to_print_page_error, Toast.LENGTH_SHORT).show()
         }
     }
 }

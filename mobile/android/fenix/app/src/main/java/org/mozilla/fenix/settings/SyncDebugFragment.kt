@@ -19,6 +19,7 @@ import mozilla.components.service.fxa.FxaService
 import mozilla.components.service.fxa.manager.SCOPE_PROFILE
 import mozilla.components.service.fxa.manager.SCOPE_SESSION
 import mozilla.components.service.fxa.manager.SCOPE_SYNC
+import mozilla.components.support.ktx.android.view.ForkToast
 import org.mozilla.fenix.R
 import org.mozilla.fenix.e2e.SystemInsetsPaddedFragment
 import org.mozilla.fenix.ext.requireComponents
@@ -123,7 +124,7 @@ class SyncDebugFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFragment
             pref.onPreferenceClickListener = OnPreferenceClickListener {
                 val accountManager = requireComponents.backgroundServices.accountManager
                 if (accountManager.authenticatedAccount() == null) {
-                    Toast.makeText(requireContext(), "No authenticated account", Toast.LENGTH_SHORT).show()
+                    ForkToast.makeText(requireContext(), "No authenticated account", Toast.LENGTH_SHORT).show()
                     return@OnPreferenceClickListener true
                 }
                 val scopesPref =
@@ -148,7 +149,7 @@ class SyncDebugFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFragment
                         val intent = SupportUtils.createAuthCustomTabIntent(requireContext(), url)
                         startActivity(intent)
                     } else {
-                        Toast.makeText(
+                        ForkToast.makeText(
                                 requireContext(),
                                 "Failed to begin scope authorization",
                                 Toast.LENGTH_SHORT,
@@ -175,7 +176,7 @@ class SyncDebugFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFragment
                         ?.trim()
                         .orEmpty()
                 if (pairingUrl.isEmpty()) {
-                    Toast.makeText(requireContext(), "Enter a pairing URL", Toast.LENGTH_SHORT).show()
+                    ForkToast.makeText(requireContext(), "Enter a pairing URL", Toast.LENGTH_SHORT).show()
                     return@OnPreferenceClickListener true
                 }
                 val fxaEntryPoint =
@@ -203,7 +204,7 @@ class SyncDebugFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFragment
             pref.onPreferenceClickListener = OnPreferenceClickListener {
                 val account = requireComponents.backgroundServices.accountManager.authenticatedAccount()
                 if (account == null) {
-                    Toast.makeText(requireContext(), "No authenticated account", Toast.LENGTH_SHORT).show()
+                    ForkToast.makeText(requireContext(), "No authenticated account", Toast.LENGTH_SHORT).show()
                     return@OnPreferenceClickListener true
                 }
                 val scope =

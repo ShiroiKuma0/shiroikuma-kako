@@ -6,6 +6,7 @@ package mozilla.components.feature.prompts.dialog
 
 import android.app.Activity
 import android.widget.Toast
+import mozilla.components.support.ktx.android.view.ForkToast
 
 /** UI to show a 'full screen mode' notification. */
 interface FullScreenNotification {
@@ -34,6 +35,6 @@ class FullScreenNotificationToast(
             } else {
                 backButtonString
             }
-        Toast.makeText(activity, toastString, Toast.LENGTH_LONG).show()
+        ForkToast.makeText(activity, toastString, Toast.LENGTH_LONG).show()
     }
 }
