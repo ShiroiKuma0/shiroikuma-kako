@@ -10,7 +10,7 @@ A fork of [Mozilla Firefox](https://github.com/mozilla-firefox/firefox) (release
 
 Installs **side-by-side** with stock Firefox/Beta/Nightly: app id `shiroikuma.kako` on Android, package `shiroikuma-kako` with its own `~/.mozilla/kako` profile on the desktop.
 
-**📥 Latest release: [`160.0.1+004`](https://github.com/ShiroiKuma0/shiroikuma-kako/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-kako/releases)
+**📥 Latest release: [`161.0+003`](https://github.com/ShiroiKuma0/shiroikuma-kako/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-kako/releases)
 
 </div>
 
@@ -59,12 +59,12 @@ The add-ons list is arranged for this way of working: add-ons installed from a f
 ## 🖥 The same browser on the desktop
 A GNU/Linux `amd64` build, packaged as a `.deb` and wearing the same pure black and `#FFFF00`. Chrome, popups, sidebar and the New Tab page are themed by a built-in theme, in-content dialogs and preferences by a globally registered stylesheet, and the window itself is traced with a yellow frame that dims when it loses focus — 白い熊 火狐 draws its own titlebar, so no window manager will do it for you. Add-on signature enforcement is switched off in the build, which is what makes a self-modified extension installable without a round trip through AMO. It installs alongside stock Firefox with its own package name, its own `/opt` prefix and its own profile, and shares this repository, this version number and this icon with the phone.
 
-Since `160.0.1+003` none of those colours is fixed. The desktop has its own table of **129 colour roles**, each a preference, each settable on a **白い熊 火狐 UI** page that opens from the app menu or from a pill at the top of Settings. Push buttons are outlined pills — the one that commits is thick and bold, a deleting one red, none filled; toggles are an outlined track with a solid dot; menu rows and the app menu are full-width pills with a clear line between groups. The package carries **English and Japanese** and follows the system's language, and every string the fork adds exists in both.
+Since `160.0.1+003` none of those colours is fixed. The desktop has its own table of **148 colour roles**, each a preference, each settable on a **白い熊 火狐 UI** page that opens with a long press on the menu button (☰), from the app menu, or from a pill at the top of Settings. Since `161.0+003` every menu row carries an icon coloured by what the row does, checkable rows are outlined switches, the page exports and imports its own state, and Developer Tools and the PDF viewer's toolbar take their colours from roles too. Push buttons are outlined pills — the one that commits is thick and bold, a deleting one red, none filled; toggles are an outlined track with a solid dot; menu rows and the app menu are full-width pills with a clear line between groups. The package carries **English and Japanese** and follows the system's language, and every string the fork adds exists in both.
 
 ---
 
 ## 🖤💛 The 白い熊 火狐 UI
-Pure black `#000000` and pure yellow `#FFFF00` are only the defaults. Every colour the browser shows under the theme is a **role** of its own — 118 of them on Android, in fifteen sections: the label, frame and ground of a button, a dialog's title and text, a switch's outline and dot on and off, each kind of menu icon, list dividers, the toolbar, the tabs, the system bars — and each is a swatch on a dedicated settings page, in the section of the thing it colours, with a reset of its own.
+Pure black `#000000` and pure yellow `#FFFF00` are only the defaults. Every colour the browser shows under the theme is a **role** of its own — 121 of them on Android, in fifteen sections: the label, frame and ground of a button, a dialog's title and text, a switch's outline and dot on and off, each kind of menu icon, list dividers, the toolbar, the tabs, the system bars — and each is a swatch on a dedicated settings page, in the section of the thing it colours, with a reset of its own.
 
 The page (pinned at the top of Settings, or long-press the menu button) is a folding accordion. On top, a pill to the browser's own settings and a wrapping index of chips, one per section, each with its section's icon in one of seven colours that say what kind of thing the section is; tap a chip to jump, long-press to drag it, and the sections follow. **App language** is the first of them. Fonts (external ttf/otf import, weight, 70–160 % scale), border widths in half-dp steps and the two-row toolbar live in the sections they belong to.
 
