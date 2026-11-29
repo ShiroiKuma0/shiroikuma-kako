@@ -78,11 +78,6 @@ class IntentReceiverActivity : Activity() {
     fun processIntent(intent: Intent) {
         val data = intent.toSafeIntent().data
         if (intent.action == Intent.ACTION_VIEW && data != null && isFxaPairingLink(data, fxaServerUrl())) {
-            SyncAuth.pairingLinkOpened.record(
-                SyncAuth.PairingLinkOpenedExtra(
-                    campaignAttributed = components.settings.isUserPairingCampaignAttributed
-                )
-            )
             launchAuthCustomTab(data)
             return
         }
