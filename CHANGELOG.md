@@ -5,6 +5,119 @@ Everything built on top of stock Firefox (release channel) — the Android brows
 `<upstream-base>+<build>`; the fork commits live on `custom`, rebased onto each
 adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products.
 
+## 161.0+003 — 2026-11-29
+
+An adoption, a second pass over the whole look, and a new language picker, on Firefox
+**161.0**. Both products are built from one commit: the Android APK and the GNU/Linux
+deb. Builds +001 and +002 were steps on the way and were not published.
+
+**Downloads:** `shiroikuma-kako_161.0+003_arm64-v8a.apk` for Android (arm64),
+`shiroikuma-kako_161.0+003_amd64.deb` for GNU/Linux desktop (amd64).
+
+Neither product has been checked on a device or a display yet: the Android app was
+compared in the code, the desktop was read and driven headless.
+
+### Firefox 161.0
+
+- **Upstream.** The fork's 141 commits are rebased from `FIREFOX_160_0_1_RELEASE` onto
+  `FIREFOX_161_0_RELEASE`.
+- **A new tracker, removed.** Upstream added an "installation" ping: a worker that keeps
+  an install counter in Google's Block Store, where it survives an uninstall, and submits
+  it through Glean. The service, the worker and their tests are deleted, and Fenix no
+  longer depends on the Block Store component, so neither it nor
+  `play-services-auth-blockstore` reaches the APK.
+- **Telemetry that came back is gone again**: the VPN menu and settings, the PDF
+  signature dialog, the search widgets, the pairing link, listen-to-page, top sites. The
+  signed APK counts **zero** for Glean, Adjust, Sentry, both crash-upload services and
+  the Block Store.
+- **The homepage stays on the theme's ground.** Upstream deleted the class that reset
+  the window background, where the fork had kept it black, and draws its gradient in the
+  wallpaper layer instead; the fork's guard moved there.
+- **Smaller.** A palette colour upstream removed (`formDefault`) is no longer set;
+  upstream's new "remove add-on" dialog goes through the fork's dialog style; the
+  "shortcut limit reached" dialog and the homepage pill button are gone upstream, and the
+  fork's styling of them with them.
+
+### App language: a new dialog and a short list, on both products
+
+- **The dialog.** The title with a globe; 日本語, then English, as two full-width pills
+  that never scroll — the current one thick, the other thin; under them one framed box
+  that scrolls by itself, with "System default" first and every other language by its
+  own name, as plain rows with hairlines and the current one in a thick pill; Cancel.
+  Every pill and row carries a selection mark, a **flag**, the name in its own language
+  with the country beneath, and the tag in a column at the right.
+- **The list is short.** Android offered all 123 languages the build ships. It now lists
+  日本語, English and the languages that have four fifths or more of upstream's 1858
+  strings, one row per language instead of one per regional variant: 63 in all. Dropped
+  as variants: en-GB, en-CA, es, es-AR, es-CL, es-MX and pt-BR (Portuguese is
+  Portugal's); Chinese keeps simplified and traditional. Firefox's own Settings →
+  Language shows the same list. The translations stay in the package, and a language
+  chosen earlier that is no longer listed stays in force and is shown as the current row.
+- **Written once.** `tools/kako/gen_languages.py` holds the table, measures each language
+  against upstream's strings itself, and refuses to write when the two disagree.
+- **Flags** are bundled images from Noto Color Emoji, 46 and a globe, never emoji text.
+  A language declared without a country shows its likely country's flag, country line
+  and tag (`cs` reads `cs-CZ`, "Česko"); Esperanto and Interlingua get the globe.
+- **Desktop** has the same dialog. Its package carries Japanese and English, so the box
+  holds "System default" alone.
+
+### Android: the theme, applied in full again
+
+- **121 colour roles** (were 118). New: ground, frame and text of the long-press hint.
+- **Toasts are ours.** They were drawn by the system. A drop-in for `Toast.makeText`
+  hands every toast to the fork, which gives it a framed panel in the toast roles while
+  the app is in front. All 23 files that raise a toast use it;
+  `tools/kako/apply_toasts.py` redoes that after an adoption.
+- **The long-press hint is ours** (Android 11 and later). The platform's tooltip takes
+  its colours from attributes no theme reaches; the hint is taken off every view that
+  carries one and shown as a small panel in its own roles. A view with a long-press
+  action of its own shows no hint.
+- **Nine swatches that coloured nothing now colour something**: tab titles and the tab
+  close button, the address text, its hint and the loading bar, a sheet's handle, the
+  top bar's back arrow, and headings. The floating buttons read their own roles.
+- **Check boxes, radio buttons and sliders in Compose screens** read their roles instead
+  of the Material scheme.
+- **Dialogs that lost the theme get it back.** Ten dialogs name one of upstream's full
+  themes, which put upstream's colours on top of ours — collections, shortcuts, share,
+  the QR code, tab groups, sign-out and others. The overlay is laid back over them as
+  their first view is created.
+- **No menu row without an icon.** A row whose name tells no icon gets a plain mark.
+- **Details.** The view snackbar has its frame; row icons follow a font change and sit
+  beside the first line of a label that wraps, headings included; the seven section-icon
+  colours have a sub-heading of their own.
+
+### Desktop: the theme, applied in full again
+
+- **148 colour roles in 19 sections** (were 129 in 17).
+- **Every menu row has an icon.** Upstream draws one on 6 of the 122 rows of the page
+  menu and 10 of the 78 of the app menu. Every action row of a context menu, a menubar
+  popup and a panel now has one, in one column, coloured by what the row does.
+- **Checkable menu rows are switches**: a plain row with the outlined switch, drawn by
+  the fork instead of GTK; a radio row is a ring. A row that opens a page or a dialog
+  ends in ›, not only one that opens a submenu.
+- **More buttons are pills**: address-bar result buttons, text-only buttons, the box
+  links of Settings, input buttons and the file chooser button. A dialog whose default
+  is Cancel shows one thick pill, not two, and a stock confirmation that deletes
+  confirms with the red pill.
+- **Export / Import** on the UI page: the master switch, every stored colour, section
+  order and fold state, as one JSON file.
+- **A colour picker of our own** replaces GTK's colour chooser on every swatch.
+- **Developer Tools and the PDF viewer's toolbar** take their colours from roles, in a
+  section of their own. The reader view's page keeps its reading colours.
+- **A long press on the menu button (☰) opens the 白い熊 火狐 UI page.** A normal click
+  opens the menu when the button is released.
+- **Fixed: the fork's styles could reach web content.** The sheets matched every
+  `about:` document, which includes the blank frames web pages create; they leave those
+  out now.
+- **Not themed:** GTK's file picker and the system print dialog. In the Developer Tools
+  only the standalone push button is a pill.
+
+### Japanese
+
+- Every string added has its Japanese in the same change. Android: 132 and 136 keys in
+  the two string files, equal in both languages. Desktop: 236 Fluent ids in each
+  language, the same set.
+
 ## 160.0.1+004 — 2026-11-24
 
 An adoption and a rebuild of the look, on Firefox **160.0.1** — three upstream cycles
