@@ -12,9 +12,15 @@
  *
  * Rows: one that does something is a pill hugging its label, its explanation
  * beneath; one with a control (a switch, a swatch) stays plain. Every row and
- * every heading has an icon coloured from a role.
+ * every heading has an icon coloured from a role, centred on the first line
+ * of its label.
  *
- * No colour is written here. The page declares every role on its own root so
+ * A role's swatch opens the page's own colour dialog, and "Export / Import"
+ * writes and reads the page's state as one JSON file. Questions and results
+ * are shown in the page's own dialog.
+ *
+ * No colour is written here: the presets of the colour dialog are the two
+ * primaries and the defaults of roles. The page declares every role on its own root so
  * that it keeps its colours while the master switch is off.
  */
 
@@ -102,6 +108,23 @@ function roleIcon(key) {
   return [ICONS + "color-picker-20.svg", "section_reach"];
 }
 
+// An icon and the label it belongs to, as one box: the icon stays on the
+// label's first line when the label wraps.
+function lead(image, label) {
+  return el("span", { class: "lead" }, image, label);
+}
+
+// Makes an element that is not a <button> act as one.
+function press(node, run) {
+  node.addEventListener("click", run);
+  node.addEventListener("keydown", event => {
+    if (event.key == "Enter" || event.key == " ") {
+      event.preventDefault();
+      run();
+    }
+  });
+}
+
 // ----- rows ----------------------------------------------------------------
 
 // A row that does something: a pill hugging its label, the explanation beneath.
@@ -144,29 +167,30 @@ function roleRow(role) {
     spellcheck: "false",
     l10n: "kako-ui-role-hex",
   });
-  let swatch = el("input", {
-    class: "swatch",
-    type: "color",
-    l10n: "kako-ui-role-pick",
-  });
+  // Not an <input type="color">: that opens the platform's colour chooser,
+  // which no role reaches. The swatch shows the role itself and opens the
+  // page's own dialog.
+  let swatch = el(
+    "span",
+    {
+      class: "swatch",
+      role: "button",
+      tabindex: "0",
+      l10n: "kako-ui-role-pick",
+    },
+    el("span", { class: "swatch-colour" })
+  );
+  swatch.firstChild.style.setProperty(
+    "background-color",
+    `var(--kako-${role.key})`
+  );
+  press(swatch, () => openPicker(role));
   let reset = el(
     "button",
     { class: "pill reset", type: "button", l10n: "kako-ui-role-reset" },
     icon(ICONS + "undo.svg", "menu_icon_connect")
   );
 
-  // The picker reports every step of a drag; one write per frame is plenty.
-  let pending = null;
-  swatch.addEventListener("input", () => {
-    let first = pending === null;
-    pending = swatch.value;
-    if (first) {
-      requestAnimationFrame(() => {
-        KakoTheme.set(role.key, pending);
-        pending = null;
-      });
-    }
-  });
   hex.addEventListener("change", () => {
     try {
       KakoTheme.set(role.key, hex.value);
@@ -184,8 +208,7 @@ function roleRow(role) {
   let row = el(
     "div",
     { class: "row role", "data-role": role.key },
-    icon(src, tone),
-    el("span", { class: "label", l10n: role.l10nId }),
+    lead(icon(src, tone), el("span", { class: "label", l10n: role.l10nId })),
     changed,
     hex,
     swatch,
@@ -214,12 +237,14 @@ function masterRow() {
     el(
       "div",
       { class: "row" },
-      icon(SKIN + "customize.svg", "menu_icon_view"),
-      el("span", {
-        class: "label",
-        id: "master-label",
-        l10n: "kako-ui-master-switch",
-      }),
+      lead(
+        icon(SKIN + "customize.svg", "menu_icon_view"),
+        el("span", {
+          class: "label",
+          id: "master-label",
+          l10n: "kako-ui-master-switch",
+        })
+      ),
       masterSwitch
     ),
     el("p", { class: "description", l10n: "kako-ui-master-switch-desc" })
@@ -235,6 +260,27 @@ function buildRows(key) {
   if (key == "foundation") {
     rows.push(masterRow());
     rows.push(el("p", { class: "note", l10n: "kako-ui-foundation-note" }));
+  }
+  if (key == "exim") {
+    rows.push(
+      actionRow({
+        label: "kako-ui-export",
+        desc: "kako-ui-export-desc",
+        src: SKIN + "share.svg",
+        role: "menu_icon_share",
+        main: true,
+        opens: true,
+        run: exportFile,
+      }),
+      actionRow({
+        label: "kako-ui-import",
+        desc: "kako-ui-import-desc",
+        src: SKIN + "import.svg",
+        role: "menu_icon_share",
+        opens: true,
+        run: importFile,
+      })
+    );
   }
   if (key == "maintenance") {
     rows.push(
@@ -334,7 +380,12 @@ function languageRow() {
     value
   );
   button.addEventListener("click", openLanguages);
-  return el("div", { class: "action-row" }, button);
+  return el(
+    "div",
+    { class: "action-row" },
+    button,
+    el("p", { class: "explanation", l10n: "kako-ui-language-row-desc" })
+  );
 }
 
 // One language as a button: a pill of the pinned pair, or a row of the box.
@@ -440,8 +491,7 @@ function buildSection({ key, icon: src, colour }) {
   let heading = el(
     "div",
     { class: "heading", role: "button", tabindex: "0" },
-    icon(src, colour),
-    el("span", { class: "label", l10n: label }),
+    lead(icon(src, colour), el("span", { class: "label", l10n: label })),
     fold
   );
   let rows = el("div", { class: "rows" });
@@ -558,29 +608,227 @@ function refreshValues() {
     if (document.activeElement != row.hex) {
       row.hex.value = value;
     }
-    // A colour input holds #rrggbb; the opacity of a role stays in the value field.
-    row.swatch.value = value.slice(0, 7).toLowerCase();
   }
   masterSwitch?.setAttribute("aria-pressed", String(KakoTheme.enabled));
 }
 
-// ----- the confirmation -----------------------------------------------------------
+// ----- the colour dialog --------------------------------------------------------
+
+const COLOUR = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i;
+
+/*
+ * The presets of the colour dialog: the two primaries, the six section
+ * colours that carry a meaning, and five darker yellows. They are data, and
+ * none is written here -- each is a primary or the default of a role.
+ */
+const PRESET_ROLES = [
+  "section_controls",
+  "section_words",
+  "section_frame",
+  "section_reach",
+  "section_warning",
+  "section_flash",
+  "note",
+  "menu_divider",
+  "switch_off",
+  "window_ring_inactive",
+  "toolbar_button_hover",
+];
+
+function presets() {
+  return [
+    ...new Set([
+      KakoTheme.PRIMARIES.YELLOW,
+      KakoTheme.PRIMARIES.BLACK,
+      ...PRESET_ROLES.map(key => KakoTheme.getDefault(key)),
+    ]),
+  ];
+}
+
+let pickerRole = null;
+
+// Brings preview, the mark of a bad value and the OK pill in line with the field.
+function updatePicker() {
+  let value = $("picker-hex").value.trim();
+  let good = COLOUR.test(value);
+  $("picker-hex").setAttribute("aria-invalid", String(!good));
+  $("picker-invalid").hidden = good;
+  $("picker-ok").disabled = !good;
+  if (good) {
+    $("picker-preview-colour").style.setProperty("background-color", value);
+  }
+}
+
+function openPicker(role) {
+  pickerRole = role;
+  $("picker-title-text").setAttribute("data-l10n-id", role.l10nId);
+  $("picker-presets").replaceChildren(
+    ...presets().map(value => {
+      let preset = el("span", {
+        class: "preset",
+        role: "button",
+        tabindex: "0",
+        title: value,
+        "aria-label": value,
+      });
+      preset.style.setProperty("background-color", value);
+      press(preset, () => {
+        $("picker-hex").value = value;
+        updatePicker();
+      });
+      return preset;
+    })
+  );
+  $("picker-hex").value = KakoTheme.get(role.key);
+  $("picker-default").disabled = !KakoTheme.isSet(role.key);
+  updatePicker();
+  $("picker").hidden = false;
+  $("picker-hex").focus();
+}
+
+function closePicker(apply) {
+  let role = pickerRole;
+  pickerRole = null;
+  $("picker").hidden = true;
+  if (!role) {
+    return;
+  }
+  if (apply == "default") {
+    KakoTheme.reset(role.key);
+  } else if (apply == "ok" && COLOUR.test($("picker-hex").value.trim())) {
+    KakoTheme.set(role.key, $("picker-hex").value.trim());
+  }
+}
+
+// ----- export and import ----------------------------------------------------------
+
+// yyyy-MM-dd_HH-mm-ss, local time.
+function stamp() {
+  let now = new Date();
+  let two = number => String(number).padStart(2, "0");
+  return (
+    `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}_` +
+    `${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`
+  );
+}
+
+// Opens the file picker; resolves to the chosen file, or null when cancelled.
+async function pickFile(titleId, mode, name) {
+  let [title, filter] = await l10n.formatValues([
+    { id: titleId },
+    { id: "kako-ui-file-filter" },
+  ]);
+  let picker = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
+  picker.init(window.browsingContext, title, mode);
+  picker.appendFilter(filter, "*.json");
+  picker.defaultExtension = "json";
+  if (name) {
+    picker.defaultString = name;
+  }
+  let result = await new Promise(resolve => picker.open(resolve));
+  return result == Ci.nsIFilePicker.returnCancel ? null : picker.file;
+}
+
+async function exportFile() {
+  let file = await pickFile(
+    "kako-ui-export-title",
+    Ci.nsIFilePicker.modeSave,
+    `shiroikuma-kako-ui_${stamp()}.json`
+  );
+  if (!file) {
+    return;
+  }
+  try {
+    await IOUtils.writeJSON(file.path, KakoTheme.exportState());
+  } catch (e) {
+    console.error("kako: failed to write the export", e);
+    notice("kako-ui-export-failed", { path: file.path });
+    return;
+  }
+  notice("kako-ui-export-done", { path: file.path });
+}
+
+// Why a file was refused, as the message that says so.
+function refusal(reason) {
+  let [kind, name] = reason.split(":");
+  switch (kind) {
+    case "version":
+      return ["kako-ui-import-bad-version"];
+    case "role":
+      return ["kako-ui-import-bad-role", { name }];
+    case "colour":
+      return ["kako-ui-import-bad-colour", { name }];
+    case "sections":
+      return ["kako-ui-import-bad-sections"];
+  }
+  return ["kako-ui-import-bad-format"];
+}
+
+async function importFile() {
+  let file = await pickFile("kako-ui-import-title", Ci.nsIFilePicker.modeOpen);
+  if (!file) {
+    return;
+  }
+  let data;
+  try {
+    data = await IOUtils.readJSON(file.path);
+  } catch (e) {
+    console.error("kako: failed to read the import", e);
+    notice("kako-ui-import-unreadable", { path: file.path });
+    return;
+  }
+  let reason = KakoTheme.checkState(data);
+  if (reason) {
+    notice(...refusal(reason));
+    return;
+  }
+  try {
+    KakoTheme.importState(data);
+  } catch (e) {
+    console.error("kako: failed to apply the import", e);
+    notice("kako-ui-import-bad-format");
+    return;
+  }
+  // The page reads its arrangement once; show it again as the file has it.
+  notice("kako-ui-import-done", null, () => window.location.reload());
+}
+
+// ----- the confirmation and the notice ----------------------------------------------
 
 let confirmed = null;
 
-function ask(question, action, run) {
-  $("confirm-text").setAttribute("data-l10n-id", question);
+function showConfirm(text, args, action, run, question) {
+  let node = $("confirm-text");
+  node.setAttribute("data-l10n-id", text);
+  if (args) {
+    node.setAttribute("data-l10n-args", JSON.stringify(args));
+  } else {
+    node.removeAttribute("data-l10n-args");
+  }
   $("confirm-ok").setAttribute("data-l10n-id", action);
+  $("confirm-ok").classList.toggle("destructive", question);
+  $("confirm-cancel").hidden = !question;
   confirmed = run;
   $("confirm").hidden = false;
-  $("confirm-cancel").focus();
+  (question ? $("confirm-cancel") : $("confirm-ok")).focus();
+}
+
+// A question with a destructive answer: Cancel, and the action in red.
+function ask(question, action, run) {
+  showConfirm(question, null, action, run, true);
+}
+
+// A result or an error: one OK pill. `then` runs when it is closed.
+function notice(text, args = null, then = null) {
+  showConfirm(text, args, "kako-ui-picker-ok", then, false);
 }
 
 function closeConfirm(run) {
   $("confirm").hidden = true;
   let action = confirmed;
   confirmed = null;
-  if (run) {
+  // A notice has no Cancel: however it is closed, what follows it runs.
+  if (run || $("confirm-cancel").hidden) {
     action?.();
   }
 }
@@ -639,13 +887,31 @@ function init() {
       closeConfirm(false);
     }
   });
+  $("picker-hex").addEventListener("input", updatePicker);
+  $("picker-hex").addEventListener("keydown", event => {
+    if (event.key == "Enter" && !$("picker-ok").disabled) {
+      closePicker("ok");
+    }
+  });
+  $("picker-default").addEventListener("click", () => closePicker("default"));
+  $("picker-cancel").addEventListener("click", () => closePicker(null));
+  $("picker-ok").addEventListener("click", () => closePicker("ok"));
+  $("picker").addEventListener("click", event => {
+    if (event.target == $("picker")) {
+      closePicker(null);
+    }
+  });
   document.addEventListener("keydown", event => {
-    if (event.key == "Escape" && !$("confirm").hidden) {
+    if (event.key != "Escape") {
+      return;
+    }
+    if (!$("confirm").hidden) {
       closeConfirm(false);
     }
-    if (event.key == "Escape") {
-      $("languages").hidden = true;
+    if (!$("picker").hidden) {
+      closePicker(null);
     }
+    $("languages").hidden = true;
   });
 
   Services.obs.addObserver(observer, KakoTheme.TOPIC_CHANGED);

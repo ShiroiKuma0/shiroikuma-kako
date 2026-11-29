@@ -27,6 +27,8 @@ browser.jar:
   content/branding/kako-menus.css
   content/branding/kako-browser.css
   content/branding/kako-newtab-user.css
+  content/branding/kako-devtools.css
+  content/branding/kako-pdf.css
 # The fork's own strings, English and Japanese, served to the L10nRegistry from
 # here by KakoTheme.sys.mjs whether or not a language pack is installed.
   content/branding/l10n/en-US/kako.ftl             (../l10n/en-US/kako.ftl)
