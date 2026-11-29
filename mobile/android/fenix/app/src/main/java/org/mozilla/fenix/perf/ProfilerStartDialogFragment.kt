@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.compose.content
+import mozilla.components.support.ktx.android.view.ForkToast
 import org.mozilla.fenix.R
 import org.mozilla.fenix.theme.FirefoxTheme
 
@@ -79,7 +80,7 @@ class ProfilerStartDialogFragment : AppCompatDialogFragment() {
 
         LaunchedEffect(uiState) {
             toastMessage?.let {
-                Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+                ForkToast.makeText(context, it, Toast.LENGTH_LONG).show()
             }
             if (uiState.shouldDismiss()) {
                 dismissAllowingStateLoss()

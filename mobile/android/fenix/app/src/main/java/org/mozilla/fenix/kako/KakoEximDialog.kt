@@ -17,15 +17,14 @@ import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
+import kotlin.system.exitProcess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mozilla.components.compose.base.theme.ForkIconRole
-import org.mozilla.fenix.R
-import kotlin.system.exitProcess
 import mozilla.components.ui.icons.R as iconsR
+import org.mozilla.fenix.R
 
 /**
  * The Export/Import panel of the 白い熊 火狐 UI page, Kōjiki-flow with the
@@ -394,9 +393,7 @@ class KakoEximDialog(
         dp(1),
     )
 
-    private fun toast(message: String, long: Boolean = false) {
-        Toast.makeText(context, message, if (long) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
-    }
+    private fun toast(message: String, long: Boolean = false) = KakoHints.toast(context, message, long)
 
     private companion object {
         const val DIR_BOX_RADIUS_DP = 10f

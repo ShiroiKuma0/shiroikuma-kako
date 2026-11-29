@@ -547,6 +547,19 @@ object KakoPills {
         R.string.collection_delete,
         R.string.search_engine_delete,
     )
+
+    /** A view snackbar: the toast ground with the toast frame round it. */
+    fun snackbar(v: View) {
+        val context = v.context
+        v.backgroundTintList = null
+        v.background = GradientDrawable().apply {
+            cornerRadius = px(context, SNACKBAR_RADIUS_DP).toFloat()
+            setColor(c(context, KakoSlot.TOAST_BACKGROUND))
+            setStroke(px(context, KakoTheme.PILL_THIN_DP), c(context, KakoSlot.TOAST_BORDER))
+        }
+    }
+
+    private const val SNACKBAR_RADIUS_DP = 12f
 }
 
 /**

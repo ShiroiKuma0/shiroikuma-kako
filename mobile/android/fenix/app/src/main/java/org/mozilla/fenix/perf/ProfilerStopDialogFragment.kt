@@ -23,6 +23,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.compose.content
+import mozilla.components.support.ktx.android.view.ForkToast
 import org.mozilla.fenix.R
 import org.mozilla.fenix.theme.FirefoxTheme
 
@@ -65,13 +66,13 @@ class ProfilerStopDialogFragment : DialogFragment() {
         LaunchedEffect(uiState) {
             when (uiState) {
                 is ProfilerUiState.ShowToast -> {
-                    Toast.makeText(context, toastMessage.orEmpty(), Toast.LENGTH_LONG).show()
+                    ForkToast.makeText(context, toastMessage.orEmpty(), Toast.LENGTH_LONG).show()
                 }
                 is ProfilerUiState.Finished -> {
                     dismissAllowingStateLoss()
                 }
                 is ProfilerUiState.Error -> {
-                    Toast.makeText(context, toastMessage.orEmpty(), Toast.LENGTH_LONG).show()
+                    ForkToast.makeText(context, toastMessage.orEmpty(), Toast.LENGTH_LONG).show()
                     dismissAllowingStateLoss()
                 }
                 else -> {}

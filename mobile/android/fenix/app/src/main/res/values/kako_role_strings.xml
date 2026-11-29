@@ -18,7 +18,7 @@
     <string name="kako_section_fields">Text fields</string>
     <string name="kako_section_bars">Bars</string>
     <string name="kako_section_pages">Settings pages</string>
-    <string name="kako_section_toasts">Toasts and snackbars</string>
+    <string name="kako_section_toasts">Toasts, snackbars and hints</string>
     <string name="kako_section_screens">Shared screen colours</string>
     <string name="kako_slot_background">Background</string>
     <string name="kako_slot_text">Text</string>
@@ -125,6 +125,9 @@
     <string name="kako_slot_toast_border">Toast frame</string>
     <string name="kako_slot_toast_text">Toast text</string>
     <string name="kako_slot_toast_action">Toast action</string>
+    <string name="kako_slot_tooltip_ground">Long-press hint ground</string>
+    <string name="kako_slot_tooltip_frame">Long-press hint frame</string>
+    <string name="kako_slot_tooltip_text">Long-press hint text</string>
     <string name="kako_slot_scheme_container">Highlighted area ground</string>
     <string name="kako_slot_scheme_on_container">Highlighted area text</string>
     <string name="kako_slot_scheme_secondary">Secondary accent</string>

@@ -95,12 +95,13 @@ fun FloatingActionButton(
     // Fork: the 白い熊 火狐 UI draws a floating button as an outlined ring: the ground, a thick
     // frame and the icon, never a filled slab.
     val pills = AcornForkOverrides.pills
+    val items = AcornForkOverrides.items
     M3FloatingActionButton(
         onClick = onClick,
-        modifier = if (pills != null) modifier.border(pills.thick, pills.mainFrame, CircleShape) else modifier,
+        modifier = if (pills != null) modifier.border(pills.thick, items?.fabRing ?: pills.mainFrame, CircleShape) else modifier,
         shape = if (pills != null) CircleShape else M3FloatingActionButtonDefaults.shape,
-        containerColor = pills?.ground ?: colors.containerColor,
-        contentColor = pills?.mainLabel ?: colors.contentColor,
+        containerColor = items?.fabGround ?: pills?.ground ?: colors.containerColor,
+        contentColor = items?.fabIcon ?: pills?.mainLabel ?: colors.contentColor,
         elevation = elevation,
     ) {
         Row(

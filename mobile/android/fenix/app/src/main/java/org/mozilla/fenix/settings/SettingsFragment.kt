@@ -50,6 +50,7 @@ import mozilla.components.feature.ipprotection.store.IPProtectionStore
 import mozilla.components.feature.ipprotection.store.state.isEligible
 import mozilla.components.service.fxrelay.eligibility.Eligible
 import mozilla.components.support.base.feature.ViewBoundFeatureWrapper
+import mozilla.components.support.ktx.android.view.ForkToast
 import mozilla.components.support.ktx.android.view.showKeyboard
 import mozilla.components.support.utils.BuildManufacturerChecker
 import mozilla.components.support.utils.DateTimeProvider
@@ -509,7 +510,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFragment 
                                 context.components.settings.overrideAmoCollection =
                                     binding.customAmoCollection.text.toString()
 
-                                Toast.makeText(
+                                ForkToast.makeText(
                                         context,
                                         getString(R.string.toast_customize_extension_collection_done),
                                         Toast.LENGTH_LONG,
@@ -747,7 +748,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFragment 
 
         preferenceEnabledGeckoLogs?.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             settings.enableGeckoLogs = newValue as Boolean
-            Toast.makeText(
+            ForkToast.makeText(
                     context,
                     getString(R.string.quit_application),
                     Toast.LENGTH_LONG,

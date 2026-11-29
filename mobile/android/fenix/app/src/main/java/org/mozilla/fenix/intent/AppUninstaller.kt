@@ -10,6 +10,7 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import mozilla.components.support.base.log.logger.Logger
+import mozilla.components.support.ktx.android.view.ForkToast
 import org.mozilla.fenix.R
 
 /**
@@ -28,6 +29,6 @@ fun Context.maybeTriggerDeviceUninstallPrompt() {
     } catch (e: ActivityNotFoundException) {
         Logger.error("Failed to trigger system uninstall prompt", e)
 
-        Toast.makeText(this, R.string.uninstall_survey_error_failed, Toast.LENGTH_LONG).show()
+        ForkToast.makeText(this, R.string.uninstall_survey_error_failed, Toast.LENGTH_LONG).show()
     }
 }
