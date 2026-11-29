@@ -292,7 +292,9 @@ desktop product as a second step.
 - **Check the desktop UI page without a display**: a small Marionette test against the built
   browser (`./mach marionette-test --headless <test>.py`, navigating to
   `chrome://browser/content/kako/kako-ui.html`) reads the page's structure — sections, chips,
-  swatches, the language dialog. No screenshots.
+  swatches, the language dialog. No screenshots. The tests are kept in `tools/kako/tests/`
+  (`test_kako_ui.py`, `test_kako_longpress.py`); run them with
+  `MOZCONFIG=$PWD/tools/kako/mozconfig-desktop ./mach marionette-test --headless tools/kako/tests/*.py`.
 
 ## Desktop additions of 161.0+002
 
@@ -302,6 +304,10 @@ desktop product as a second step.
 - Developer Tools and the PDF viewer's toolbar are fed from roles through
   `kako-devtools.css` and `kako-pdf.css` (白い熊, 2026-11-29); the reader view's page keeps its
   reading colours.
+- **A long press on the menu button (☰) opens the UI page** (白い熊, 2026-11-29, 161.0+003):
+  `PanelUI._kakoPress` in `browser/components/customizableui/content/panelUI.js`. Upstream opens
+  the menu on mousedown; the fork opens it on release, and a press held for 500 ms opens the page
+  instead.
 - The fork's sheets are scoped with `regexp("about:(?!blank|srcdoc).*")`, never
   `url-prefix("about:")`, which also matched documents of web pages.
 
