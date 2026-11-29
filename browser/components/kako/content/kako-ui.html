@@ -45,7 +45,64 @@
             class="pill"
             data-l10n-id="kako-ui-cancel"
           ></button>
-          <button id="confirm-ok" class="pill main destructive"></button>
+          <button id="confirm-ok" class="pill main"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- The colour dialog of a role: presets, a value, a preview. The page's
+         own, in the dialog roles; the platform's colour chooser is not used. -->
+    <div id="picker" hidden="">
+      <div
+        id="picker-box"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="picker-title"
+      >
+        <h2 id="picker-title">
+          <img src="chrome://global/skin/icons/color-picker-20.svg" alt="" />
+          <span id="picker-title-text"></span>
+        </h2>
+        <div id="picker-preview" aria-hidden="true">
+          <span id="picker-preview-colour"></span>
+        </div>
+        <div
+          id="picker-presets"
+          role="group"
+          data-l10n-id="kako-ui-picker-presets"
+        ></div>
+        <div id="picker-field">
+          <label for="picker-hex" data-l10n-id="kako-ui-picker-hex"></label>
+          <input
+            id="picker-hex"
+            class="hex"
+            type="text"
+            maxlength="9"
+            spellcheck="false"
+          />
+        </div>
+        <p
+          id="picker-invalid"
+          class="note"
+          data-l10n-id="kako-ui-picker-invalid"
+          hidden=""
+        ></p>
+        <div id="picker-buttons">
+          <button
+            id="picker-default"
+            class="pill"
+            data-l10n-id="kako-ui-picker-default"
+          ></button>
+          <button
+            id="picker-cancel"
+            class="pill"
+            data-l10n-id="kako-ui-cancel"
+          ></button>
+          <button
+            id="picker-ok"
+            class="pill main"
+            data-l10n-id="kako-ui-picker-ok"
+          ></button>
         </div>
       </div>
     </div>
