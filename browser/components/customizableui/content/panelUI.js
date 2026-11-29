@@ -327,6 +327,61 @@ const PanelUI = {
    *
    * @param aEvent the event that triggers the toggle.
    */
+  // Fork: opens the 白い熊 火狐 UI page, or brings its tab to the front.
+  _kakoOpenUi() {
+    switchToTabHavingURI("chrome://browser/content/kako/kako-ui.html", true, {
+      triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+    });
+  },
+
+  /**
+   * Fork: the menu button tells a press from a long press. Upstream opens the
+   * menu on mousedown; here a closed menu waits for the button to be released
+   * and opens then, as before to the eye, while a press held for
+   * KAKO_LONG_PRESS_MS opens the 白い熊 火狐 UI page instead. A pointer that
+   * leaves the button while held opens the menu at once, so that a press
+   * dragged into the menu still works. An open menu closes on mousedown as
+   * upstream has it.
+   *
+   * @param aEvent the mousedown event on the menu button.
+   */
+  _kakoPress(aEvent) {
+    const KAKO_LONG_PRESS_MS = 500;
+    if (
+      this.panel.state != "closed" ||
+      document.documentElement.hasAttribute("customizing")
+    ) {
+      this.toggle(aEvent);
+      return;
+    }
+    let button = this.menuButton;
+    let timer = 0;
+    let finish = openMenu => {
+      clearTimeout(timer);
+      button.removeEventListener("mouseup", onRelease);
+      button.removeEventListener("mouseout", onLeave);
+      if (openMenu) {
+        this.toggle(aEvent);
+      }
+    };
+    let onRelease = event => {
+      if (event.button == 0) {
+        finish(true);
+      }
+    };
+    let onLeave = event => {
+      if (!button.contains(event.relatedTarget)) {
+        finish(true);
+      }
+    };
+    button.addEventListener("mouseup", onRelease);
+    button.addEventListener("mouseout", onLeave);
+    timer = setTimeout(() => {
+      finish(false);
+      this._kakoOpenUi();
+    }, KAKO_LONG_PRESS_MS);
+  },
+
   toggle(aEvent) {
     // Don't show the panel if the window is in customization mode,
     // since this button doubles as an exit path for the user in this case.
@@ -452,7 +507,8 @@ const PanelUI = {
           aEvent.button == 0 &&
           (AppConstants.platform != "macosx" || !aEvent.ctrlKey)
         ) {
-          this.toggle(aEvent);
+          // Fork: a long press on the menu button opens the 白い熊 火狐 UI page.
+          this._kakoPress(aEvent);
         }
         break;
       case "keypress":
@@ -528,14 +584,7 @@ const PanelUI = {
         break;
       // Fork: 白い熊 火狐 UI.
       case "appMenu-kako-ui-button":
-        switchToTabHavingURI(
-          "chrome://browser/content/kako/kako-ui.html",
-          true,
-          {
-            triggeringPrincipal:
-              Services.scriptSecurityManager.getSystemPrincipal(),
-          }
-        );
+        this._kakoOpenUi();
         break;
       case "appMenu-more-button2":
         this.showMoreToolsPanel(target);
