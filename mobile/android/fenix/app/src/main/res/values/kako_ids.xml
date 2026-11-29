@@ -13,6 +13,8 @@
     <item name="kako_pill_delete" type="id" />
     <!-- The role-coloured icon a label carries (KakoRowIcons). -->
     <item name="kako_label_icon" type="id" />
+    <!-- The long-press hint KakoHints took off a view. -->
+    <item name="kako_hint" type="id" />
     <!-- A dialog panel that is already watched for size changes (KakoDialogs). -->
     <item name="kako_dialog_watched" type="id" />
 </resources>

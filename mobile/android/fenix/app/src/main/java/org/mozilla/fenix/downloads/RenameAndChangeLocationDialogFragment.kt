@@ -24,6 +24,7 @@ import androidx.fragment.app.DialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import mozilla.components.concept.base.crash.Breadcrumb
 import mozilla.components.support.base.log.logger.Logger
+import mozilla.components.support.ktx.android.view.ForkToast
 import mozilla.components.support.ktx.util.PromptAbuserDetector
 import mozilla.components.support.utils.OnEnterAnimationCompleteListener
 import org.mozilla.fenix.R
@@ -189,7 +190,7 @@ class RenameAndChangeLocationDialogFragment : DialogFragment(), OnEnterAnimation
             directoryLauncher.launch(null)
         } catch (e: ActivityNotFoundException) {
             logger.warn("No activity found to handle the folder picker intent.", e)
-            Toast.makeText(
+            ForkToast.makeText(
                     requireContext(),
                     R.string.preferences_downloads_no_folder_picker_available,
                     Toast.LENGTH_LONG,

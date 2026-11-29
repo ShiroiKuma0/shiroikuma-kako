@@ -66,6 +66,7 @@ import mozilla.components.feature.downloads.facts.emitNotificationTryAgainFact
 import mozilla.components.feature.downloads.filewriter.DownloadFileWriter
 import mozilla.components.support.base.android.NotificationsDelegate
 import mozilla.components.support.base.log.logger.Logger
+import mozilla.components.support.ktx.android.view.ForkToast
 import mozilla.components.support.ktx.kotlin.sanitizeURL
 import mozilla.components.support.ktx.kotlinx.coroutines.throttleLatest
 import mozilla.components.support.utils.DateTimeProvider
@@ -258,7 +259,7 @@ abstract class AbstractFetchDownloadService : Service() {
                                     fileExt,
                                 )
 
-                            Toast.makeText(applicationContext, errorMessage, Toast.LENGTH_SHORT).show()
+                            ForkToast.makeText(applicationContext, errorMessage, Toast.LENGTH_SHORT).show()
                             logger.debug("ACTION_OPEN errorMessage for ${currentDownloadJobState.state.id} ")
                         }
 

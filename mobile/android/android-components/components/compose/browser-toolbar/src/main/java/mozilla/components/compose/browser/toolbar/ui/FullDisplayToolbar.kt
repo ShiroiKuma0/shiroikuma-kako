@@ -249,7 +249,8 @@ internal fun FullDisplayToolbar(
             if (progressBarConfig != null) {
                 AnimatedProgressBar(
                     progress = progressBarConfig.progress,
-                    color = progressBarConfig.color,
+                    // Fork: the loading bar has a colour role of its own.
+                    color = AcornForkOverrides.items?.loadingBar?.let { listOf(it, it) } ?: progressBarConfig.color,
                     trackColor = Color.Transparent,
                     modifier =
                         Modifier.semantics {

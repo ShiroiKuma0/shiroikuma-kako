@@ -38,6 +38,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
+import mozilla.components.compose.base.fork.forkSliderActive
+import mozilla.components.compose.base.fork.forkSliderInactive
 import mozilla.components.compose.base.theme.PreviewThemeProvider
 import mozilla.components.compose.base.theme.Theme
 import org.mozilla.fenix.R
@@ -194,13 +196,14 @@ private fun FontSizeSlider(
 /** Rounds the value to the nearest step. */
 fun Float.snapToStep(start: Int, step: Int) = ((this - start) / step).roundToInt() * step + start
 
+// Fork: the slider's colours are the slider roles of the 白い熊 火狐 UI (forkSliderActive / forkSliderInactive).
 /** Thumb is the draggable handle of the slider that user moves to change the value. */
 @Composable
 private fun Thumb(isEnabled: Boolean) {
     if (isEnabled) {
         Box(
             modifier =
-                Modifier.padding(vertical = 6.dp).size(12.dp).background(MaterialTheme.colorScheme.primary, CircleShape)
+                Modifier.padding(vertical = 6.dp).size(12.dp).background(forkSliderActive(), CircleShape)
         )
     } else {
         Box(
@@ -208,7 +211,7 @@ private fun Thumb(isEnabled: Boolean) {
             modifier =
                 Modifier.padding(vertical = 6.dp)
                     .size(8.dp)
-                    .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                    .border(2.dp, forkSliderActive(), CircleShape)
                     .padding(6.dp),
         ) {}
     }
@@ -221,7 +224,7 @@ private fun Track(fraction: Float, isEnabled: Boolean) {
             Modifier.fillMaxWidth()
                 .height(2.dp)
                 .background(
-                    MaterialTheme.colorScheme.surfaceContainerHighest,
+                    forkSliderInactive(MaterialTheme.colorScheme.surfaceContainerHighest),
                     MaterialTheme.shapes.medium,
                 ),
         verticalAlignment = Alignment.CenterVertically,
@@ -232,7 +235,7 @@ private fun Track(fraction: Float, isEnabled: Boolean) {
 
 @Composable
 private fun FilledTrack(fraction: Float, isEnabled: Boolean) {
-    val color = if (isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest
+    val color = if (isEnabled) forkSliderActive() else forkSliderInactive(MaterialTheme.colorScheme.surfaceContainerHighest)
 
     Row(
         modifier =

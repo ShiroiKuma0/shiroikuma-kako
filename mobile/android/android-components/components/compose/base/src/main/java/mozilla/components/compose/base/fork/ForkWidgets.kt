@@ -30,8 +30,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog as M3AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox as M3Checkbox
+import androidx.compose.material3.CheckboxColors
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton as M3OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -279,6 +283,13 @@ fun forkMenuIconForName(name: String): Int? {
         else -> null
     }
 }
+
+/**
+ * The icon of an action row: the one told from [name], or a plain mark where the name tells
+ * nothing — an action row of a menu is never left without an icon.
+ */
+@DrawableRes
+fun forkMenuIconOrDefault(name: String): Int = forkMenuIconForName(name) ?: iconsR.drawable.mozac_ic_ellipsis_horizontal_24
 
 /**
  * An action row of a menu: an outlined pill as wide as the menu, its icon inside at the left,
@@ -576,3 +587,44 @@ fun AlertDialog(
         properties = properties,
     )
 }
+
+/**
+ * Drop-in for Material's `Checkbox`: the same arguments, so a call site changes its import line
+ * only. A check box stays a selection mark, in the check roles of the 白い熊 火狐 UI.
+ */
+@Composable
+fun Checkbox(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: CheckboxColors = CheckboxDefaults.colors(),
+    interactionSource: MutableInteractionSource? = null,
+) {
+    val items = AcornForkOverrides.items
+    M3Checkbox(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier,
+        enabled = enabled,
+        colors =
+            if (items != null) {
+                CheckboxDefaults.colors(
+                    checkedColor = items.checkOn,
+                    uncheckedColor = items.checkOff,
+                    checkmarkColor = items.checkMark,
+                )
+            } else {
+                colors
+            },
+        interactionSource = interactionSource,
+    )
+}
+
+/** The colour of a slider's thumb and filled part where upstream draws them itself. */
+@Composable
+fun forkSliderActive(): Color = AcornForkOverrides.items?.sliderActive ?: MaterialTheme.colorScheme.primary
+
+/** The colour of the part of a slider that is not filled, where upstream draws it itself. */
+@Composable
+fun forkSliderInactive(fallback: Color): Color = AcornForkOverrides.items?.sliderInactive ?: fallback

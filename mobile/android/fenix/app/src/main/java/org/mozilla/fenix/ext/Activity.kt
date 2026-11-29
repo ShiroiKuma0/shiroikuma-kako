@@ -42,6 +42,8 @@ import org.mozilla.fenix.customtabs.EXTRA_IS_SANDBOX_CUSTOM_TAB
 import org.mozilla.fenix.customtabs.ExternalAppBrowserActivity
 import org.mozilla.fenix.exceptions.trackingprotection.TrackingProtectionExceptionsFragmentDirections
 import org.mozilla.fenix.home.HomeFragmentDirections
+import org.mozilla.fenix.kako.KakoSlot
+import org.mozilla.fenix.kako.KakoTheme
 import org.mozilla.fenix.library.history.HistoryFragmentDirections
 import org.mozilla.fenix.library.historymetadata.HistoryMetadataGroupFragmentDirections
 import org.mozilla.fenix.library.recentlyclosed.RecentlyClosedFragmentDirections
@@ -220,7 +222,14 @@ fun Activity.setNavigationIcon(@DrawableRes icon: Int) {
         it.setDisplayHomeAsUpEnabled(true)
         val navigationIcon =
             AppCompatResources.getDrawable(this, icon)?.apply {
-                setTint(getColorFromAttr(materialR.attr.colorOnSurface))
+                // Fork: the top bar's icons have a colour role of their own.
+                setTint(
+                    if (KakoTheme.isEnabled(this@setNavigationIcon)) {
+                        KakoTheme.color(this@setNavigationIcon, KakoSlot.TOP_BAR_ICON)
+                    } else {
+                        getColorFromAttr(materialR.attr.colorOnSurface)
+                    }
+                )
             }
         it.setHomeAsUpIndicator(navigationIcon)
         it.setHomeActionContentDescription(R.string.action_bar_up_description)

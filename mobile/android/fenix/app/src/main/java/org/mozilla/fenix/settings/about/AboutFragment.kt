@@ -18,6 +18,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.DividerItemDecoration
+import mozilla.components.support.ktx.android.view.ForkToast
 import mozilla.components.support.utils.ext.packageManagerCompatHelper
 import org.mozilla.fenix.BuildConfig
 import org.mozilla.fenix.R
@@ -308,7 +309,7 @@ class AboutFragment(private val toastHandler: ToastHandler = DefaultToastHandler
             // Because the user will mostly likely tap the logo in rapid succession,
             // we ensure only 1 toast is shown at any given time.
             cancelCurrentToast()
-            val toast = Toast.makeText(context, message, duration)
+            val toast = ForkToast.makeText(context, message, duration)
             currentToast = toast
             toast.show()
         }

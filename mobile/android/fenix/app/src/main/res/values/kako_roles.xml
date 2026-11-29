@@ -112,6 +112,9 @@
     <color name="kako_role_toast_border">#FFFFFF00</color>
     <color name="kako_role_toast_text">#FFFFFF00</color>
     <color name="kako_role_toast_action">#FFFFFF00</color>
+    <color name="kako_role_tooltip_ground">#FF000000</color>
+    <color name="kako_role_tooltip_frame">#FFFFFF00</color>
+    <color name="kako_role_tooltip_text">#FFFFFF00</color>
     <color name="kako_role_scheme_container">#FF404000</color>
     <color name="kako_role_scheme_on_container">#FFFFFF00</color>
     <color name="kako_role_scheme_secondary">#99FFFF00</color>

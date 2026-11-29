@@ -48,7 +48,11 @@ object KakoRowIcons {
         val want = LabelIcon(res, color, sizeFor(label))
         val had = label.getTag(R.id.kako_label_icon)
         if (had == want) return
-        val icon = tinted(label.context, res, color, want.size) ?: return
+        // Centred on the label's first line, not on a label that wraps.
+        val icon =
+            tinted(label.context, res, color, want.size)
+                ?.let { plain -> FirstLineIcon(plain, label).apply { setBounds(0, 0, want.size, want.size) } }
+                ?: return
         val others = label.compoundDrawablesRelative
         label.setCompoundDrawablesRelative(icon, others[1], others[2], others[3])
         label.compoundDrawablePadding = want.size / 2

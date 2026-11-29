@@ -59,7 +59,7 @@ import mozilla.components.compose.base.fork.ForkMenuDivider
 import mozilla.components.compose.base.fork.ForkMenuHeader
 import mozilla.components.compose.base.fork.ForkMenuPillRow
 import mozilla.components.compose.base.fork.ForkMenuToggleRow
-import mozilla.components.compose.base.fork.forkMenuIconForName
+import mozilla.components.compose.base.fork.forkMenuIconOrDefault
 import mozilla.components.compose.base.menu.MenuItem.FixedItem.Level
 import mozilla.components.compose.base.modifier.thenConditional
 import mozilla.components.compose.base.text.Text
@@ -449,7 +449,7 @@ private fun ForkDropdownMenuContent(
         menuItems.map { item ->
             when (item) {
                 is MenuItem.IconItem -> item.drawableRes
-                is MenuItem.FixedItem -> forkMenuIconForName(forkItemName(item, resources))
+                is MenuItem.FixedItem -> forkMenuIconOrDefault(forkItemName(item, resources))
                 else -> null
             }
         }

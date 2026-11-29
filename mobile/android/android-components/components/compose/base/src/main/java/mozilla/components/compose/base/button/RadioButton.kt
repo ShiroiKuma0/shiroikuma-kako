@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import mozilla.components.compose.base.theme.AcornForkOverrides
 import mozilla.components.compose.base.theme.AcornTheme
 
 /**
@@ -42,11 +43,18 @@ fun RadioButton(
     colors: RadioButtonColors = RadioButtonDefaults.colors(),
     onClick: () -> Unit,
 ) {
+    // Fork: a selection mark in the radio roles of the 白い熊 火狐 UI.
+    val items = AcornForkOverrides.items
     M3RadioButton(
         selected = selected,
         modifier = modifier,
         enabled = enabled,
-        colors = colors,
+        colors =
+            if (items != null) {
+                RadioButtonDefaults.colors(selectedColor = items.radioOn, unselectedColor = items.radioOff)
+            } else {
+                colors
+            },
         onClick = onClick,
     )
 }

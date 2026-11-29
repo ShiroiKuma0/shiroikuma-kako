@@ -18,6 +18,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import mozilla.components.support.base.log.logger.Logger
+import mozilla.components.support.ktx.android.view.ForkToast
 import mozilla.components.support.ktx.kotlin.ifNullOrEmpty
 import org.mozilla.fenix.R
 import org.mozilla.fenix.e2e.SystemInsetsPaddedFragment
@@ -45,7 +46,7 @@ class DownloadsSettingsFragment : PreferenceFragmentCompat(), SystemInsetsPadded
             launcher.launch(null)
         } catch (e: ActivityNotFoundException) {
             logger.warn("No activity found to handle the folder picker intent.", e)
-            Toast.makeText(
+            ForkToast.makeText(
                     requireContext(),
                     R.string.preferences_downloads_no_folder_picker_available,
                     Toast.LENGTH_LONG,

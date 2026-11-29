@@ -42,6 +42,13 @@ object AcornForkOverrides {
     /** Dialog panel and text. */
     @Volatile
     var dialogs: ForkDialogStyle? = null
+
+    /**
+     * Colours of single items that have a role of their own: the floating button, the address
+     * text and the loading bar, a sheet's handle, selection marks and sliders. `null` leaves
+     * each of them as upstream draws it.
+     */
+    var items: ForkItemStyle? = null
 }
 
 /**
@@ -130,6 +137,27 @@ data class ForkMenuStyle(
             ForkIconRole.DELETE -> delete
         }
 }
+
+/**
+ * The colours of items that are neither a pill, a switch, a menu row nor a dialog, each fed from
+ * a role of its own.
+ */
+data class ForkItemStyle(
+    val fabGround: Color,
+    val fabRing: Color,
+    val fabIcon: Color,
+    val toolbarText: Color,
+    val toolbarHint: Color,
+    val loadingBar: Color,
+    val sheetHandle: Color,
+    val checkOn: Color,
+    val checkOff: Color,
+    val checkMark: Color,
+    val radioOn: Color,
+    val radioOff: Color,
+    val sliderActive: Color,
+    val sliderInactive: Color,
+)
 
 /** Dialog panel and text. */
 data class ForkDialogStyle(

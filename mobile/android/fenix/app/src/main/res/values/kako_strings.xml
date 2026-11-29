@@ -24,6 +24,7 @@
     <string name="kako_subgroup_widths">Line widths</string>
     <string name="kako_subgroup_layout">Layout</string>
     <string name="kako_subgroup_automation">Automation</string>
+    <string name="kako_subgroup_section_icons">Section icons of this page</string>
     <string name="kako_dimen_addressbar_border">Address bar frame width</string>
     <string name="kako_dimen_toolbar_top_border">Toolbar edge line width</string>
     <string name="kako_dimen_menu_border">Menu and card frame width</string>

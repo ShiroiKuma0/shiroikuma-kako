@@ -93,6 +93,16 @@ data class TabStripColors(
                         activeColor = Color(KakoTheme.color(context, KakoSlot.TAB_SELECTED)),
                         inactiveColor = Color(KakoTheme.color(context, KakoSlot.TAB_UNSELECTED)),
                     ),
+                tabItemContentColors =
+                    TabColors(
+                        activeColor = Color(KakoTheme.color(context, KakoSlot.TAB_TEXT)),
+                        inactiveColor = Color(KakoTheme.color(context, KakoSlot.TAB_TEXT_INACTIVE)),
+                    ),
+                closeButtonColors =
+                    TabColors(
+                        activeColor = Color(KakoTheme.color(context, KakoSlot.TAB_CLOSE)),
+                        inactiveColor = Color(KakoTheme.color(context, KakoSlot.TAB_CLOSE)),
+                    ),
             )
         }
 

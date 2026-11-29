@@ -20,15 +20,12 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.net.toUri
 import androidx.core.view.children
 import androidx.core.widget.NestedScrollView
@@ -299,27 +296,32 @@ class KakoUiSettingsFragment : Fragment() {
             textSize = SECTION_TEXT_SIZE_SP
             setTypeface(typeface, Typeface.BOLD)
         }
-        val iconSize = (title.textSize * ICON_SCALE).toInt()
+        // The icon stands in the title itself, beside its first line; the underline starts after it.
+        title.setKakoLabelIcon(section.iconRes, c(section.colour))
+        val underline = View(context).apply { setBackgroundColor(c(KakoSlot.PAGE_HEADING)) }
+        title.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val params = underline.layoutParams as LinearLayout.LayoutParams
+            val gutter = title.kakoLabelIconGutter()
+            if (params.marginStart != gutter) {
+                params.marginStart = gutter
+                underline.post { underline.layoutParams = params }
+            }
+        }
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             isClickable = true
             setPadding(dp(PAGE_START_DP), dp(7f), dp(END_MARGIN_DP), dp(5f))
-            addView(
-                ImageView(context).apply {
-                    setImageDrawable(tinted(section.iconRes, c(section.colour)))
-                },
-                LinearLayout.LayoutParams(iconSize, iconSize).apply { marginEnd = iconSize / 2 },
-            )
             // The underline is a match_parent view in a wrap_content column, so it is as wide as the title.
             addView(
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
                     addView(title)
                     addView(
-                        View(context).apply { setBackgroundColor(c(KakoSlot.PAGE_HEADING)) },
+                        underline,
                         LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(2.5f)).apply {
                             topMargin = dp(2f)
+                            marginStart = title.kakoLabelIconGutter()
                         },
                     )
                 },
@@ -386,14 +388,19 @@ class KakoUiSettingsFragment : Fragment() {
                 addDimenRows(section)
             }
             KakoPageSection.MAINTENANCE -> fillMaintenance()
+            KakoPageSection.PAGES -> {
+                addRoleRows(section) { !it.name.startsWith(SECTION_ICON_PREFIX) }
+                addSubgroupHeader(getString(R.string.kako_subgroup_section_icons))
+                addRoleRows(section, level = 2) { it.name.startsWith(SECTION_ICON_PREFIX) }
+            }
             else -> addRoleRows(section)
         }
     }
 
     /** A swatch row for every colour role that belongs to [section]. */
-    private fun addRoleRows(section: KakoPageSection, level: Int = 1) {
+    private fun addRoleRows(section: KakoPageSection, level: Int = 1, only: (KakoSlot) -> Boolean = { true }) {
         val roles = section.roles ?: return
-        KakoSlot.entries.filter { it.section == roles }.forEach { addColorRow(it, level) }
+        KakoSlot.entries.filter { it.section == roles && only(it) }.forEach { addColorRow(it, level) }
     }
 
     private fun addDimenRows(section: KakoPageSection) {
@@ -563,13 +570,7 @@ class KakoUiSettingsFragment : Fragment() {
             .show()
     }
 
-    private fun toast(message: String, long: Boolean = false) {
-        Toast.makeText(
-            requireContext(),
-            message,
-            if (long) Toast.LENGTH_LONG else Toast.LENGTH_SHORT,
-        ).show()
-    }
+    private fun toast(message: String, long: Boolean = false) = KakoHints.toast(requireContext(), message, long)
 
     // Maintenance
 
@@ -1097,9 +1098,6 @@ class KakoUiSettingsFragment : Fragment() {
         )
     }
 
-    private fun tinted(@DrawableRes iconRes: Int, color: Int) =
-        AppCompatResources.getDrawable(requireContext(), iconRes)?.mutate()?.apply { setTint(color) }
-
     // Geometry: the heading at the page's start, rows one step in, rows under a sub-heading two.
 
     private fun dp(value: Float): Int = requireContext().kakoDp(value)
@@ -1124,7 +1122,7 @@ class KakoUiSettingsFragment : Fragment() {
         const val NOTE_TEXT_SIZE_SP = 13f
         const val CHIP_TEXT_SIZE_SP = 13f
         const val SAMPLE_TEXT_SIZE_SP = 18f
-        const val ICON_SCALE = 1.25f
+        const val SECTION_ICON_PREFIX = "SECTION_"
         const val DRAGGED_ALPHA = 0.35f
         const val PERCENT = 100f
         const val FONT_SCALE_MIN = 70

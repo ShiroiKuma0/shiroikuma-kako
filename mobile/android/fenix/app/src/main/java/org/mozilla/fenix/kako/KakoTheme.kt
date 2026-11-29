@@ -18,6 +18,7 @@ import mozilla.components.compose.base.theme.AcornForkOverrides
 import mozilla.components.compose.base.theme.ForkChromeStyle
 import mozilla.components.compose.base.theme.ForkDialogStyle
 import mozilla.components.compose.base.theme.ForkIconRole
+import mozilla.components.compose.base.theme.ForkItemStyle
 import mozilla.components.compose.base.theme.ForkMenuStyle
 import mozilla.components.compose.base.theme.ForkPillStyle
 import mozilla.components.compose.base.theme.ForkSwitchStyle
@@ -286,6 +287,7 @@ object KakoTheme {
             AcornForkOverrides.switches = null
             AcornForkOverrides.menus = null
             AcornForkOverrides.dialogs = null
+            AcornForkOverrides.items = null
             return
         }
         fun c(slot: KakoSlot) = Color(color(context, slot))
@@ -332,6 +334,22 @@ object KakoTheme {
             frame = c(KakoSlot.DIALOG_BORDER),
             title = c(KakoSlot.DIALOG_TITLE),
             text = c(KakoSlot.DIALOG_TEXT),
+        )
+        AcornForkOverrides.items = ForkItemStyle(
+            fabGround = c(KakoSlot.FAB_GROUND),
+            fabRing = c(KakoSlot.FAB_RING),
+            fabIcon = c(KakoSlot.FAB_ICON),
+            toolbarText = c(KakoSlot.TOOLBAR_TEXT),
+            toolbarHint = c(KakoSlot.TOOLBAR_HINT),
+            loadingBar = c(KakoSlot.LOADING_BAR),
+            sheetHandle = c(KakoSlot.SHEET_HANDLE),
+            checkOn = c(KakoSlot.CHECK_ON),
+            checkOff = c(KakoSlot.CHECK_OFF),
+            checkMark = c(KakoSlot.CHECK_MARK),
+            radioOn = c(KakoSlot.RADIO_ON),
+            radioOff = c(KakoSlot.RADIO_OFF),
+            sliderActive = c(KakoSlot.SLIDER_ACTIVE),
+            sliderInactive = c(KakoSlot.SLIDER_INACTIVE),
         )
     }
 

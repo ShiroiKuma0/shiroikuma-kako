@@ -43,6 +43,7 @@ import mozilla.components.support.base.feature.PermissionsFeature
 import mozilla.components.support.base.log.logger.Logger
 import mozilla.components.support.ktx.android.content.appName
 import mozilla.components.support.ktx.android.content.isPermissionGranted
+import mozilla.components.support.ktx.android.view.ForkToast
 import mozilla.components.support.ktx.kotlin.isSameOriginAs
 import mozilla.components.support.utils.Browsers
 import mozilla.components.support.utils.DownloadFileUtils
@@ -353,7 +354,7 @@ class DownloadsFeature(
 
     @VisibleForTesting(otherwise = PRIVATE)
     internal fun showDownloadNotSupportedError() {
-        Toast.makeText(
+        ForkToast.makeText(
                 applicationContext,
                 applicationContext.getString(
                     R.string.mozac_feature_downloads_file_not_supported2,
@@ -449,7 +450,7 @@ class DownloadsFeature(
                         R.string.mozac_feature_downloads_unable_to_open_third_party_app,
                         app.name,
                     )
-                Toast.makeText(applicationContext, errorMessage, Toast.LENGTH_SHORT).show()
+                ForkToast.makeText(applicationContext, errorMessage, Toast.LENGTH_SHORT).show()
             }
             useCases.consumeDownload(tab.id, download.id)
         }

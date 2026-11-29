@@ -14,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.commit
+import mozilla.components.support.ktx.android.view.ForkToast
 
 /**
  * This [AppCompatActivity] hosts the [QrFragment] and uses the [androidx.fragment.app.FragmentResultListener] to send
@@ -29,7 +30,7 @@ class QrScanActivity : AppCompatActivity() {
                 // start scan
                 launchQrFragment()
             } else {
-                Toast.makeText(this, "Permission denied", Toast.LENGTH_SHORT).show()
+                ForkToast.makeText(this, "Permission denied", Toast.LENGTH_SHORT).show()
                 setResult(RESULT_CANCELED)
                 finish()
             }

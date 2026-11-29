@@ -18,6 +18,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import mozilla.components.support.base.log.logger.Logger
+import mozilla.components.support.ktx.android.view.ForkToast
 import org.mozilla.fenix.R
 
 private val logger = Logger("QRCodeDownloader")
@@ -31,7 +32,7 @@ private val logger = Logger("QRCodeDownloader")
  */
 class QRCodeDownloader(
     private val onResponse: (Context, Boolean) -> Unit = { context, isSuccess ->
-        Toast.makeText(
+        ForkToast.makeText(
                 context,
                 if (isSuccess) R.string.qr_code_download_success else R.string.qr_code_download_failure,
                 Toast.LENGTH_SHORT,

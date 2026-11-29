@@ -11,6 +11,7 @@ import androidx.preference.PreferenceFragmentCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import mozilla.components.support.ktx.android.view.ForkToast
 import mozilla.components.support.remotesettings.RemoteSettingsServer
 import mozilla.components.support.remotesettings.RemoteSettingsServerConfig
 import mozilla.components.support.remotesettings.into
@@ -76,7 +77,7 @@ class RemoteSettingsServerFragment : PreferenceFragmentCompat(), SystemInsetsPad
         requireComponents.settings.remoteSettingsServer = serverValue
 
         syncingToast =
-            Toast.makeText(
+            ForkToast.makeText(
                 requireContext(),
                 getString(R.string.preferences_remote_settings_syncing),
                 Toast.LENGTH_SHORT,
@@ -106,7 +107,7 @@ class RemoteSettingsServerFragment : PreferenceFragmentCompat(), SystemInsetsPad
                 }
 
                 syncingToast?.cancel()
-                Toast.makeText(
+                ForkToast.makeText(
                         requireContext(),
                         getString(R.string.preferences_remote_settings_synced),
                         Toast.LENGTH_SHORT,
@@ -114,7 +115,7 @@ class RemoteSettingsServerFragment : PreferenceFragmentCompat(), SystemInsetsPad
                     .show()
             } catch (e: Exception) {
                 syncingToast?.cancel()
-                Toast.makeText(
+                ForkToast.makeText(
                         requireContext(),
                         getString(R.string.preferences_remote_settings_sync_failed, e.message),
                         Toast.LENGTH_LONG,

@@ -22,6 +22,7 @@
     <string name="kako_subgroup_widths">線の太さ</string>
     <string name="kako_subgroup_layout">配置</string>
     <string name="kako_subgroup_automation">自動処理</string>
+    <string name="kako_subgroup_section_icons">このページのセクションアイコン</string>
     <string name="kako_dimen_addressbar_border">アドレスバーの枠線の太さ</string>
     <string name="kako_dimen_toolbar_top_border">ツールバーの境界線の太さ</string>
     <string name="kako_dimen_menu_border">メニューとカードの枠線の太さ</string>

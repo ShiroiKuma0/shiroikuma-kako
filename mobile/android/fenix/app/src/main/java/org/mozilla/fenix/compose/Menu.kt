@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import mozilla.components.compose.base.button.FilledButton
 import mozilla.components.compose.base.fork.ForkMenuPillRow
-import mozilla.components.compose.base.fork.forkMenuIconForName
+import mozilla.components.compose.base.fork.forkMenuIconOrDefault
 import mozilla.components.compose.base.theme.forkIconRoleForName
 import mozilla.components.ui.icons.R as iconsR
 import org.mozilla.fenix.kako.kakoMenuCardBorder
@@ -84,7 +84,6 @@ private fun Menu(
     // Fork: the 白い熊 火狐 UI gives the menu its ground and a frame, and draws action rows as
     // full-width pills. A list with check marks is a list of choices and stays as it is.
     val fork = kakoMenuStyle()
-    val forkIconColumn = menuItems.any { forkMenuIconForName("${it.testTag} ${it.title}") != null }
 
     MaterialTheme(shapes = MaterialTheme.shapes.copy(medium = cornerShape)) {
         DropdownMenu(
@@ -108,11 +107,10 @@ private fun Menu(
                         },
                         style = fork,
                         modifier = Modifier.testTag(item.testTag),
-                        icon = forkMenuIconForName(name)?.let { painterResource(id = it) },
+                        icon = painterResource(id = forkMenuIconOrDefault(name)),
                         role = forkIconRoleForName(name),
                         opens = item.title.endsWith("…") || item.title.endsWith("..."),
                         destructive = item.color == MaterialTheme.colorScheme.error,
-                        iconColumn = forkIconColumn,
                     )
                     return@forEachIndexed
                 }

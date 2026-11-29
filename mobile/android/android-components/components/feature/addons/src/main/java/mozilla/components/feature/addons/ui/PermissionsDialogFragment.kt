@@ -40,6 +40,7 @@ import kotlinx.coroutines.launch
 import mozilla.components.feature.addons.Addon
 import mozilla.components.feature.addons.R
 import mozilla.components.support.base.log.logger.Logger
+import mozilla.components.support.ktx.android.view.ForkToast
 import mozilla.components.support.utils.ext.getParcelableCompat
 
 internal const val KEY_ADDON = "KEY_ADDON"
@@ -405,7 +406,7 @@ class PermissionsDialogFragment @JvmOverloads constructor(mainDispatcher: Corout
      * @param throwable exception for why classification failed
      */
     private fun handleOriginPermissionsException(throwable: Throwable?) {
-        Toast.makeText(
+        ForkToast.makeText(
                 requireContext(),
                 R.string.mozac_feature_addons_extension_failed_to_install_corrupt_error,
                 Toast.LENGTH_LONG,

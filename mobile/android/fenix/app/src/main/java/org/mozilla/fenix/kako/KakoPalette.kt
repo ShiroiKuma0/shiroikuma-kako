@@ -62,6 +62,7 @@ object KakoPalette {
     /** Called once, from the application, before any activity exists. */
     fun install(app: Application) {
         ForkViewStyle.hook = KakoMenuRows
+        ForkViewStyle.toast = KakoHints::dress
         apply(app)
         app.registerActivityLifecycleCallbacks(activityWatcher)
     }
@@ -195,6 +196,7 @@ object KakoPalette {
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
             // Below Android 10 there is no pre-created call.
             if (builtAt[activity] == null) builtAt[activity] = KakoTheme.revision.intValue
+            KakoHints.watch(activity)
             (activity as? FragmentActivity)?.supportFragmentManager?.apply {
                 registerFragmentLifecycleCallbacks(uiPageWatcher, true)
                 registerFragmentLifecycleCallbacks(KakoPreferenceRows, true)
@@ -212,9 +214,9 @@ object KakoPalette {
             }
         }
 
-        override fun onActivityStarted(activity: Activity) = Unit
+        override fun onActivityStarted(activity: Activity) = KakoHints.onStarted(1)
         override fun onActivityPaused(activity: Activity) = Unit
-        override fun onActivityStopped(activity: Activity) = Unit
+        override fun onActivityStopped(activity: Activity) = KakoHints.onStarted(-1)
         override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
         override fun onActivityDestroyed(activity: Activity) = Unit
     }
