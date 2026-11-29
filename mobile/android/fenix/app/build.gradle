@@ -807,11 +807,20 @@ def getSupportedLocales() {
     def foundLocales = new StringBuilder()
     foundLocales.append("new String[]{")
 
+    // Fork: the app declares the short list of tools/kako/gen_languages.py and nothing else --
+    // 日本語, English and the languages that have most of upstream's strings. The translations
+    // of the others stay in the package; they are only not offered.
+    def kakoLanguages = file("kako-languages.txt").readLines()
+        .collect { it.trim() }
+        .findAll { it && !it.startsWith("#") } as Set
+
     fileTree("src/main/res").visit { FileVisitDetails details ->
         if (details.file.path.endsWith("${File.separator}strings.xml")) {
             def languageCode = details.file.parent.tokenize(File.separator).last().replaceAll('values-', '').replaceAll('-r', '-')
             languageCode = (languageCode == "values") ? "en-US" : languageCode
-            foundLocales.append("\"").append(languageCode).append("\"").append(",")
+            if (kakoLanguages.contains(languageCode)) {
+                foundLocales.append("\"").append(languageCode).append("\"").append(",")
+            }
         }
     }
 

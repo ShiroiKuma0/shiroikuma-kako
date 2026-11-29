@@ -379,7 +379,11 @@ body {
   gap: 8px;
 }
 
-/* The language list. Rows are plain; only the current language sits in a pill. */
+/*
+ * The language dialog: the pinned pair as pills that never scroll, then one
+ * framed box that scrolls by itself. Rows of the box are plain; only the
+ * current language sits in a pill.
+ */
 
 #languages {
   position: fixed;
@@ -407,23 +411,53 @@ body {
 }
 
 #languages-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0 0 10px;
   font-size: 1.15em;
   color: var(--kako-dialog_title);
 }
 
-#languages-list {
-  overflow-y: auto;
+#languages-title > img {
+  width: 20px;
+  height: 20px;
+  -moz-context-properties: fill;
+  fill: currentColor;
+}
+
+#languages-box > [role="radiogroup"] {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   /* The tag column stays at the right on every row, whatever the language's direction. */
   direction: ltr;
 }
 
+#languages-pinned {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+#languages-list {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--kako-dialog_border);
+  border-radius: 16px;
+}
+
 .language {
   appearance: none;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
+  min-height: 44px;
   padding: 6px 12px;
   border: 3px solid transparent;
   border-radius: 999px;
@@ -434,16 +468,24 @@ body {
   cursor: pointer;
 }
 
-/* A hairline between rows, inset to the text; none beside the current row's pill. */
-.language:not(.current) + .language:not(.current) {
+/* A pill of the pinned pair is framed whatever its state: thin, or thick when current. */
+.language.pinned {
+  border: 1.25px solid var(--kako-button_border);
+  /* The same box as the thick frame, so that the pair does not jump. */
+  padding: 7.75px 13.75px;
+}
+
+/* A hairline between rows of the box, inset to it; none beside the current row's pill. */
+#languages-list > .language:not(.current) + .language:not(.current) {
   background-image: linear-gradient(var(--kako-page_divider), var(--kako-page_divider));
-  background-size: calc(100% - 54px) 1px;
-  background-position: 42px 0;
+  background-size: calc(100% - 24px) 1px;
+  background-position: 12px 0;
   background-repeat: no-repeat;
 }
 
 .language.current {
-  border-color: var(--kako-button_main_border);
+  padding: 6px 12px;
+  border: 3px solid var(--kako-button_main_border);
   font-weight: bold;
 }
 
@@ -459,6 +501,13 @@ body {
 .language.current > .language-mark {
   border-color: var(--kako-radio_on);
   background: radial-gradient(circle, var(--kako-radio_on) 0 4px, transparent 4.5px);
+}
+
+/* The flags are 136 × 128 bitmaps. */
+.language-flag {
+  flex: none;
+  width: 25.5px;
+  height: 24px;
 }
 
 .language-names {

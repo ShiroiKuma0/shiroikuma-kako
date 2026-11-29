@@ -6,3 +6,6 @@ browser.jar:
     content/browser/kako/kako-ui.html (content/kako-ui.html)
     content/browser/kako/kako-ui.css  (content/kako-ui.css)
     content/browser/kako/kako-ui.mjs  (content/kako-ui.mjs)
+    content/browser/kako/flags/globe.png (content/flags/globe.png)
+    content/browser/kako/flags/jp.png    (content/flags/jp.png)
+    content/browser/kako/flags/us.png    (content/flags/us.png)

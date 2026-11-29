@@ -57,8 +57,17 @@
         aria-modal="true"
         aria-labelledby="languages-title"
       >
-        <h2 id="languages-title" data-l10n-id="kako-section-language"></h2>
-        <div id="languages-list" role="radiogroup"></div>
+        <h2 id="languages-title">
+          <img
+            src="chrome://global/skin/icons/defaultFavicon.svg"
+            alt=""
+          />
+          <span data-l10n-id="kako-section-language"></span>
+        </h2>
+        <div role="radiogroup" aria-labelledby="languages-title">
+          <div id="languages-pinned"></div>
+          <div id="languages-list"></div>
+        </div>
         <div id="languages-buttons">
           <button
             id="languages-cancel"
