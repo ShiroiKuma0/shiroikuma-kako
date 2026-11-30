@@ -212,9 +212,13 @@ application-services and uniffi-bindgen trees.
 - Keystore: `~/.android-keystores/kako-custom.jks`
   - alias: `kako`
   - keystore + key password: read from `~/.android-keystores/kako-custom.pw` (mode 600, one
-    line) — `apksigner … --ks-pass file:$HOME/.android-keystores/kako-custom.pw --key-pass
-    file:$HOME/.android-keystores/kako-custom.pw`; for `keytool` / `jarsigner`,
-    `-storepass:file ~/.android-keystores/kako-custom.pw`.
+    line) — `apksigner … --ks-pass file:$HOME/.android-keystores/kako-custom.pw`; for `keytool` /
+    `jarsigner`, `-storepass:file ~/.android-keystores/kako-custom.pw`.
+  - **Pass `--ks-pass` alone, never `--key-pass` as well.** When both name the same file,
+    `apksigner` reads the store password from line 1 and the key password from line 2, and the
+    one-line file ends the run with "Failed to read Key … password for signer #1 : end of file
+    reached". With `--ks-pass` alone it uses the store password for the key, which is right for
+    this PKCS12 keystore.
   - **The signing password is never written into a tracked file** (nor a commit message or a
     reply); it lives in the `.pw` file and in 白い熊's private Org record (2026-11-30).
 
