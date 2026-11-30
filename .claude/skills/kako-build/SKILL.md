@@ -30,7 +30,7 @@ build BOTH**, never the APK alone. Burn the counter once and pass the same
 | Label | 白い熊 火狐 |
 | ABI | `arm64-v8a` only (Android); `amd64` (desktop) |
 | Branches | `release` = upstream mirror; `custom` = all fork commits |
-| Keystore | `~/.android-keystores/kako-custom.jks`, alias `kako`, pass `kako123` |
+| Keystore | `~/.android-keystores/kako-custom.jks`, alias `kako`; password read from `~/.android-keystores/kako-custom.pw` |
 | Desktop profile | `~/.mozilla/kako` (via `MOZ_APP_BASENAME`), WM class `kako` |
 
 ## The customization commits on `custom`
@@ -123,7 +123,9 @@ OUT=~/tmp/shiroikuma-kako_${FULLVER}_arm64-v8a.apk
 
 zipalign -p -f 4 "$APK" "$TMPDIR/kako-aligned.apk"
 apksigner sign --ks ~/.android-keystores/kako-custom.jks \
-    --ks-key-alias kako --ks-pass pass:kako123 --key-pass pass:kako123 \
+    --ks-key-alias kako \
+    --ks-pass file:$HOME/.android-keystores/kako-custom.pw \
+    --key-pass file:$HOME/.android-keystores/kako-custom.pw \
     --out "$TMPDIR/kako-signed.apk" "$TMPDIR/kako-aligned.apk"
 apksigner verify "$TMPDIR/kako-signed.apk"
 cp "$TMPDIR/kako-signed.apk" "$OUT"
