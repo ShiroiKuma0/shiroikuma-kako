@@ -211,7 +211,12 @@ application-services and uniffi-bindgen trees.
   Artifact Mode choice).
 - Keystore: `~/.android-keystores/kako-custom.jks`
   - alias: `kako`
-  - keystore + key password: `kako123`
+  - keystore + key password: read from `~/.android-keystores/kako-custom.pw` (mode 600, one
+    line) — `apksigner … --ks-pass file:$HOME/.android-keystores/kako-custom.pw --key-pass
+    file:$HOME/.android-keystores/kako-custom.pw`; for `keytool` / `jarsigner`,
+    `-storepass:file ~/.android-keystores/kako-custom.pw`.
+  - **The signing password is never written into a tracked file** (nor a commit message or a
+    reply); it lives in the `.pw` file and in 白い熊's private Org record (2026-11-30).
 
 ## Icon
 
