@@ -125,7 +125,6 @@ zipalign -p -f 4 "$APK" "$TMPDIR/kako-aligned.apk"
 apksigner sign --ks ~/.android-keystores/kako-custom.jks \
     --ks-key-alias kako \
     --ks-pass file:$HOME/.android-keystores/kako-custom.pw \
-    --key-pass file:$HOME/.android-keystores/kako-custom.pw \
     --out "$TMPDIR/kako-signed.apk" "$TMPDIR/kako-aligned.apk"
 apksigner verify "$TMPDIR/kako-signed.apk"
 cp "$TMPDIR/kako-signed.apk" "$OUT"
