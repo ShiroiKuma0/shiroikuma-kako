@@ -5,6 +5,38 @@ Everything built on top of stock Firefox (release channel) — the Android brows
 `<upstream-base>+<build>`; the fork commits live on `custom`, rebased onto each
 adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products.
 
+## 161.0+004 — 2026-12-02
+
+A fix release on Firefox **161.0**: the Android browser no longer dies when the account
+page is opened, and the signing commands no longer state a password. Both products are
+built from one commit and carry the same number.
+
+**Downloads:** `shiroikuma-kako_161.0+004_arm64-v8a.apk` for Android (arm64),
+`shiroikuma-kako_161.0+004_amd64.deb` for GNU/Linux desktop (amd64).
+
+### Android
+
+- **The account page opens again.** Tapping the account row of the main menu — the way
+  to the sync settings and to the tabs of other devices — force-closed 161.0+003 with
+  "Required value was null". Firefox 161 split the account page into two layouts, and
+  the one in use unless upstream's new account UI is switched on did not have the fork's
+  "download avatar" row, which the page requires whichever layout it shows. The row is
+  now declared in both.
+
+### Desktop
+
+- No change of its own. The deb is rebuilt so that both products stay at one version.
+
+### Signing
+
+- **The keystore's password is no longer written in the repository.** It was changed on
+  2026-11-30 and is now read from a file outside the tree (`--ks-pass file:…`); the build
+  skill and `CLAUDE.md` say where, and never the value. The key and the certificate are
+  unchanged — this build's certificate was compared with the one of an installed
+  161.0+003 — so it installs as an update over every earlier build.
+- `apksigner` is given `--ks-pass` alone: with `--key-pass` pointing at the same one-line
+  file it looks for the key password on a second line and stops.
+
 ## 161.0+003 — 2026-11-29
 
 An adoption, a second pass over the whole look, and a new language picker, on Firefox
