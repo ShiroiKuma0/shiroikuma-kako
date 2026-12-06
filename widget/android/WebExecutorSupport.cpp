@@ -11,6 +11,7 @@
 #include "JavaExceptions.h"
 #include "OhttpHelper.h"
 #include "ReferrerInfo.h"
+#include "mozilla/OriginAttributes.h"
 #include "mozilla/Preferences.h"
 #include "mozilla/java/GeckoWebExecutorWrappers.h"
 #include "mozilla/java/WebMessageWrappers.h"
@@ -385,6 +386,17 @@ static nsresult SetupHttpChannel(nsIHttpChannel* aHttpChannel,
 
     if (key.LowerCaseEqualsASCII("content-type")) {
       contentType = value;
+    }
+
+    // Fork: the app names the session context a request belongs to (a WireGuard tab's icon
+    // or download). It becomes the channel's origin attribute, which is what the proxy
+    // filter of KakoWgProxy.sys.mjs reads, and it is never sent as a header.
+    if (key.LowerCaseEqualsASCII("x-kako-session-context")) {
+      nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+      OriginAttributes attrs = loadInfo->GetOriginAttributes();
+      CopyUTF8toUTF16(value, attrs.mGeckoViewSessionContextId);
+      loadInfo->SetOriginAttributes(attrs);
+      continue;
     }
 
     // We clobber any duplicate keys here because we've already merged them

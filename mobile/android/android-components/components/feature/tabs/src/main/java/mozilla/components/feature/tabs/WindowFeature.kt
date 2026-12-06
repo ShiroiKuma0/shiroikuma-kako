@@ -50,6 +50,9 @@ class WindowFeature(
                                     tabsUseCases.addTab(
                                         selectTab = true,
                                         parentId = state.id,
+                                        // Fork: the session was made in the opener's context
+                                        // (GeckoEngineSession.onNewSession); the tab records it.
+                                        contextId = state.contextId,
                                         engineSession = windowRequest.prepare(),
                                         private = state.content.private,
                                     )
