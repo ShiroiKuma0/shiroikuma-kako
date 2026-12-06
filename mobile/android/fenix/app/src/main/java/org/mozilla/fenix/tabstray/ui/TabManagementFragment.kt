@@ -700,7 +700,12 @@ class TabManagementFragment : Fragment() {
                 else -> null
             }
         if (wgPage != null) {
-            requireComponents.useCases.tabsUseCases.removeTabs(wgPage.tabs.map { it.id })
+            val ids = wgPage.tabs.map { it.id }
+            requireComponents.useCases.tabsUseCases.removeTabs(ids)
+            showUndoSnackbarForMultipleTabs(
+                isPrivate = tabsTrayStore.state.selectedPage == Page.PrivateWgTabs,
+                tabCount = ids.size,
+            )
             return
         }
 
@@ -1040,13 +1045,27 @@ class TabManagementFragment : Fragment() {
         }
     }
 
+    /**
+     * Fork: the page "undo" returns to — the WireGuard page when the tabs were closed there,
+     * since the restored tab is on that page and on no other.
+     */
+    private fun kakoUndoPage(isPrivate: Boolean): Page {
+        val current = tabsTrayStore.state.selectedPage
+        return when {
+            isPrivate && current == Page.PrivateWgTabs -> current
+            !isPrivate && current == Page.WgTabs -> current
+            isPrivate -> Page.PrivateTabs
+            else -> Page.NormalTabs
+        }
+    }
+
     private fun showUndoSnackbarForTab(isPrivate: Boolean) {
         val snackbarMessage =
             when (isPrivate) {
                 true -> getString(R.string.snackbar_private_tab_closed)
                 false -> getString(R.string.snackbar_tab_closed)
             }
-        val page = if (isPrivate) Page.PrivateTabs else Page.NormalTabs
+        val page = kakoUndoPage(isPrivate)
         val undoUseCases = requireComponents.useCases.tabsUseCases.undo
 
         lifecycleScope.launch {
@@ -1067,7 +1086,7 @@ class TabManagementFragment : Fragment() {
     private fun showUndoSnackbarForMultipleTabs(isPrivate: Boolean, tabCount: Int) {
         context?.let { context ->
             val requireComponents = context.components
-            val page = if (isPrivate) Page.PrivateTabs else Page.NormalTabs
+            val page = kakoUndoPage(isPrivate)
 
             lifecycleScope.launch {
                 snackbarHostState.displaySnackbar(
