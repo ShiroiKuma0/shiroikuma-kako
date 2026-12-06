@@ -10,7 +10,7 @@ A fork of [Mozilla Firefox](https://github.com/mozilla-firefox/firefox) (release
 
 Installs **side-by-side** with stock Firefox/Beta/Nightly: app id `shiroikuma.kako` on Android, package `shiroikuma-kako` with its own `~/.mozilla/kako` profile on the desktop.
 
-**📥 Latest release: [`161.0+004`](https://github.com/ShiroiKuma0/shiroikuma-kako/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-kako/releases)
+**📥 Latest release: [`161.0+011`](https://github.com/ShiroiKuma0/shiroikuma-kako/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-kako/releases)
 
 </div>
 
@@ -42,6 +42,19 @@ Getting Glean out completely meant giving up the prebuilt engine: Mozilla's publ
 application-services binaries carry it, and nothing on the app side can reach inside them.
 So Android now builds Gecko and application-services from source, and this is the only
 part of the fork that costs real build time — about sixteen minutes.
+
+---
+
+## 🛡 WireGuard tabs
+
+On Android, a tab can be bound to one WireGuard profile of 白い熊 考直 (kojiki) while the
+tabs beside it go their ordinary way. The tab manager has a page **WG** right of Normal
+and **Private WG** right of Private; the profile is picked once, from kojiki's own list.
+Every request of such a tab — the page, its icons, its downloads, the search suggestions
+typed in it — goes through that profile's tunnel, and **fails closed**: when the profile
+is down, nothing of the tab leaves the phone. The tunnel's password is never written to
+disk. HTTPS-Only Mode is the default, and the browser's own portal and connectivity
+checks are switched off.
 
 ---
 
