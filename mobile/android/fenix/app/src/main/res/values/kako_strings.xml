@@ -165,6 +165,10 @@
     <string name="kako_wg_profile_desc">The profile of 白い熊 考直 through which the two WireGuard pages of the tab manager open their tabs. This app must be on that profile’s list there.</string>
     <string name="kako_wg_profile_none">Not set</string>
     <string name="kako_wg_profile_hint">Name of the profile, e.g. cz-pra-cz1</string>
+    <string name="kako_wg_profile_no_list">This app is on no profile’s app list in 白い熊 考直. Add it to a WireGuard profile there first.</string>
+    <string name="kako_wg_profile_on">on</string>
+    <string name="kako_wg_profile_off">off</string>
+    <string name="kako_wg_profile_type">Enter a name</string>
     <string name="kako_wg_page_tabs">WireGuard tabs: %1$s</string>
     <string name="kako_wg_page_private_tabs">Private WireGuard tabs: %1$s</string>
     <string name="kako_wg_add_tab">New WireGuard tab</string>
