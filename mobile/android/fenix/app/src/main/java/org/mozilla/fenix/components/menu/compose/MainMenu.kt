@@ -498,6 +498,9 @@ private fun ToolsAndActionsMenuGroup(
             )
         }
 
+        // Fork: the WireGuard tunnel of this tab, and the choice of another.
+        KakoWgMenuItem()
+
         ExtensionsMenuItem(
             inCustomTab = false,
             isExtensionsProcessDisabled = isExtensionsProcessDisabled,

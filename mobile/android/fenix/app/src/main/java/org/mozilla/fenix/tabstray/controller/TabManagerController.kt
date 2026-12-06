@@ -283,7 +283,8 @@ class DefaultTabManagerController(
      * tab is an empty one, shown in the browser.
      */
     private fun openNewWgTab(isPrivate: Boolean) {
-        val profile = KakoWgTabs.profile(context)
+        // The profile picked by a long press on the "+", else the default of the UI settings.
+        val profile = KakoWgTabs.takeProfile(context)
         if (profile.isEmpty()) {
             KakoHints.toast(context, context.getString(R.string.kako_wg_empty_no_profile), long = true)
             navController.navigate(NavGraphDirections.actionGlobalKakoUiSettingsFragment())
