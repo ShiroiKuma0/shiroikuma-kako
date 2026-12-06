@@ -320,6 +320,34 @@ desktop product as a second step.
 - The fork's sheets are scoped with `regexp("about:(?!blank|srcdoc).*")`, never
   `url-prefix("about:")`, which also matched documents of web pages.
 
+## WireGuard tabs (Android, first cut 161.0+005, 2026-12-06)
+
+A tab bound to one WireGuard profile of 白い熊 考直 (kojiki), beside ordinary tabs. kojiki routes
+per app, so it offers a CONNECT proxy on 127.0.0.1 per profile and tells the port and the
+credentials by broadcast to an app on that profile's list.
+
+- **A WireGuard tab is a tab whose session context id is `kako-wg:<profile>`.**
+  `fenix/kako/KakoWgTabs.kt` opens it and asks kojiki; `mobile/shared/modules/geckoview/KakoWgProxy.sys.mjs`
+  (started from `GeckoViewStartup`) is a channel filter on the protocol proxy service that sends
+  every channel of such a context through the proxy. The two share the prefix: the module holds
+  it as the hex GeckoView makes of a context id.
+- **Fail closed.** A channel of a WireGuard tab never gets a direct connection: it waits up to
+  8 s for the answer, and is pointed at a dead loopback port when there is none or the profile
+  is down.
+- **The password is never stored.** The answer travels as a preference on the DEFAULT branch
+  (`kako.wg.proxy.<hex of the profile>`), which is not written to `prefs.js`, so it reaches
+  neither the disk nor a backup. kojiki is therefore asked at every start and every return to
+  the app. Only the profile names are kept (`shared_prefs/kako_wg_tabs`).
+- **One engine line is patched for it**: `nsHttpChannelAuthProvider.cpp` sends a proxy-info's
+  authorization header for type `http` too (upstream: `https` and `masque` only). An adoption
+  that loses it shows as a proxy password prompt in a WireGuard tab.
+- **Opened by intent only so far**:
+  `am start -n shiroikuma.kako/org.mozilla.fenix.IntentReceiverActivity -a android.intent.action.VIEW -d <url> --es shiroikuma.kako.extra.WG_PROFILE <profile>`.
+  No menu entry, no mark on the tab, and a link opened from such a tab into a new tab is not
+  bound yet. Known leaks still to measure: Fenix's own fetches (icons, downloads) carry no
+  context.
+- The contract and kojiki's side belong to the Kōjiki chat.
+
 ## What the app-data backup covers (and the trap in it)
 
 `KakoExim.Cat` is the whole contract — **seventeen** categories, archive format
