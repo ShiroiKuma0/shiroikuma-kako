@@ -5,6 +5,77 @@ Everything built on top of stock Firefox (release channel) — the Android brows
 `<upstream-base>+<build>`; the fork commits live on `custom`, rebased onto each
 adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products.
 
+## 161.0+011 — 2026-12-06
+
+**WireGuard tabs** for the Android browser, on Firefox **161.0**: a tab bound to one
+WireGuard profile of 白い熊 考直 (kojiki), beside ordinary tabs, with HTTPS-Only Mode as
+the default. Builds +005 to +010 were steps on the way, measured against kojiki's trace
+on the phone, and were not published. Both products are built from one commit and carry
+the same number.
+
+**Downloads:** `shiroikuma-kako_161.0+011_arm64-v8a.apk` for Android (arm64),
+`shiroikuma-kako_161.0+011_amd64.deb` for GNU/Linux desktop (amd64).
+
+### Android — WireGuard tabs
+
+- **What it is.** kojiki routes per app, so without help the whole browser is on a
+  WireGuard profile or off it. kojiki offers a CONNECT proxy on the loopback address for
+  each profile, and tells the port and the credentials by broadcast to an app that stands
+  on that profile's list. A WireGuard tab is a tab whose session context is
+  `kako-wg:<profile>`; a channel filter in the engine sends every request of such a tab
+  through that proxy, and leaves every other tab alone. It needs kojiki 0.5.8+064 or
+  later for the profile list, 0.5.8+062 for the tabs themselves.
+- **Fail closed.** A request of a WireGuard tab never gets a direct connection: it waits
+  up to 8 seconds for kojiki's answer, and is pointed at a dead loopback port when there
+  is none or the profile is down.
+- **The password is never stored.** kojiki's answer is handed to the engine as a
+  preference on the default branch, which is not written to `prefs.js`, so it reaches
+  neither the disk nor a backup. kojiki is asked again at every start and every return to
+  the app. Only the profile's name and id are kept.
+- **Two pages more in the tab manager**, in this order: Private, **Private WG**, Normal,
+  **WG**, tab groups, Synced. Each lists only its own tabs, its "+" opens a tab bound to
+  the chosen profile, and "close all" closes what that page lists. The tab manager opens
+  on the page of the selected tab, and undoing a closed WireGuard tab stays on its page.
+- **The profile is picked from kojiki's list**: UI settings → Tabs → "WireGuard profile"
+  shows the profiles on whose app list the browser stands, with their state. An older
+  kojiki that does not answer falls back on typing the name. The name follows a renaming
+  in kojiki.
+- **Marked clearly.** The address bar shows a bold "WG <profile> | " in front of the
+  address; the tab strip and the tab manager mark the tab with "WG".
+- **Opened from outside** by an intent with the extra `shiroikuma.kako.extra.WG_PROFILE`.
+- **Everything of the tab goes through its tunnel**, each found in kojiki's trace and
+  closed:
+  - the app's own fetches on behalf of a tab — icons, re-requested downloads, saves from
+    the context menu, shared images — carry the tab's context;
+  - the connection Gecko opened ahead of every top-level load, which had no session
+    context and went out directly, is no longer made for such a tab;
+  - search suggestions typed in a WireGuard tab are fetched through its profile;
+  - a window opened by a page stays in its opener's context;
+  - link prefetch lookups are off, and WebRTC in a proxied document stays behind the
+    proxy.
+- **One engine line** makes the proxy's credentials travel without a password prompt:
+  the proxy authorization header is sent for a proxy of type `http` too.
+
+### Android — fewer connections of the browser's own
+
+- **HTTPS-Only Mode is on unless switched off**, and a failed HTTPS attempt no longer
+  exempts a site for a week.
+- **The captive-portal check and the network connectivity check are off.** Both contacted
+  `firefox-portal-detection.com` directly — at every start and at every change of network,
+  outside any tab — and the second also looked up `example.org` and `cloudflare-dns.com`.
+- The signed APK counts **zero** for Glean, Adjust, Sentry and both crash-upload services.
+
+### Desktop
+
+- No change of its own. The deb is rebuilt so that both products stay at one version.
+
+### Known limits
+
+- A download resumed after a restart of the app is not bound to its WireGuard tab's
+  profile.
+- With "homepage as a new tab" off, which is the default, the "+" of a WireGuard page
+  opens an empty tab rather than the home screen.
+
 ## 161.0+004 — 2026-12-02
 
 A fix release on Firefox **161.0**: the Android browser no longer dies when the account
