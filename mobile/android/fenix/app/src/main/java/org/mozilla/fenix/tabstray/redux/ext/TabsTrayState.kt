@@ -24,4 +24,10 @@ internal fun TabsTrayState.withStorageUpdate(storageUpdate: TabStorageUpdate) =
             ),
         tabGroupState = tabGroupState.copy(groups = storageUpdate.tabGroups),
         hasTabDataLoaded = true,
+        wgTabs = wgTabs.copy(tabs = storageUpdate.wgTabs, selectedItemIndex = storageUpdate.selectedWgItemIndex),
+        privateWgTabs =
+            privateWgTabs.copy(
+                tabs = storageUpdate.privateWgTabs,
+                selectedItemIndex = storageUpdate.selectedPrivateWgItemIndex,
+            ),
     )
