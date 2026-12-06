@@ -145,7 +145,10 @@ object KakoWgTabs {
      * new one, bound to the new profile, takes its place and loads the same address, and the
      * old one is closed. The new tab is in the new profile's own cookie jar — nothing the page
      * stored travels from one tunnel to another, and so a site cannot tie the two together.
-     * The tab's back and forward history and what was typed into the page do not travel either.
+     *
+     * What does travel is the tab's own: its back and forward history, its scroll position and
+     * what was typed into the page ([carriedState]). The page is fetched again, through the new
+     * tunnel.
      */
     fun move(context: Context, tabId: String, profile: String?) {
         val app = context.applicationContext
@@ -159,17 +162,96 @@ object KakoWgTabs {
         val wasSelected = store.state.selectedTabId == tabId
         // As in open(): the tab exists at once, and its channels wait in the engine for kojiki's
         // answer; nothing of it can leave before that.
-        val newId = app.components.useCases.tabsUseCases.addTab(
+        // A tab with a state is restored from it when its engine session is made, exactly as a
+        // tab is after a restart of the app; one without is loaded from its address.
+        val newTab = mozilla.components.browser.state.state.createTab(
             url = tab.content.url.ifEmpty { "about:blank" },
-            selectTab = wasSelected,
-            contextId = profile?.let { contextId(it) },
             private = tab.content.private,
+            contextId = profile?.let { contextId(it) },
+            title = tab.content.title,
+            desktopMode = tab.content.desktopMode,
+            lastAccess = tab.lastAccess,
+            engineSessionState = carriedState(app, tab.engineState.engineSessionState),
+        )
+        val newId = newTab.id
+        store.dispatch(
+            mozilla.components.browser.state.action.TabListAction.AddTabAction(newTab, select = wasSelected),
         )
         // Where the old tab stood.
         store.dispatch(
             mozilla.components.browser.state.action.TabListAction.MoveTabsAction(listOf(newId), tabId, true),
         )
         app.components.useCases.tabsUseCases.removeTab(tabId)
+    }
+
+    /**
+     * The session state of a tab, made fit for a tab of another context: history, scroll
+     * positions and form contents stay; every principal an entry holds goes.
+     *
+     * An entry of the session history carries serialized principals, and a principal carries
+     * the session context it was made in. `principalToInherit` is the one that matters: a
+     * document that inherits its principal (about:blank, srcdoc) would be in the OLD context
+     * inside the new tab, and what it then fetches would go where the old context goes — direct,
+     * for a tab that has just been moved INTO a tunnel. So none of them is carried. Without a
+     * triggering principal Gecko restores an entry with a null principal, which every web
+     * address accepts; the system principal carries no context and is kept.
+     *
+     * Null — and the tab is then loaded from its address alone — when there is no state or it
+     * cannot be read.
+     */
+    private fun carriedState(
+        app: Context,
+        state: mozilla.components.concept.engine.EngineSessionState?,
+    ): mozilla.components.concept.engine.EngineSessionState? {
+        state ?: return null
+        return try {
+            val out = java.io.StringWriter()
+            state.writeTo(android.util.JsonWriter(out))
+            val wrapper = JSONObject(out.toString())
+            val gecko = JSONObject(wrapper.getString(STATE_KEY))
+            stripPrincipals(gecko)
+            wrapper.put(STATE_KEY, gecko.toString())
+            app.components.core.engine.createSessionState(wrapper)
+        } catch (e: org.json.JSONException) {
+            Log.e(TAG, "the tab's state is not carried", e)
+            null
+        } catch (e: java.io.IOException) {
+            Log.e(TAG, "the tab's state is not carried", e)
+            null
+        }
+    }
+
+    private const val STATE_KEY = "GECKO_STATE"
+    private val CONTEXT_BOUND_KEYS =
+        listOf("principalToInherit_base64", "partitionedPrincipalToInherit_base64", "policyContainer", "csp")
+    private const val TRIGGERING_KEY = "triggeringPrincipal_base64"
+
+    private fun stripPrincipals(node: Any?) {
+        when (node) {
+            is JSONObject -> {
+                CONTEXT_BOUND_KEYS.forEach { node.remove(it) }
+                if (node.has(TRIGGERING_KEY) && !isSystemPrincipal(node.optString(TRIGGERING_KEY))) {
+                    node.remove(TRIGGERING_KEY)
+                }
+                node.keys().asSequence().toList().forEach { stripPrincipals(node.opt(it)) }
+            }
+            is org.json.JSONArray -> (0 until node.length()).forEach { stripPrincipals(node.opt(it)) }
+        }
+    }
+
+    /** A serialized principal is JSON, keyed by its kind, in Base64 — once or twice over. */
+    private fun isSystemPrincipal(serialized: String): Boolean {
+        var text = serialized
+        repeat(2) {
+            if (text.startsWith("{")) return@repeat
+            text = try {
+                String(Base64.decode(text, Base64.DEFAULT))
+            } catch (e: IllegalArgumentException) {
+                return false
+            }
+        }
+        // Kind 3 is the system principal (BasePrincipal::PrincipalKind); it has no context.
+        return text.startsWith("{\"3\"") && !text.contains("geckoViewSessionContextId")
     }
 
     /** Whether a tab of that context is a WireGuard tab. */

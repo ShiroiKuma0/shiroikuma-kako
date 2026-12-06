@@ -400,9 +400,15 @@ credentials by broadcast to an app on that profile's list.
 - **Moving a tab replaces it** (`KakoWgTabs.move`; 白い熊, 2026-12-06). A session context cannot
   be changed once the tab exists, and it is also the cookie jar. The new tab is bound to the
   new profile, takes the old one's place and loads the same address; the old one is closed.
-  Nothing a page stored travels between tunnels, so a site cannot tie two exits together. Back
-  and forward history and form contents are not carried. Leaving every tunnel asks once;
-  entering one, or changing from one to another, does not.
+  Nothing a page stored travels between tunnels, so a site cannot tie two exits together.
+  Leaving every tunnel asks once; entering one, or changing from one to another, does not.
+- **The tab's history travels, its principals do not (161.0.1+004).** The new tab is restored
+  from the old one's session state — back and forward history, scroll position, form contents —
+  after `KakoWgTabs.carriedState` has taken every serialized principal out of it
+  (`principalToInherit_base64` above all, also the partitioned one, `policyContainer`, `csp`,
+  and any triggering principal that is not the system's). A principal carries the context it
+  was made in: an about:blank restored with the old one would fetch outside the new tunnel.
+  Never carry a state across contexts unstripped.
 - **In kojiki the browser stands on each profile's list with its switch OFF** (Kōjiki chat,
   2026-12-06): on the roster, not bound. Bound to a profile, the whole app — ordinary tabs
   included — goes through it. Two profiles with the same key at the same hub cannot be used
