@@ -1292,7 +1292,9 @@ class Settings(
     var shouldUseHttpsOnly by
         booleanPreference(
             appContext.getPreferenceKey(R.string.pref_key_https_only),
-            default = false,
+            // Fork: on unless switched off. Port 80 is blocked on 白い熊's phones, so a silent
+            // fall-back to HTTP can only hang; the error page offers HTTP by an explicit tap.
+            default = true,
         )
 
     var shouldUseHttpsOnlyInAllTabs by

@@ -388,6 +388,11 @@ export class GeckoViewStartup {
       case "profile-after-change": {
         this.dropStaleExtensionApiCaches();
 
+        // Fork: the proxy filter of the WireGuard tabs must stand before the first channel.
+        ChromeUtils.importESModule(
+          "resource://gre/modules/KakoWgProxy.sys.mjs"
+        ).KakoWgProxy.init();
+
         GeckoViewUtils.addLazyGetter(this, "GeckoViewRemoteDebugger", {
           module: "resource://gre/modules/GeckoViewRemoteDebugger.sys.mjs",
           init: gvrd => gvrd.onInit(),
