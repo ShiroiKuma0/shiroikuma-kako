@@ -4,6 +4,9 @@
 
 package org.mozilla.fenix.browser.tabstrip
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -469,6 +472,24 @@ private fun TabItem(
                 )
 
                 Spacer(modifier = Modifier.size(8.dp))
+
+                // Fork: a WireGuard tab wears an outlined badge in front of its title.
+                if (state.isWireGuard) {
+                    val badgeColor = colors.tabItemContentColors.get(state.isSelected)
+                    Text(
+                        text = org.mozilla.fenix.kako.KakoWgTabs.MARK,
+                        modifier =
+                            Modifier
+                                .border(1.5.dp, badgeColor, RoundedCornerShape(percent = 50))
+                                .padding(horizontal = 6.dp, vertical = 1.dp),
+                        color = badgeColor,
+                        fontWeight = FontWeight.Bold,
+                        softWrap = false,
+                        maxLines = 1,
+                        style = FirefoxTheme.typography.caption,
+                    )
+                    Spacer(modifier = Modifier.size(6.dp))
+                }
 
                 HorizontalFadingEdgeBox(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
