@@ -177,4 +177,16 @@
     <string name="kako_wg_empty_private_title">No private WireGuard tabs</string>
     <string name="kako_wg_empty_desc">A tab opened here reaches the network only through the WireGuard profile “%1$s”.</string>
     <string name="kako_wg_empty_no_profile">Set the WireGuard profile in the UI settings first, under “Tabs”.</string>
+    <string name="kako_wg_menu_row">WireGuard tunnel</string>
+    <string name="kako_wg_pick_title_tab">Tunnel of this tab</string>
+    <string name="kako_wg_pick_title_new">Tunnel of the new tab</string>
+    <string name="kako_wg_pick_none">No tunnel</string>
+    <string name="kako_wg_pick_entry">%1$s — %2$s</string>
+    <string name="kako_wg_pick_entry_default">%1$s — %2$s · default</string>
+    <string name="kako_wg_no_answer">白い熊 考直 did not answer. Check that it is installed and running.</string>
+    <string name="kako_wg_leave_title">Leave the tunnel?</string>
+    <string name="kako_wg_leave_message">The page of this tab loads again over the direct connection, without WireGuard.</string>
+    <string name="kako_wg_leave_confirm">Leave the tunnel</string>
+    <string name="kako_wg_moved">This tab now goes through “%1$s”.</string>
+    <string name="kako_wg_left">This tab no longer goes through a tunnel.</string>
 </resources>

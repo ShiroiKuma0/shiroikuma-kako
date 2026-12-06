@@ -389,6 +389,24 @@ credentials by broadcast to an app on that profile's list.
   providers get `KakoWgTabs.clientForSelectedTab(...)`, a fetch client that gives a request the
   context of the selected tab when that is a WireGuard tab. A new provider that fetches while
   the user types must be given the same client, not `components.core.client`.
+- **A tunnel per tab (161.0.1+003).** Several profiles side by side were always possible in the
+  engine — the proxy is looked up per session context. What was added is the choice:
+  `KakoWgPicker` shows kojiki's list (the default of the UI settings first). A **long press on
+  the "+"** of a WireGuard page picks the profile for that one tab (`KakoWgTabs.setNextProfile`,
+  taken once by the controller); a tap opens on the default. For an open tab, a **tap on the
+  "WG <profile> | " mark** in the address bar (`KakoWgMarkTap` in `HighlightedDomainUrl`, which
+  takes only a tap that lands on the mark) and the row **"WireGuard tunnel"** of the main menu
+  (`KakoWgMenuItem`) open the same choice, with "No tunnel" as its last row.
+- **Moving a tab replaces it** (`KakoWgTabs.move`; 白い熊, 2026-12-06). A session context cannot
+  be changed once the tab exists, and it is also the cookie jar. The new tab is bound to the
+  new profile, takes the old one's place and loads the same address; the old one is closed.
+  Nothing a page stored travels between tunnels, so a site cannot tie two exits together. Back
+  and forward history and form contents are not carried. Leaving every tunnel asks once;
+  entering one, or changing from one to another, does not.
+- **In kojiki the browser stands on each profile's list with its switch OFF** (Kōjiki chat,
+  2026-12-06): on the roster, not bound. Bound to a profile, the whole app — ordinary tabs
+  included — goes through it. Two profiles with the same key at the same hub cannot be used
+  side by side. Several proxies at once is read off kojiki's code, not yet measured.
 - **A window a page opens stays in its opener's context** (`GeckoEngineSession.onNewSession`,
   `WindowFeature`); links opened from the context menu already did (upstream).
 - **To see what Gecko itself resolves and connects to on the phone**: `adb shell am set-debug-app

@@ -421,6 +421,11 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
         org.mozilla.fenix.kako.KakoGeckoPrefs.applyPending(this)
         // Fork: the proxies of the WireGuard tabs are asked for again at every start and at
         // every return to the app, because the answer is never stored (KakoWgTabs).
+        // Fork: a tap on the mark of a WireGuard tab in the address bar opens the choice of
+        // another tunnel for that tab.
+        mozilla.components.compose.browser.toolbar.ui.KakoWgMarkTap.onTap = { context ->
+            org.mozilla.fenix.kako.KakoWgPicker.forTab(context)
+        }
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : androidx.lifecycle.DefaultLifecycleObserver {
                 override fun onStart(owner: androidx.lifecycle.LifecycleOwner) {
