@@ -57,6 +57,10 @@ object KakoWgTabs {
     /** request id -> the profile name it asked for. An answer with an unknown id is dropped. */
     private val asked = ConcurrentHashMap<String, String>()
 
+    /** profile -> when it was last asked for (elapsed realtime), to ask once per event. */
+    private val askedAt = ConcurrentHashMap<String, Long>()
+    private const val ASK_AGAIN_AFTER_MS = 3000L
+
     @Volatile
     private var registered = false
 
@@ -85,6 +89,10 @@ object KakoWgTabs {
             hand(context, profile, config)
         }
     }
+
+    /** What marks a tab of that context in the toolbar and the tab manager, or null. */
+    fun label(contextId: String?): String? =
+        contextId?.takeIf { it.startsWith(CONTEXT_PREFIX) }?.let { "WG " + it.removePrefix(CONTEXT_PREFIX) }
 
     /** The session context id of a tab bound to [profile]. */
     fun contextId(profile: String): String = CONTEXT_PREFIX + profile
@@ -134,6 +142,12 @@ object KakoWgTabs {
                     registered = true
                 }
             }
+        }
+        // Opening a tab also brings the app to the foreground, which asks as well.
+        val now = android.os.SystemClock.elapsedRealtime()
+        val last = askedAt.put(profile, now)
+        if (last != null && now - last < ASK_AGAIN_AFTER_MS) {
+            return
         }
         val id = UUID.randomUUID().toString()
         asked[id] = profile

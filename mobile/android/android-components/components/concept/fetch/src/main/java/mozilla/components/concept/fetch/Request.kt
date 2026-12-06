@@ -57,6 +57,13 @@ data class Request(
     var conservative: Boolean = false
 
     /**
+     * Fork: the session context id of the tab this request is made for, or null. A client that
+     * knows contexts (GeckoViewFetchClient) makes the request inside that context, so that the
+     * fetch of a WireGuard tab's icon or download takes the tab's proxy.
+     */
+    var contextId: String? = null
+
+    /**
      * Create a Request for Backward compatibility.
      *
      * @property referrerUrl An optional url of the referrer.

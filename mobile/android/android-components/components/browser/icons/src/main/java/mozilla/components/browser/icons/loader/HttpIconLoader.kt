@@ -62,7 +62,7 @@ open class HttpIconLoader(
                 redirect = Request.Redirect.FOLLOW,
                 useCaches = true,
                 private = request.isPrivate,
-            )
+            ).apply { contextId = request.contextId }
 
         return try {
             val response = httpClient.fetch(downloadRequest)
