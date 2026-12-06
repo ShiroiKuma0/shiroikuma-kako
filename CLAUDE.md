@@ -369,6 +369,12 @@ credentials by broadcast to an app on that profile's list.
   tab manager opens on the selected tab's page. **With "homepage as a new tab" off — the
   release default — the "+" opens an empty tab in the browser**, not the home screen: the home
   screen belongs to no tab there, and a tab made from it would have no context.
+- **The marks (161.0+009).** In the tab strip a WireGuard tab wears an outlined "WG" badge in
+  front of its title (`TabStripItem.isWireGuard`); in the address bar the mark
+  "WG <profile> | " is bold and at full strength (`HighlightedDomainUrl`, which knows the mark
+  by its text, `KAKO_WG_MARK`). The captive-portal check is off
+  (`network.captive-portal-service.enabled`): it contacted firefox-portal-detection.com at
+  every start, outside any tab.
 - **A window a page opens stays in its opener's context** (`GeckoEngineSession.onNewSession`,
   `WindowFeature`); links opened from the context menu already did (upstream).
 - **To see what Gecko itself resolves and connects to on the phone**: `adb shell am set-debug-app
