@@ -90,6 +90,8 @@ fun FloatingActionButton(
     label: String? = null,
     colors: FloatingActionButtonColors = FloatingActionButtonDefaults.colorsPrimary(),
     elevation: FloatingActionButtonElevation = M3FloatingActionButtonDefaults.elevation(),
+    // Fork: for a caller that has to know more of a press than its click, a long press say.
+    interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     onClick: () -> Unit,
 ) {
     // Fork: the 白い熊 火狐 UI draws a floating button as an outlined ring: the ground, a thick
@@ -103,6 +105,7 @@ fun FloatingActionButton(
         containerColor = items?.fabGround ?: pills?.ground ?: colors.containerColor,
         contentColor = items?.fabIcon ?: pills?.mainLabel ?: colors.contentColor,
         elevation = elevation,
+        interactionSource = interactionSource,
     ) {
         Row(
             modifier = Modifier.wrapContentSize().padding(16.dp).animateContentSize(),

@@ -8,6 +8,9 @@ import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.content.res.Configuration.UI_MODE_TYPE_NORMAL
 import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -19,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -29,7 +33,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -69,6 +75,15 @@ private const val LTR_MARK_OFFSET = 1
 // Fork: how the address of a WireGuard tab begins; set by Fenix (KakoWgTabs.label).
 private const val KAKO_WG_MARK = "WG "
 private const val KAKO_WG_MARK_END = " | "
+
+/**
+ * Fork: what a tap on the mark of a WireGuard tab does. The app sets it once; while it is null,
+ * or where the address has no mark, a tap on the address is what it always was.
+ */
+object KakoWgMarkTap {
+    @Volatile
+    var onTap: ((android.content.Context) -> Unit)? = null
+}
 
 /**
  * Composable for rendering in URL and highlighting the domain name it contains.
@@ -124,17 +139,45 @@ fun HighlightedDomainUrl(
             }
         }
 
+    // Fork: a tap that lands on the mark of a WireGuard tab is taken here and never reaches the
+    // address around it; any other tap is left alone, and opens the address for editing.
+    val markEnd = if (url.startsWith(KAKO_WG_MARK)) url.indexOf(KAKO_WG_MARK_END) else -1
+    val markLength = if (markEnd > 0) LTR_MARK_OFFSET + markEnd + KAKO_WG_MARK_END.length else 0
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val context = LocalContext.current
+    val markModifier =
+        if (markLength > 0) {
+            Modifier.pointerInput(markLength) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val onTap = KakoWgMarkTap.onTap
+                    val text = layout
+                    if (onTap != null && text != null && text.getOffsetForPosition(down.position) < markLength) {
+                        down.consume()
+                        val up = waitForUpOrCancellation()
+                        if (up != null) {
+                            up.consume()
+                            onTap(context)
+                        }
+                    }
+                }
+            }
+        } else {
+            Modifier
+        }
+
     Text(
         text = annotatedUrl,
         softWrap = false,
         maxLines = 1,
+        onTextLayout = { layout = it },
         modifier =
             modifier.focusTextIndexRange(
                 annotatedUrl.text,
                 fadedTextStyle,
                 registrableDomainIndexRange,
                 fadeLength,
-            ),
+            ).then(markModifier),
     )
 }
 

@@ -115,6 +115,63 @@ object KakoWgTabs {
     fun label(contextId: String?): String? =
         contextId?.takeIf { it.startsWith(CONTEXT_PREFIX) }?.let { "$MARK " + it.removePrefix(CONTEXT_PREFIX) }
 
+    /** The profile a tab of that context is bound to, or null for an ordinary tab. */
+    fun profileOf(contextId: String?): String? =
+        contextId?.takeIf { it.startsWith(CONTEXT_PREFIX) }?.removePrefix(CONTEXT_PREFIX)?.takeIf { it.isNotEmpty() }
+
+    /**
+     * The profile picked for the one tab that is opened next from a WireGuard page of the tab
+     * manager (a long press on its "+"); taken once, after which the default counts again.
+     */
+    @Volatile
+    private var nextProfile: String? = null
+
+    fun setNextProfile(profile: String) {
+        nextProfile = profile
+    }
+
+    /** The profile for a tab opened now: the one just picked, else the default of the settings. */
+    fun takeProfile(context: Context): String {
+        val picked = nextProfile
+        nextProfile = null
+        return picked ?: profile(context)
+    }
+
+    /**
+     * Moves the tab [tabId] to the WireGuard profile [profile], or out of every tunnel when it
+     * is null.
+     *
+     * A tab's session context cannot be changed once the tab exists, so the tab is replaced: a
+     * new one, bound to the new profile, takes its place and loads the same address, and the
+     * old one is closed. The new tab is in the new profile's own cookie jar — nothing the page
+     * stored travels from one tunnel to another, and so a site cannot tie the two together.
+     * The tab's back and forward history and what was typed into the page do not travel either.
+     */
+    fun move(context: Context, tabId: String, profile: String?) {
+        val app = context.applicationContext
+        val store = app.components.core.store
+        val tab = store.state.tabs.firstOrNull { it.id == tabId } ?: return
+        if (profile == profileOf(tab.contextId)) return
+        if (profile != null) {
+            remember(app, profile)
+            ask(app, profile)
+        }
+        val wasSelected = store.state.selectedTabId == tabId
+        // As in open(): the tab exists at once, and its channels wait in the engine for kojiki's
+        // answer; nothing of it can leave before that.
+        val newId = app.components.useCases.tabsUseCases.addTab(
+            url = tab.content.url.ifEmpty { "about:blank" },
+            selectTab = wasSelected,
+            contextId = profile?.let { contextId(it) },
+            private = tab.content.private,
+        )
+        // Where the old tab stood.
+        store.dispatch(
+            mozilla.components.browser.state.action.TabListAction.MoveTabsAction(listOf(newId), tabId, true),
+        )
+        app.components.useCases.tabsUseCases.removeTab(tabId)
+    }
+
     /** Whether a tab of that context is a WireGuard tab. */
     fun isWg(contextId: String?): Boolean = contextId?.startsWith(CONTEXT_PREFIX) == true
 

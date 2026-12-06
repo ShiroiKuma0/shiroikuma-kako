@@ -9,6 +9,8 @@ import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -25,6 +27,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +36,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,8 +54,12 @@ import mozilla.components.compose.base.menu.DropdownMenu
 import mozilla.components.compose.base.menu.MenuItem
 import mozilla.components.compose.base.modifier.animateRotation
 import mozilla.components.compose.base.text.Text
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import mozilla.components.ui.icons.R as iconsR
 import org.mozilla.fenix.R
+import org.mozilla.fenix.kako.KakoWgPicker
+import org.mozilla.fenix.kako.KakoWgTabs
 import org.mozilla.fenix.tabstray.TabsTrayTestTag
 import org.mozilla.fenix.tabstray.data.createTab
 import org.mozilla.fenix.tabstray.redux.action.TabGroupAction
@@ -262,6 +272,10 @@ internal fun FloatingToolbarFAB(
     var elevation = M3FloatingActionButtonDefaults.elevation()
     val onClick: () -> Unit
     var iconModifier: Modifier = Modifier
+    // Fork: on the two WireGuard pages a tap opens a tab on the default profile, and a long
+    // press asks which profile first.
+    var onLongClick: (() -> Unit)? = null
+    val context = LocalContext.current
 
     when (state.selectedPage) {
         Page.NormalTabs -> {
@@ -281,12 +295,24 @@ internal fun FloatingToolbarFAB(
             icon = iconsR.drawable.mozac_ic_plus_24
             contentDescription = stringResource(id = R.string.kako_wg_add_tab)
             onClick = onOpenNewNormalTabClicked
+            onLongClick = {
+                KakoWgPicker.forNewTab(context) { profile ->
+                    KakoWgTabs.setNextProfile(profile)
+                    onOpenNewNormalTabClicked()
+                }
+            }
         }
 
         Page.PrivateWgTabs -> {
             icon = iconsR.drawable.mozac_ic_plus_24
             contentDescription = stringResource(id = R.string.kako_wg_add_private_tab)
             onClick = onOpenNewPrivateTabClicked
+            onLongClick = {
+                KakoWgPicker.forNewTab(context) { profile ->
+                    KakoWgTabs.setNextProfile(profile)
+                    onOpenNewPrivateTabClicked()
+                }
+            }
         }
 
         Page.TabGroups -> {
@@ -317,7 +343,35 @@ internal fun FloatingToolbarFAB(
         }
     }
 
+    // Fork: the button itself knows a click only. A press that lasts as long as a long press
+    // does runs [onLongClick], and the click that follows the release is then not one.
+    val interactionSource = remember { MutableInteractionSource() }
+    var longPressed by remember { mutableStateOf(false) }
+    val longPressTimeout = LocalViewConfiguration.current.longPressTimeoutMillis
+    val currentOnLongClick by rememberUpdatedState(onLongClick)
+    LaunchedEffect(interactionSource) {
+        interactionSource.interactions.collectLatest { interaction ->
+            if (interaction is PressInteraction.Press) {
+                longPressed = false
+                val action = currentOnLongClick
+                if (action != null) {
+                    delay(longPressTimeout)
+                    longPressed = true
+                    action()
+                }
+            }
+        }
+    }
+    val onClickOrNot = {
+        if (longPressed) {
+            longPressed = false
+        } else {
+            onClick()
+        }
+    }
+
     FloatingActionButton(
+        interactionSource = interactionSource,
         modifier = Modifier.testTag(TabsTrayTestTag.FAB),
         icon = {
             Icon(
@@ -328,7 +382,7 @@ internal fun FloatingToolbarFAB(
         },
         colors = colors,
         elevation = elevation,
-        onClick = onClick,
+        onClick = onClickOrNot,
     )
 }
 

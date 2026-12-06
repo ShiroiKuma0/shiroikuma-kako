@@ -170,4 +170,16 @@
     <string name="kako_wg_empty_private_title">WireGuardプライベートタブはありません</string>
     <string name="kako_wg_empty_desc">ここで開いたタブは、WireGuardプロファイル「%1$s」だけを通して通信します。</string>
     <string name="kako_wg_empty_no_profile">先にUI設定の「タブ」でWireGuardプロファイルを設定してください。</string>
+    <string name="kako_wg_menu_row">WireGuardトンネル</string>
+    <string name="kako_wg_pick_title_tab">このタブのトンネル</string>
+    <string name="kako_wg_pick_title_new">新しいタブのトンネル</string>
+    <string name="kako_wg_pick_none">トンネルなし</string>
+    <string name="kako_wg_pick_entry">%1$s — %2$s</string>
+    <string name="kako_wg_pick_entry_default">%1$s — %2$s・既定</string>
+    <string name="kako_wg_no_answer">白い熊 考直から応答がありません。インストールされ、動作しているか確認してください。</string>
+    <string name="kako_wg_leave_title">トンネルを外しますか？</string>
+    <string name="kako_wg_leave_message">このタブのページは、WireGuardを通さず、直接接続で読み込み直されます。</string>
+    <string name="kako_wg_leave_confirm">トンネルを外す</string>
+    <string name="kako_wg_moved">このタブは「%1$s」を通るようになりました。</string>
+    <string name="kako_wg_left">このタブはトンネルを通らなくなりました。</string>
 </resources>
