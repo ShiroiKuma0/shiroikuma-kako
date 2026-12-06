@@ -5,6 +5,40 @@ Everything built on top of stock Firefox (release channel) — the Android brows
 `<upstream-base>+<build>`; the fork commits live on `custom`, rebased onto each
 adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products.
 
+## 161.0.1+002 — 2026-12-06
+
+Firefox **161.0.1** adopted for both products, and an Android version code that rises
+with every build. Build +001 was the adoption itself and was not published: its version
+code was the same as that of 161.0+011. Both products are built from one commit and
+carry the same number.
+
+**Downloads:** `shiroikuma-kako_161.0.1+002_arm64-v8a.apk` for Android (arm64),
+`shiroikuma-kako_161.0.1+002_amd64.deb` for GNU/Linux desktop (amd64).
+
+### Both products — Firefox 161.0.1
+
+- **Rebased onto `FIREFOX_161_0_1_RELEASE`.** Upstream's point release brings, among
+  others: a Content Security Policy fix (`upgrade-insecure-requests` of one policy is
+  now considered when another decides about `http:` addresses), zstd 1.6.0, the revert
+  of a Wayland buffer change that caused visual faults under KDE, two crash fixes in
+  the DOM and in graphics recording, and refreshed translations.
+- **Nothing of the fork was lost in it.** The one conflict was upstream's change to the
+  Adjust service, which the fork deletes; it stays deleted. The dex of the APK holds no
+  Glean, Adjust, Sentry or crash-upload class, as before.
+
+### Android — the version code follows the version
+
+- **Every build is now an update to the one before.** Upstream derives the version code
+  from the hour of the build id, which a build of the app alone does not renew. Builds
+  made within one hour therefore carried the same code — 161.0+011 and 161.0.1+001 both
+  `2016200514` — and an installer that compares codes saw "already installed" where the
+  names differed.
+- **The code is computed from the version and the build counter**:
+  `2020000000 + (major − 161) × 100000 + minor × 10000 + patch × 1000 + counter`. This
+  build is `2020001002`. It rises with every build and with every adopted upstream
+  version, its floor lies above every code built before, and the build fails rather
+  than produce a code when a part leaves its range.
+
 ## 161.0+011 — 2026-12-06
 
 **WireGuard tabs** for the Android browser, on Firefox **161.0**: a tab bound to one
