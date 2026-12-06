@@ -94,6 +94,12 @@ export class RemoteWebNavigation {
       // Note that we might have already set up the speculative connection in
       // some cases, especially when the url is from location bar or its popup
       // menu.
+      // Fork: no early connection for a GeckoView tab with a session context. The principal
+      // made below knows nothing of that context, so for a WireGuard tab the connection (and
+      // the lookup of the site's name before it) went out directly, beside the tab's proxy.
+      if (this._browser.hasAttribute("geckoViewSessionContextId")) {
+        return;
+      }
       if (uri.schemeIs("http") || uri.schemeIs("https")) {
         let isBrowserPrivate = lazy.PrivateBrowsingUtils.isBrowserPrivate(
           this._browser
