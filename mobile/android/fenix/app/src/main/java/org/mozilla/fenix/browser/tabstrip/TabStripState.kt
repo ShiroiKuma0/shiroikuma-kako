@@ -57,6 +57,8 @@ data class TabStripItem(
     val isPrivate: Boolean,
     val isSelected: Boolean,
     val isCloseButtonVisible: Boolean = true,
+    // Fork: set on a WireGuard tab; the strip draws a badge in front of the title.
+    val isWireGuard: Boolean = false,
 )
 
 /**
@@ -136,5 +138,6 @@ private fun TabSessionState.toTabStripItem(
         isPrivate = content.private,
         isSelected = isSelected,
         isCloseButtonVisible = showCloseButtonOnUnselectedTabs || isSelected,
+        isWireGuard = org.mozilla.fenix.kako.KakoWgTabs.isWg(contextId),
     )
 }

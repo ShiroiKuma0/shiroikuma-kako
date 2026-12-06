@@ -398,3 +398,7 @@ pref("dom.security.https_first_add_exception_on_failure", false);
 pref("network.dns.disablePrefetch", true);
 pref("network.dns.disablePrefetchFromHTTPS", true);
 pref("media.peerconnection.ice.proxy_only_if_behind_proxy", true);
+
+// Fork: no captive-portal check. It contacts firefox-portal-detection.com at every start and
+// every change of network, outside any tab (白い熊, 2026-12-06).
+pref("network.captive-portal-service.enabled", false);

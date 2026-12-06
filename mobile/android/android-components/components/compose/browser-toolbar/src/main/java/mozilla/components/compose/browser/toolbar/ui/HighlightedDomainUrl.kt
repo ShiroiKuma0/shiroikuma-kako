@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -64,6 +65,10 @@ private const val LTR_MARK = "\u200E"
 
 /** Character count of [LTR_MARK]. */
 private const val LTR_MARK_OFFSET = 1
+
+// Fork: how the address of a WireGuard tab begins; set by Fenix (KakoWgTabs.label).
+private const val KAKO_WG_MARK = "WG "
+private const val KAKO_WG_MARK_END = " | "
 
 /**
  * Composable for rendering in URL and highlighting the domain name it contains.
@@ -105,6 +110,16 @@ fun HighlightedDomainUrl(
                     withStyle(style = boldedTextStyle.toSpanStyle()) {
                         append(LTR_MARK + url)
                     }
+                }
+                // Fork: the mark of a WireGuard tab ("WG <profile> | ") stands in front of the
+                // address at full strength and bold, not faded like the rest of it.
+                val markEnd = if (url.startsWith(KAKO_WG_MARK)) url.indexOf(KAKO_WG_MARK_END) else -1
+                if (markEnd > 0) {
+                    addStyle(
+                        style = boldedTextStyle.toSpanStyle().copy(fontWeight = FontWeight.Bold),
+                        start = LTR_MARK_OFFSET,
+                        end = LTR_MARK_OFFSET + markEnd,
+                    )
                 }
             }
         }
