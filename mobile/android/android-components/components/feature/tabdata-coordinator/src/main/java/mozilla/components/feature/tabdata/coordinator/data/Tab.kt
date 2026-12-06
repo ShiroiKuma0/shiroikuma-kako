@@ -31,4 +31,6 @@ data class Tab(
     val isMediaActive: Boolean = false,
     val lastAccess: Long = 0L,
     val tabGroupId: String? = null,
+    // Fork: the session context of the tab, which is what makes a WireGuard tab.
+    val contextId: String? = null,
 )

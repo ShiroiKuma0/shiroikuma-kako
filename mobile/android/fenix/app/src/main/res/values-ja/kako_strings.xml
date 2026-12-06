@@ -151,4 +151,19 @@
     <!-- Extensions on Mozilla's own sites — the restrictedDomains fence, opened by default. -->
     <string name="preferences_kako_ignore_restricted_domains">制限されたサイトで拡張機能を実行する</string>
     <string name="preferences_kako_ignore_restricted_domains_summary">addons.mozilla.org、support.mozilla.org、アカウントと同期のサーバーでも、他のサイトと同じように拡張機能が動作するようにします。</string>
+
+    <!-- WireGuard tabs — the two pages of the tab manager and the profile they use. -->
+    <string name="kako_subgroup_wireguard">WireGuardタブ</string>
+    <string name="kako_wg_profile_row">WireGuardプロファイル</string>
+    <string name="kako_wg_profile_desc">タブマネージャーの二つのWireGuardページで開くタブが通る、白い熊 考直のプロファイルです。考直側で、そのプロファイルのリストにこのアプリが入っている必要があります。</string>
+    <string name="kako_wg_profile_none">未設定</string>
+    <string name="kako_wg_profile_hint">プロファイル名（例: cz-pra-cz1）</string>
+    <string name="kako_wg_page_tabs">WireGuardタブ: %1$s</string>
+    <string name="kako_wg_page_private_tabs">WireGuardプライベートタブ: %1$s</string>
+    <string name="kako_wg_add_tab">新しいWireGuardタブ</string>
+    <string name="kako_wg_add_private_tab">新しいWireGuardプライベートタブ</string>
+    <string name="kako_wg_empty_title">WireGuardタブはありません</string>
+    <string name="kako_wg_empty_private_title">WireGuardプライベートタブはありません</string>
+    <string name="kako_wg_empty_desc">ここで開いたタブは、WireGuardプロファイル「%1$s」だけを通して通信します。</string>
+    <string name="kako_wg_empty_no_profile">先にUI設定の「タブ」でWireGuardプロファイルを設定してください。</string>
 </resources>

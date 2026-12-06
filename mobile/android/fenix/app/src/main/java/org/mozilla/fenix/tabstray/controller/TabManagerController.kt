@@ -30,6 +30,7 @@ import mozilla.components.feature.tabs.TabsUseCases
 import mozilla.components.lib.state.DelicateAction
 import mozilla.components.service.fxa.manager.FxaAccountManager
 import mozilla.components.support.base.log.logger.Logger
+import org.mozilla.fenix.NavGraphDirections
 import org.mozilla.fenix.R
 import org.mozilla.fenix.browser.browsingmode.BrowsingMode
 import org.mozilla.fenix.browser.browsingmode.BrowsingModeManager
@@ -45,10 +46,13 @@ import org.mozilla.fenix.components.share.ShareSource
 import org.mozilla.fenix.components.usecases.FenixBrowserUseCases
 import org.mozilla.fenix.components.usecases.ShareUseCases
 import org.mozilla.fenix.ext.DEFAULT_ACTIVE_DAYS
+import org.mozilla.fenix.ext.removeAllTabsButWireGuard
 import org.mozilla.fenix.ext.nav
 import org.mozilla.fenix.ext.openToBrowser
 import org.mozilla.fenix.ext.potentialInactiveTabs
 import org.mozilla.fenix.ext.removeAllActiveNormalTabs
+import org.mozilla.fenix.kako.KakoHints
+import org.mozilla.fenix.kako.KakoWgTabs
 import org.mozilla.fenix.home.HomeScreenViewModel.Companion.ALL_ACTIVE_NORMAL_TABS
 import org.mozilla.fenix.home.HomeScreenViewModel.Companion.ALL_NORMAL_TABS
 import org.mozilla.fenix.home.HomeScreenViewModel.Companion.ALL_PRIVATE_TABS
@@ -240,11 +244,44 @@ class DefaultTabManagerController(
 ) : TabManagerController {
 
     override fun handleNormalTabsFabClick() {
-        openNewTab(isPrivate = false)
+        if (tabsTrayStore.state.selectedPage == Page.WgTabs) {
+            openNewWgTab(isPrivate = false)
+        } else {
+            openNewTab(isPrivate = false)
+        }
     }
 
     override fun handlePrivateTabsFabClick() {
-        openNewTab(isPrivate = true)
+        if (tabsTrayStore.state.selectedPage == Page.PrivateWgTabs) {
+            openNewWgTab(isPrivate = true)
+        } else {
+            openNewTab(isPrivate = true)
+        }
+    }
+
+    /**
+     * Fork: opens a new tab bound to the WireGuard profile set in the UI settings.
+     *
+     * The tab exists, with its context, before anything is typed: what is then entered loads in
+     * that tab. With the homepage shown as a new tab that is a homepage tab; without it the home
+     * screen belongs to no tab, and a tab made from there would have no context — so the new
+     * tab is an empty one, shown in the browser.
+     */
+    private fun openNewWgTab(isPrivate: Boolean) {
+        val profile = KakoWgTabs.profile(context)
+        if (profile.isEmpty()) {
+            KakoHints.toast(context, context.getString(R.string.kako_wg_empty_no_profile), long = true)
+            navController.navigate(NavGraphDirections.actionGlobalKakoUiSettingsFragment())
+            return
+        }
+        browsingModeManager.mode = BrowsingMode.fromBoolean(isPrivate)
+        if (settings.enableHomepageAsNewTab) {
+            KakoWgTabs.open(context, ABOUT_HOME_URL, profile, isPrivate)
+            handleNavigateToHome()
+        } else {
+            KakoWgTabs.open(context, "about:blank", profile, isPrivate)
+            handleNavigateToBrowser()
+        }
     }
 
     override fun handleSyncedTabsFabClick() {
@@ -288,6 +325,8 @@ class DefaultTabManagerController(
                 Page.PrivateTabs -> Unit
                 Page.TabGroups -> Unit
                 Page.SyncedTabs -> Unit
+                Page.WgTabs -> Unit
+                Page.PrivateWgTabs -> Unit
             }
         }
         tabsTrayStore.dispatch(TabsTrayAction.PageSelected(page))
@@ -310,7 +349,10 @@ class DefaultTabManagerController(
     }
 
     override fun handleDeletePrivateTabWarningAccepted(tabId: String, source: String?) {
-        val privateTab = tabsTrayStore.state.privateBrowsing.tabs.find { it.id == tabId } as? TabsTrayItem.Tab
+        // Fork: a private WireGuard tab is on its own page.
+        val privateTab =
+            (tabsTrayStore.state.privateBrowsing.tabs + tabsTrayStore.state.privateWgTabs.tabs)
+                .find { it.id == tabId } as? TabsTrayItem.Tab
 
         if (privateTab == null) {
             Logger.error("handleDeletePrivateTabWarningAccepted: Failed to find private tab with ID $tabId")
@@ -758,10 +800,11 @@ class DefaultTabManagerController(
 
         val tabsCount =
             when (sessionId) {
-                ALL_NORMAL_TABS -> browserStore.state.normalTabs.size.also { tabsUseCases.removeNormalTabs() }
+                // Fork: the WireGuard tabs are not on these pages; closing a page leaves them.
+                ALL_NORMAL_TABS -> tabsUseCases.removeAllTabsButWireGuard(browserStore.state, private = false)
                 ALL_ACTIVE_NORMAL_TABS ->
                     tabsUseCases.removeAllActiveNormalTabs(state = browserStore.state, settings = settings)
-                ALL_PRIVATE_TABS -> browserStore.state.privateTabs.size.also { tabsUseCases.removePrivateTabs() }
+                ALL_PRIVATE_TABS -> tabsUseCases.removeAllTabsButWireGuard(browserStore.state, private = true)
                 else -> return
             }
 

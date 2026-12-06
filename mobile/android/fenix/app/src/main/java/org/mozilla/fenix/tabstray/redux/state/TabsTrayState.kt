@@ -46,6 +46,9 @@ data class TabsTrayState(
     val tabSearchState: TabSearchState = TabSearchState(),
     val backStack: List<TabManagerNavDestination> = listOf(TabManagerNavDestination.Root),
     val hasTabDataLoaded: Boolean = false,
+    // Fork: the two WireGuard pages. Only the tabs and the selected index are used.
+    val wgTabs: PrivateBrowsingState = PrivateBrowsingState(),
+    val privateWgTabs: PrivateBrowsingState = PrivateBrowsingState(),
 ) : State {
 
     /** Drops the last entry of [TabsTrayState.backStack]. If [backStack] only has one entry, no changes occur. */
@@ -241,6 +244,8 @@ data class TabsTrayState(
             when {
                 selectedPage == Page.NormalTabs && normalTabsState.items.isNotEmpty() -> true
                 selectedPage == Page.PrivateTabs && privateBrowsing.tabs.isNotEmpty() -> true
+                selectedPage == Page.WgTabs && wgTabs.tabs.isNotEmpty() -> true
+                selectedPage == Page.PrivateWgTabs && privateWgTabs.tabs.isNotEmpty() -> true
                 else -> false
             }
 
@@ -278,6 +283,8 @@ data class TabsTrayState(
             return when (selectedPage) {
                 Page.NormalTabs -> true
                 Page.PrivateTabs -> !privateBrowsing.isLocked
+                Page.PrivateWgTabs -> !privateBrowsing.isLocked
+                Page.WgTabs -> true
                 Page.TabGroups -> config.homepageAsNewTabEnabled
                 Page.SyncedTabs -> true
             }
