@@ -325,6 +325,27 @@ androidComponents {
                 // channels that never shipped a Fennec build.
                 def abi = output.filters.find { it.filterType == FilterConfiguration.FilterType.ABI }?.identifier ?: "universal"
                 def versionCodeOverride = Config.generateFennecVersionCode(abi)
+                // Fork: the version code follows the kako version, not the hour of the build.
+                // Upstream's code counts hours from the build id, which a gradle-only build does
+                // not renew, so two builds of the same hour — 161.0+011 and 161.0.1+001 — got
+                // the same code and the newer one was no update to anything that compares codes.
+                //   2020000000 + (major - 161) * 100000 + minor * 10000 + patch * 1000 + counter
+                // 161.0.1+002 is 2020001002. The floor lies above every code built before
+                // (the last was 2016200514); the room below Int.MAX_VALUE is 1270 majors.
+                if (project.hasProperty("customBaseVersionName") && project.hasProperty("customBuildNumber")) {
+                    def m = (project.property('customBaseVersionName') as String) =~ /^(\d+)\.(\d+)(?:\.(\d+))?$/
+                    def n = project.property('customBuildNumber') as Integer
+                    if (!m.matches()) {
+                        throw new GradleException("customBaseVersionName is not <major>.<minor>[.<patch>]: ${project.property('customBaseVersionName')}")
+                    }
+                    def major = m.group(1) as Integer
+                    def minor = m.group(2) as Integer
+                    def patch = (m.group(3) ?: '0') as Integer
+                    if (major < 161 || major > 1400 || minor > 9 || patch > 9 || n < 1 || n > 999) {
+                        throw new GradleException("no version code for ${project.property('customBaseVersionName')}+${n}: a part is out of its range")
+                    }
+                    versionCodeOverride = 2020000000 + (major - 161) * 100000 + minor * 10000 + patch * 1000 + n
+                }
                 project.logger.debug("versionCode for $abi = $versionCodeOverride")
                 output.versionName.set(versionName)
                 output.versionCode.set(versionCodeOverride)

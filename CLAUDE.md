@@ -709,6 +709,19 @@ phone.
 
 **Never `git push` without 白い熊's explicit go-ahead.**
 
+## The Android version code follows the version (161.0.1+002, 2026-12-06)
+
+`versionCode = 2020000000 + (major - 161) * 100000 + minor * 10000 + patch * 1000 + counter`,
+computed in `mobile/android/fenix/app/build.gradle` from `customBaseVersionName` and
+`customBuildNumber`; 161.0.1+002 is `2020001002`. It rises with every build and with every
+adoption, and the build fails when a part leaves its range (minor and patch 0–9, counter 1–999).
+
+Upstream's code counts the hours of the build id, which a gradle-only build does not renew:
+161.0+011 and 161.0.1+001 both carried `2016200514`, and so did other pairs built within one
+hour. Anything that compares codes saw no update. The floor `2020000000` lies above every code
+built before. After an adoption, read the code with `aapt2 dump badging` and compare it with
+the previous build's.
+
 ## Git conventions
 
 - All fork work on `custom`; `release` stays a byte-identical upstream mirror.
