@@ -26,6 +26,9 @@ data class IconRequest(
     @param:ColorInt val color: Int? = null,
     val isPrivate: Boolean = false,
     val waitOnNetworkLoad: Boolean = true,
+    // Fork: the session context of the tab the icon is loaded for, so that the fetch takes
+    // the same route as the tab.
+    val contextId: String? = null,
 ) {
 
     /**

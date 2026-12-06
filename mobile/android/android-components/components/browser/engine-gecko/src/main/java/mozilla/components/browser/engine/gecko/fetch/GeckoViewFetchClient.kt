@@ -83,6 +83,8 @@ class GeckoViewFetchClient(
     }
 }
 
+private const val HEX_RADIX = 16
+
 private fun Request.toWebRequest(): WebRequest =
     WebRequest.Builder(url)
         .method(method.name)
@@ -96,6 +98,14 @@ private fun Request.toWebRequest(): WebRequest =
 private fun WebRequest.Builder.addHeadersFrom(request: Request): WebRequest.Builder {
     request.headers?.forEach { header ->
         addHeader(header.name, header.value)
+    }
+    // Fork: the engine turns this into the channel's session context and does not send it
+    // (WebExecutorSupport.cpp). The value has the form GeckoView gives a context id itself.
+    request.contextId?.takeIf { it.isNotEmpty() }?.let { contextId ->
+        addHeader(
+            "X-Kako-Session-Context",
+            "gvctx" + java.math.BigInteger(contextId.toByteArray()).toString(HEX_RADIX),
+        )
     }
 
     return this

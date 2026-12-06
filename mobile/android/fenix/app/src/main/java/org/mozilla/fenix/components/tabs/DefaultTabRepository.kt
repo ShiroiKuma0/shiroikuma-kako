@@ -64,7 +64,9 @@ private fun TabSessionState.toTab(): Tab =
     Tab(
         id = id,
         url = content.url,
-        title = toDisplayTitle(),
+        // Fork: a WireGuard tab says so, and which profile, in front of its title.
+        title = org.mozilla.fenix.kako.KakoWgTabs.label(contextId)?.let { "$it · ${toDisplayTitle()}" }
+            ?: toDisplayTitle(),
         private = content.private,
         inactive = !isActive(maxActiveTime = maxActiveTime),
         icon = content.icon,

@@ -32,6 +32,8 @@ sealed class ShareResourceState(
         val private: Boolean = false,
         val response: Response? = null,
         val referrerUrl: String? = null,
+        // Fork: the session context of the tab, so that the fetch takes the tab's route.
+        val contextId: String? = null,
     ) : ShareResourceState(url, contentType)
 
     /**

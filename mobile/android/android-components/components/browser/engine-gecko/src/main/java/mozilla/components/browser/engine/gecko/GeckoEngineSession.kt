@@ -1245,6 +1245,9 @@ class GeckoEngineSession(
                         runtime = runtime,
                         privateMode = privateMode,
                         defaultSettings = defaultSettings,
+                        // Fork: a window opened by a page stays in its opener's session context,
+                        // so that a WireGuard tab cannot open a tab outside its tunnel.
+                        contextId = contextId,
                         openGeckoSession = false,
                     )
                 notifyObservers {

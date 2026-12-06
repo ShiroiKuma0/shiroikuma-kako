@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import mozilla.components.browser.icons.BrowserIcons
 import mozilla.components.browser.icons.IconRequest
 import mozilla.components.browser.state.action.ContentAction
+import mozilla.components.browser.state.selector.findTabOrCustomTab
 import mozilla.components.browser.state.store.BrowserStore
 import mozilla.components.concept.engine.EngineSession
 import mozilla.components.concept.engine.webextension.MessageHandler
@@ -31,7 +32,9 @@ internal class IconMessageHandler(
 
     override fun onMessage(message: Any, source: EngineSession?): Any {
         if (message is JSONObject) {
-            message.toIconRequest(private)?.let { loadRequest(it) }
+            // Fork: the icon is fetched in the tab's own session context.
+            val contextId = store.state.findTabOrCustomTab(sessionId)?.contextId
+            message.toIconRequest(private)?.let { loadRequest(it.copy(contextId = contextId)) }
         } else {
             throw IllegalStateException("Received unexpected message: $message")
         }

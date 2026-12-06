@@ -89,7 +89,7 @@ abstract class TemporaryDownloadFeature(
                     internetResource.url.sanitizeURL(),
                     private = internetResource.private,
                     referrerUrl = internetResource.referrerUrl,
-                )
+                ).apply { contextId = internetResource.contextId }
             val response =
                 if (internetResource.response == null) {
                     httpClient.fetch(request)

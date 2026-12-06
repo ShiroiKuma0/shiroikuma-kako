@@ -886,7 +886,7 @@ abstract class AbstractFetchDownloadService : Service() {
                 headers = headers,
                 private = download.private,
                 referrerUrl = download.referrerUrl,
-            )
+            ).apply { contextId = download.contextId }
 
         if (isResumingDownload || useHttpClient || download.response == null) {
             return DownloadResponse(
