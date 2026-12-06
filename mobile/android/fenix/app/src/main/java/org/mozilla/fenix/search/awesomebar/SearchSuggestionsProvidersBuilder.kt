@@ -35,6 +35,7 @@ import mozilla.components.feature.tabs.TabsUseCases
 import mozilla.components.support.ktx.android.net.sameHostWithoutMobileSubdomainAs
 import mozilla.components.support.ktx.kotlin.tryGetHostFromUrl
 import mozilla.components.support.ktx.kotlin.urlContainsQueryParameters
+import org.mozilla.fenix.kako.KakoWgTabs
 import org.mozilla.fenix.browser.browsingmode.BrowsingMode
 import org.mozilla.fenix.browser.browsingmode.BrowsingModeManager
 import org.mozilla.fenix.components.Components
@@ -105,7 +106,7 @@ class SearchSuggestionsProvidersBuilder(
             SearchSuggestionProvider(
                 store = components.core.store,
                 searchUseCase = searchUseCase,
-                fetchClient = components.core.client,
+                fetchClient = KakoWgTabs.clientForSelectedTab(components.core.client, components.core.store),
                 mode = SearchSuggestionProvider.Mode.MULTIPLE_SUGGESTIONS,
                 limit = 3,
                 icon = searchBitmap,
@@ -118,7 +119,7 @@ class SearchSuggestionsProvidersBuilder(
 
         defaultTrendingSearchProvider =
             TrendingSearchProvider(
-                fetchClient = components.core.client,
+                fetchClient = KakoWgTabs.clientForSelectedTab(components.core.client, components.core.store),
                 privateMode = browsingModeManager.mode.isPrivate,
                 searchUseCase = searchUseCase,
                 icon = trendingSearchBitmap,
@@ -409,7 +410,7 @@ class SearchSuggestionsProvidersBuilder(
                 SearchSuggestionProvider(
                     engine,
                     searchUseCase,
-                    components.core.client,
+                    KakoWgTabs.clientForSelectedTab(components.core.client, components.core.store),
                     limit = METADATA_SHORTCUT_SUGGESTION_LIMIT,
                     mode = SearchSuggestionProvider.Mode.MULTIPLE_SUGGESTIONS,
                     icon = searchBitmap,

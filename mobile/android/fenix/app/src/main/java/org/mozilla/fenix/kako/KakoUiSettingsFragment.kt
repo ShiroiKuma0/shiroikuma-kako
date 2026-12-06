@@ -663,30 +663,73 @@ class KakoUiSettingsFragment : Fragment() {
             description = getString(R.string.kako_wg_profile_desc),
             level = 2,
         ) {
-            val field = EditText(context).apply {
-                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-                setSingleLine()
-                hint = getString(R.string.kako_wg_profile_hint)
-                setText(KakoWgTabs.profile(context))
-                setSelection(text.length)
-            }
-            KakoPills.editText(field, ownLine = true)
-            val box = FrameLayout(context).apply {
-                setPadding(dp(20f), dp(8f), dp(20f), 0)
-                addView(field)
-            }
-            AlertDialog.Builder(context)
-                .setTitle(R.string.kako_wg_profile_row)
-                .setView(box)
-                .setPositiveButton(android.R.string.ok) { _, _ ->
-                    KakoWgTabs.setProfile(context, field.text.toString())
-                    value.text = shown()
+            // kojiki is asked for the profiles this app may use; an older kojiki does not
+            // answer, and then the name is typed.
+            KakoWgTabs.listProfiles(context) { profiles ->
+                if (!isAdded) return@listProfiles
+                when {
+                    profiles == null -> typeWireGuardProfile { value.text = shown() }
+                    profiles.isEmpty() ->
+                        AlertDialog.Builder(context)
+                            .setTitle(R.string.kako_wg_profile_row)
+                            .setMessage(R.string.kako_wg_profile_no_list)
+                            .setPositiveButton(android.R.string.ok, null)
+                            .create()
+                            .applyKakoBorder()
+                            .show()
+                    else -> pickWireGuardProfile(profiles) { value.text = shown() }
                 }
-                .setNegativeButton(android.R.string.cancel, null)
-                .create()
-                .applyKakoBorder()
-                .show()
+            }
         }
+    }
+
+    private fun pickWireGuardProfile(profiles: List<KakoWgTabs.Profile>, onChanged: () -> Unit) {
+        val context = requireContext()
+        val current = KakoWgTabs.profile(context)
+        val labels =
+            profiles.map {
+                val state = getString(if (it.on) R.string.kako_wg_profile_on else R.string.kako_wg_profile_off)
+                "${it.name} — $state"
+            }.toTypedArray()
+        AlertDialog.Builder(context)
+            .setTitle(R.string.kako_wg_profile_row)
+            .setSingleChoiceItems(labels, profiles.indexOfFirst { it.name == current }) { dialog, which ->
+                KakoWgTabs.setProfile(context, profiles[which].name, profiles[which].id)
+                onChanged()
+                dialog.dismiss()
+            }
+            .setNeutralButton(R.string.kako_wg_profile_type) { _, _ -> typeWireGuardProfile(onChanged) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+            .applyKakoBorder()
+            .show()
+    }
+
+    private fun typeWireGuardProfile(onChanged: () -> Unit) {
+        val context = requireContext()
+        val field = EditText(context).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            setSingleLine()
+            hint = getString(R.string.kako_wg_profile_hint)
+            setText(KakoWgTabs.profile(context))
+            setSelection(text.length)
+        }
+        KakoPills.editText(field, ownLine = true)
+        val box = FrameLayout(context).apply {
+            setPadding(dp(20f), dp(8f), dp(20f), 0)
+            addView(field)
+        }
+        AlertDialog.Builder(context)
+            .setTitle(R.string.kako_wg_profile_row)
+            .setView(box)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                KakoWgTabs.setProfile(context, field.text.toString())
+                onChanged()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+            .applyKakoBorder()
+            .show()
     }
 
     private fun addToolbarTwoRowsSwitch() {

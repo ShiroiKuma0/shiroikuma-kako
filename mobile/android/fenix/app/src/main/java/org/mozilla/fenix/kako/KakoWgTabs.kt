@@ -49,11 +49,21 @@ object KakoWgTabs {
     private const val KOJIKI_RECEIVER = "com.celzero.bravedns.receiver.KojikiGuardReceiver"
     private const val ACTION_QUERY = "com.celzero.bravedns.intent.action.KOJIKI_WG_PROXY"
     private const val ACTION_REPLY = "shiroikuma.kako.action.WG_PROXY_REPLY"
+    private const val ACTION_PROFILES = "com.celzero.bravedns.intent.action.KOJIKI_WG_PROFILES"
+    private const val OP_PROFILES = "wg_profiles"
+    private const val LIST_WAIT_MS = 2500L
+
+    /** One WireGuard profile of kojiki on whose app list this app stands. */
+    data class Profile(val id: Int, val name: String, val on: Boolean, val proxy: String)
+
+    /** request id -> who waits for the list of profiles. */
+    private val listAsked = ConcurrentHashMap<String, (List<Profile>?) -> Unit>()
 
     // Names only — never anything the answer contained.
     private const val STORE = "kako_wg_tabs"
     private const val KEY_PROFILES = "profiles"
     private const val KEY_PROFILE = "profile"
+    private const val KEY_PROFILE_ID = "profile_id"
 
     /** What stands for WireGuard on a tab and on the two pages of the tab manager. */
     const val MARK = "WG"
@@ -74,6 +84,13 @@ object KakoWgTabs {
             fun text(key: String): String = extras.getString(key).orEmpty()
 
             // Any app may send this action; only the answer to a question we put is taken.
+            listAsked.remove(text("request_id"))?.let { waiting ->
+                val list =
+                    if (text("op") == OP_PROFILES && text("ok").toBoolean()) parseProfiles(text("profiles")) else null
+                if (list != null) reconcile(context, list)
+                waiting(list)
+                return
+            }
             val profile = asked.remove(text("request_id")) ?: return
             val up = text("ok").toBoolean() && text("up").toBoolean() && text("kind") == "http"
             val port = text("port").toIntOrNull()
@@ -108,10 +125,17 @@ object KakoWgTabs {
     fun profile(context: Context): String =
         context.getSharedPreferences(STORE, Context.MODE_PRIVATE).getString(KEY_PROFILE, "").orEmpty()
 
-    fun setProfile(context: Context, profile: String) {
+    /**
+     * @param id kojiki's id of the profile when it was picked from kojiki's list; a name typed
+     *   by hand has none. The id outlives a renaming of the profile, the name does not.
+     */
+    fun setProfile(context: Context, profile: String, id: Int? = null) {
         val app = context.applicationContext
         val name = profile.trim()
-        app.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit { putString(KEY_PROFILE, name) }
+        app.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit {
+            putString(KEY_PROFILE, name)
+            if (id != null) putInt(KEY_PROFILE_ID, id) else remove(KEY_PROFILE_ID)
+        }
         if (name.isNotEmpty()) {
             // Asked at once, so that a wrong name or a missing entry on kojiki's list shows now.
             remember(app, name)
@@ -121,6 +145,82 @@ object KakoWgTabs {
 
     /** The session context id of a tab bound to [profile]. */
     fun contextId(profile: String): String = CONTEXT_PREFIX + profile
+
+    /**
+     * Asks kojiki which profiles this app may use. [onResult] is called once, on the main
+     * thread: with the list (empty when this app is on no profile's list), or with null when no
+     * answer came — a kojiki that does not know the question, or none installed.
+     */
+    fun listProfiles(context: Context, onResult: (List<Profile>?) -> Unit) {
+        val app = context.applicationContext
+        register(app)
+        val id = UUID.randomUUID().toString()
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        listAsked[id] = { list -> main.post { onResult(list) } }
+        val query = Intent(ACTION_PROFILES)
+            .setComponent(ComponentName(KOJIKI_PACKAGE, KOJIKI_RECEIVER))
+            .putExtra("reply_package", app.packageName)
+            .putExtra("reply_action", ACTION_REPLY)
+            .putExtra("request_id", id)
+        try {
+            app.sendBroadcast(query)
+        } catch (e: SecurityException) {
+            Log.e(TAG, "cannot ask kojiki for its profiles", e)
+        }
+        main.postDelayed({ listAsked.remove(id)?.invoke(null) }, LIST_WAIT_MS)
+    }
+
+    private fun parseProfiles(json: String): List<Profile>? =
+        try {
+            val array = org.json.JSONArray(json)
+            (0 until array.length()).mapNotNull { index ->
+                val entry = array.optJSONObject(index) ?: return@mapNotNull null
+                val name = entry.optString("name")
+                if (name.isEmpty()) return@mapNotNull null
+                Profile(
+                    id = entry.optInt("id", -1),
+                    name = name,
+                    on = entry.optBoolean("on", false),
+                    proxy = entry.optString("proxy"),
+                )
+            }
+        } catch (e: org.json.JSONException) {
+            Log.e(TAG, "kojiki's list of profiles is not readable", e)
+            null
+        }
+
+    /** A profile renamed in kojiki keeps its id: the stored name follows it. */
+    private fun reconcile(context: Context, list: List<Profile>) {
+        val store = context.applicationContext.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+        val id = store.getInt(KEY_PROFILE_ID, -1)
+        if (id < 0) return
+        val now = list.firstOrNull { it.id == id } ?: return
+        if (now.name != store.getString(KEY_PROFILE, "")) {
+            setProfile(context, now.name, now.id)
+        }
+    }
+
+    /**
+     * A fetch client for what the app fetches on behalf of the selected tab while the user
+     * types — search suggestions above all. When that tab is a WireGuard tab the request carries
+     * its context and goes through its tunnel, like the page itself.
+     */
+    fun clientForSelectedTab(
+        client: mozilla.components.concept.fetch.Client,
+        store: mozilla.components.browser.state.store.BrowserStore,
+    ): mozilla.components.concept.fetch.Client =
+        object : mozilla.components.concept.fetch.Client() {
+            override fun fetch(
+                request: mozilla.components.concept.fetch.Request,
+            ): mozilla.components.concept.fetch.Response {
+                val state = store.state
+                val contextId = state.tabs.firstOrNull { it.id == state.selectedTabId }?.contextId
+                if (request.contextId == null && isWg(contextId)) {
+                    request.contextId = contextId
+                }
+                return client.fetch(request)
+            }
+        }
 
     /** Opens [url] in a new tab bound to the WireGuard profile [profile], and asks for its proxy. */
     fun open(context: Context, url: String, profile: String, private: Boolean) {
@@ -140,6 +240,10 @@ object KakoWgTabs {
     /** Asks for every profile a tab was ever opened with. Called at start and on each return. */
     fun askAll(context: Context) {
         val app = context.applicationContext
+        // Also learn whether the chosen profile was renamed meanwhile.
+        if (app.getSharedPreferences(STORE, Context.MODE_PRIVATE).contains(KEY_PROFILE_ID)) {
+            listProfiles(app) {}
+        }
         app.getSharedPreferences(STORE, Context.MODE_PRIVATE)
             .getStringSet(KEY_PROFILES, emptySet())
             .orEmpty()
@@ -154,7 +258,7 @@ object KakoWgTabs {
         }
     }
 
-    private fun ask(app: Context, profile: String) {
+    private fun register(app: Context) {
         if (!registered) {
             synchronized(this) {
                 if (!registered) {
@@ -168,6 +272,10 @@ object KakoWgTabs {
                 }
             }
         }
+    }
+
+    private fun ask(app: Context, profile: String) {
+        register(app)
         // Opening a tab also brings the app to the foreground, which asks as well.
         val now = android.os.SystemClock.elapsedRealtime()
         val last = askedAt.put(profile, now)

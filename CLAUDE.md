@@ -375,6 +375,15 @@ credentials by broadcast to an app on that profile's list.
   by its text, `KAKO_WG_MARK`). The captive-portal check is off
   (`network.captive-portal-service.enabled`): it contacted firefox-portal-detection.com at
   every start, outside any tab.
+- **The profile is picked from kojiki's list (161.0+010).** `KakoWgTabs.listProfiles` sends
+  `com.celzero.bravedns.intent.action.KOJIKI_WG_PROFILES` to the same receiver and reads the
+  reply's `profiles` (a JSON array of `id`, `name`, `on`, `proxy`, …; only profiles on whose app
+  list Kako stands). No answer within 2.5 s — an older kojiki — falls back on the typed name.
+  The id is stored beside the name and the name follows a renaming.
+- **Search suggestions of a WireGuard tab go through its tunnel (161.0+010).** The suggestion
+  providers get `KakoWgTabs.clientForSelectedTab(...)`, a fetch client that gives a request the
+  context of the selected tab when that is a WireGuard tab. A new provider that fetches while
+  the user types must be given the same client, not `components.core.client`.
 - **A window a page opens stays in its opener's context** (`GeckoEngineSession.onNewSession`,
   `WindowFeature`); links opened from the context menu already did (upstream).
 - **To see what Gecko itself resolves and connects to on the phone**: `adb shell am set-debug-app
