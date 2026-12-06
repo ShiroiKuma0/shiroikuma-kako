@@ -95,6 +95,20 @@ class IntentReceiverActivity : Activity() {
         } else {
         }
 
+        // Fork: a link that names a WireGuard profile opens in a tab bound to that profile.
+        val wgProfile = intent.getStringExtra(org.mozilla.fenix.kako.KakoWgTabs.EXTRA_PROFILE)
+        if (intent.action == Intent.ACTION_VIEW && !wgProfile.isNullOrBlank() &&
+            (data?.scheme == "https" || data?.scheme == "http")
+        ) {
+            org.mozilla.fenix.kako.KakoWgTabs.open(this, data.toString(), wgProfile.trim(), private)
+            val open = Intent(Intent.ACTION_MAIN)
+                .putExtra(PRIVATE_BROWSING_MODE, private)
+                .putExtra(HomeActivity.OPEN_TO_BROWSER, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            launch(open, IntentProcessorType.NEW_TAB)
+            return
+        }
+
         addReferrerInformation(intent)
 
         if (intent.type == INTENT_TYPE_PDF) {

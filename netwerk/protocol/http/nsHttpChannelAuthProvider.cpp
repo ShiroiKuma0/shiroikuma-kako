@@ -1597,7 +1597,11 @@ void nsHttpChannelAuthProvider::SetAuthorizationHeader(
     if (mProxyInfo) {
       nsAutoCString type;
       mProxyInfo->GetType(type);
-      if (type.EqualsLiteral("https") || type.EqualsLiteral("masque")) {
+      // Fork: a plain "http" proxy takes the header too. The fork's WireGuard tabs reach a
+      // CONNECT proxy on the loopback interface (KakoWgProxy.sys.mjs), and only privileged
+      // code can make such a proxy-info; without this the 407 would raise a password prompt.
+      if (type.EqualsLiteral("https") || type.EqualsLiteral("masque") ||
+          type.EqualsLiteral("http")) {
         // Let this be overriden by anything from the cache.
         auto const& pa = mProxyInfo->ProxyAuthorizationHeader();
         if (!pa.IsEmpty()) {
