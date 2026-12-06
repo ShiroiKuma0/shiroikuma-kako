@@ -13,8 +13,11 @@ mozconfig and objdir:
 
 | Product | mozconfig | objdir | Output in `~/tmp/` |
 |---|---|---|---|
-| Android (Fenix) | `tools/kako/mozconfig` | `objdir-kako` | `shiroikuma-kako_<ver>_arm64-v8a.apk` |
+| Android (Fenix) | `tools/kako/mozconfig-android-src` | `objdir-kako-src` | `shiroikuma-kako_<ver>_arm64-v8a.apk` |
 | Desktop (Linux amd64) | `tools/kako/mozconfig-desktop` | `objdir-kako-desktop` | `shiroikuma-kako_<ver>_amd64.deb` |
+
+`tools/kako/mozconfig` (objdir `objdir-kako`) is the old Android artifact build. It is
+kept for reference and is **not** what ships: its prebuilt application-services carry Glean.
 
 Build the product(s) the change touches — and on an **upstream adoption, always
 build BOTH**, never the APK alone. Burn the counter once and pass the same
@@ -64,81 +67,92 @@ full version `<base>+<n>` (gaps from aborted builds are fine). The APK name
 embeds both. The counter **resets on each upstream adoption**: when
 `upstream-new-version` adopts a new tag, set `customBuildNumber=0` and update
 `customBaseVersionName` by hand in the same commit that resolves the rebase, so
-the new version's first build is `<newbase>+1`. (Android upgrade ordering uses
-versionCode, which is upstream-derived, so resetting the counter is safe.)
+the new version's first build is `<newbase>+1`.
+
+The Android `versionCode` follows the version (161.0.1+002):
+`2020000000 + (major - 161) * 100000 + minor * 10000 + patch * 1000 + counter`, computed in
+`mobile/android/fenix/app/build.gradle`. It rises with every build and every adoption, so
+resetting the counter is safe; the build fails when minor or patch exceeds 9 or the counter
+999. Read it back with `aapt2 dump badging` and compare it with the previous build's.
 
 ## No trackers (hard rule, 白い熊 2026-09-06)
 
-Adjust and Sentry are gone from the APK and must stay gone; Glean is stripped
-from Fenix, android-components and longfox. One detection remains — Mozilla
-Telemetry, from the prebuilt app-services/Nimbus AARs — and removing it needs
-`--enable-appservices-in-tree`, which currently breaks the app (no
-`libmegazord.so` in an artifact build; see CLAUDE.md).
-
-**Install and launch every build before delivering it** — 155.0.1+006 scanned
-clean and force-closed on startup. Then check the dex:
+The APK contains **zero trackers**: Adjust and Sentry are deleted at source, Glean is
+stripped from Fenix, android-components, longfox and the vendored application-services,
+and `lib-crash`'s two upload services are gone. An upstream adoption drags all of it back
+in. The full account is in CLAUDE.md, "No trackers, ever". Check the dex of every build —
+every name, not Glean alone:
 
 ```bash
-unzip -p ~/tmp/shiroikuma-kako_<ver>_arm64-v8a.apk 'classes*.dex' \
-  | grep -c -a -o -F "mozilla/telemetry/glean"   # must be 0
+APK=~/tmp/shiroikuma-kako_<ver>_arm64-v8a.apk
+for c in mozilla/telemetry/glean com/adjust/sdk io/sentry \
+         mozilla/components/lib/crash/service/SendCrashReportService \
+         mozilla/components/lib/crash/service/SendCrashTelemetryService; do
+  printf '%-58s %s\n' "$c" "$(unzip -p "$APK" 'classes*.dex' | grep -c -a -o -F "$c")"
+done                                                  # every count must be 0
 ```
 
-Two traps, both hit on 2026-09-06: `~/.mozbuild/nimbus-fml/nimbus-fml` is a stub
-that panics (rebuild it from
-`third_party/application-services/components/support/nimbus-fml`), and deleting
-telemetry statements by receiver silently eats real code — a `measure {}` block's
-contents, or a name like `TabsTray` that is both a metrics category and a
-composable. Audit removals against the original.
+The judge is 応用管理's trackers pill on the app's page; the grep finds only what it is told.
 
-## Build pipeline (Gecko is prebuilt; app-services and Kotlin compile locally)
+**Verify by launching, never by scanning** — 155.0.1+006 scanned clean and force-closed on
+start. **But never install a build yourself**: push it, ask 白い熊 to install it, then run
+the launch check of CLAUDE.md (force-stop, start, no crash notification, a pid, a page).
 
-> Verified on the first build (151.0.4+1, 2026-06-10). Timings from that run:
-> `./mach build` ≈ 5 min, `fenix:assembleRelease` ≈ 13 min.
+Two traps: `~/.mozbuild/nimbus-fml/nimbus-fml` is a stub that panics (rebuild it from
+`third_party/application-services/components/support/nimbus-fml`), and deleting telemetry
+statements by receiver silently eats real code — a `measure {}` block's contents, or a name
+like `TabsTray` that is both a metrics category and a composable. Audit removals against
+the original.
+
+## Build pipeline (Android: Gecko and application-services compile from source)
+
+`./mach build` takes about 16 minutes from a warm objdir, `fenix:assembleRelease` 3–6.
+
+**Run every build as a transient systemd user unit**, never as a harness background task —
+those are killed under long builds. The script writes an exit marker; watch the marker file
+and the log's age, never `systemctl is-active`:
 
 ```bash
-# from repo root.
-# ./mach build and ./mach gradle write to ~/.mozbuild and ~/.gradle, which the
-# Bash sandbox keeps read-only — run BOTH OUTSIDE the sandbox, or mach dies
-# with "OSError: [Errno 30] Read-only file system: ~/.mozbuild/...".
+systemd-run --user --unit=kako-<name> --collect --working-directory=$PWD /bin/bash <script>
+```
+
+```bash
+# from the repo root, OUTSIDE the sandbox (mach and gradle write to ~/.mozbuild and ~/.gradle)
 export MOZBUILD_STATE_PATH=$HOME/.mozbuild
-export MOZCONFIG=$PWD/tools/kako/mozconfig
+export MOZCONFIG=$PWD/tools/kako/mozconfig-android-src
 
-FULLVER=$(tools/kako/bump-build.sh)       # bumps customBuildNumber, prints e.g. 151.0.4+7
+FULLVER=$(tools/kako/bump-build.sh)       # bumps customBuildNumber, prints e.g. 161.0.1+002
 
-./mach build                              # fetches prebuilt GeckoView, builds local maven
+env -u CLAUDECODE ./mach build            # Gecko, application-services
+env -u CLAUDECODE ./mach gradle fenix:assembleRelease
 
-./mach gradle fenix:assembleRelease       # Fenix release APK (task name confirmed)
+# A change to Kotlin, Java or resources only, at the same upstream revision: skip
+# `./mach build` and run the gradle task alone. `./mach build` is needed after an
+# upstream rebase, a mozconfig change, or a change to the engine (C++, Rust, the
+# JavaScript modules under mobile/shared and toolkit).
 
-# Iterating on Kotlin/Java/resources at the SAME upstream revision: skip
-# `./mach build` and run only the gradle task above — android-components and
-# Fenix compile from source inside it (confirmed on build 151.0.4+2, ~6 min
-# warm). `./mach build` is needed again after an upstream rebase (new GeckoView
-# artifacts) or mozconfig change.
-
-# Fixed output path (confirmed — there is no '*unsigned*' variant: Gradle
-# debug-signs local release builds, and apksigner below replaces that signature).
-APK=objdir-kako/gradle/build/mobile/android/fenix/app/outputs/apk/release/fenix-arm64-v8a-release.apk
-
+# Gradle debug-signs the release build; apksigner below replaces that signature.
+APK=objdir-kako-src/gradle/build/mobile/android/fenix/app/outputs/apk/release/fenix-arm64-v8a-release.apk
 OUT=~/tmp/shiroikuma-kako_${FULLVER}_arm64-v8a.apk
+[ -e "$OUT" ] && exit 1                   # never overwrite a build
+BT=~/.mozbuild/android-sdk-linux/build-tools/36.1.0
+W=$(mktemp -d)
 
-zipalign -p -f 4 "$APK" "$TMPDIR/kako-aligned.apk"
-apksigner sign --ks ~/.android-keystores/kako-custom.jks \
+$BT/zipalign -p -f 4 "$APK" "$W/aligned.apk"
+# --ks-pass alone, never --key-pass as well (see CLAUDE.md, Keystore).
+$BT/apksigner sign --ks ~/.android-keystores/kako-custom.jks \
     --ks-key-alias kako \
     --ks-pass file:$HOME/.android-keystores/kako-custom.pw \
-    --out "$TMPDIR/kako-signed.apk" "$TMPDIR/kako-aligned.apk"
-apksigner verify "$TMPDIR/kako-signed.apk"
-cp "$TMPDIR/kako-signed.apk" "$OUT"
-ls -la "$OUT"
+    --out "$W/signed.apk" "$W/aligned.apk"
+$BT/apksigner verify "$W/signed.apk"
+cp "$W/signed.apk" "$OUT"
 
-# Sanity check — expect shiroikuma.kako / 白い熊 火狐 / arm64-v8a:
-~/.mozbuild/android-sdk-linux/build-tools/36.1.0/aapt2 dump badging "$OUT" \
-    | grep -E "^package|application-label:|native-code"
+# Expect shiroikuma.kako / 白い熊 火狐 / arm64-v8a, and a versionCode above the last build's:
+$BT/aapt2 dump badging "$OUT" | grep -E "^package|application-label:|native-code"
 
-# Deliver automatically (no prompt) — invoke the global /after-build skill once
-# the signed APK is in ~/tmp/. It runs /adb-check UNSANDBOXED (a sandboxed adb
-# daemon cannot see USB devices and reports "no devices/emulators found" even
-# with the phone connected), then /adb-push to /sdcard/tmp/ if the phone is
-# connected, otherwise /scp to skhw — announcing what landed. Never ask first.
+# Then the tracker check above, and delivery through the global /after-build skill:
+# it runs /adb-check (all of its steps, the phone's present Wi-Fi address included)
+# and pushes once. Never ask first, never install.
 ```
 
 ## Desktop pipeline (full compile — NOT artifact mode)
@@ -182,7 +196,11 @@ It is **never** pushed to the phone — `/after-build` delivery covers the APK o
   invoke the global `/after-build` skill without asking. It runs `/adb-check`
   UNSANDBOXED, then `/adb-push` to `/sdcard/tmp/` if the phone is connected,
   otherwise `/scp` to `skhw`, announcing what landed. No transfer prompt, no
-  "phone connected?" question. Device: Huawei Mate XT over USB debugging.
+  "phone connected?" question. Run `/adb-check` itself rather than a chain written
+  by hand: on 2026-12-06 a hand-written one left out the phone's present Wi-Fi
+  address and pushed 128 MB through the tunnel.
+- **Never install a build on the phone.** Push it; 白い熊 installs.
 - **Never `git push`** without an explicit go-ahead.
-- Engine (C++/Rust) changes are out of scope for artifact builds — flag
-  before attempting; they force a full compile.
+- Engine changes are in scope for both products — both compile from source —
+  but each one is a watch-point at the next adoption; keep them few and record
+  them in CLAUDE.md.
