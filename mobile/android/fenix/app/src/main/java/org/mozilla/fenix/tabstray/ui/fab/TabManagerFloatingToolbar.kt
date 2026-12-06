@@ -276,6 +276,19 @@ internal fun FloatingToolbarFAB(
             onClick = onOpenNewPrivateTabClicked
         }
 
+        // Fork: the controller opens a WireGuard tab when one of these two pages is selected.
+        Page.WgTabs -> {
+            icon = iconsR.drawable.mozac_ic_plus_24
+            contentDescription = stringResource(id = R.string.kako_wg_add_tab)
+            onClick = onOpenNewNormalTabClicked
+        }
+
+        Page.PrivateWgTabs -> {
+            icon = iconsR.drawable.mozac_ic_plus_24
+            contentDescription = stringResource(id = R.string.kako_wg_add_private_tab)
+            onClick = onOpenNewPrivateTabClicked
+        }
+
         Page.TabGroups -> {
             icon = iconsR.drawable.mozac_ic_plus_24
             contentDescription = stringResource(id = R.string.create_tab_group_content_description)
@@ -448,6 +461,14 @@ private fun generateMenuItems(
             )
 
         selectedPage == Page.PrivateTabs ->
+            listOf(
+                recentlyClosedTabsItem,
+                tabSettingsItem,
+                deleteAllTabsItem,
+            )
+
+        // Fork: the WireGuard pages offer what the private page offers.
+        selectedPage == Page.WgTabs || selectedPage == Page.PrivateWgTabs ->
             listOf(
                 recentlyClosedTabsItem,
                 tabSettingsItem,

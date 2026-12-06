@@ -23,6 +23,7 @@ import org.mozilla.fenix.components.usecases.FenixBrowserUseCases
 import org.mozilla.fenix.ext.actualInactiveTabs
 import org.mozilla.fenix.ext.components
 import org.mozilla.fenix.ext.removeAllActiveNormalTabs
+import org.mozilla.fenix.ext.removeAllTabsButWireGuard
 import org.mozilla.fenix.ext.tabClosedUndoMessage
 import org.mozilla.fenix.ext.tabsClosedUndoMessage
 import org.mozilla.fenix.home.HomeScreenViewModel.Companion.ALL_ACTIVE_NORMAL_TABS
@@ -126,9 +127,9 @@ class TabsCleanupFeature(
     }
 
     private fun removeAllPrivateTabs(): Int =
-        browserStore.state.privateTabs.size.also { tabsUseCases.removePrivateTabs() }
+        tabsUseCases.removeAllTabsButWireGuard(browserStore.state, private = true)
 
-    private fun removeAllNormalTabs(): Int = browserStore.state.normalTabs.size.also { tabsUseCases.removeNormalTabs() }
+    private fun removeAllNormalTabs(): Int = tabsUseCases.removeAllTabsButWireGuard(browserStore.state, private = false)
 
     private fun removeAllActiveNormalTabs(): Int =
         tabsUseCases.removeAllActiveNormalTabs(state = browserStore.state, settings = settings)

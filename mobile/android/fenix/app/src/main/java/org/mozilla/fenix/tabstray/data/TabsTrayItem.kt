@@ -59,6 +59,8 @@ sealed interface TabsTrayItem {
         override val isMediaActive: Boolean,
         val lastAccess: Long,
         override val isFocused: Boolean,
+        // Fork: the session context of the tab, which is what makes a WireGuard tab.
+        val contextId: String? = null,
     ) : TabsTrayItem {
         override val isHomepageItem: Boolean = url.equals(ABOUT_HOME_URL, ignoreCase = true)
 
@@ -76,6 +78,7 @@ sealed interface TabsTrayItem {
                 tab.mediaSessionState?.playbackState == MediaSession.PlaybackState.PLAYING || tab.listenToPageActive,
             lastAccess = tab.lastAccess,
             isFocused = isFocused,
+            contextId = tab.contextId,
         )
 
         /** Constructs a [TabThumbnailImageData] from the given tab data */

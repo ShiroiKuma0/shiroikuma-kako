@@ -77,6 +77,7 @@ import org.mozilla.fenix.ext.runIfFragmentIsAttached
 import org.mozilla.fenix.ext.tabsClosedUndoMessage
 import org.mozilla.fenix.home.HomeScreenViewModel
 import org.mozilla.fenix.kako.KakoTheme
+import org.mozilla.fenix.kako.KakoWgTabs
 import org.mozilla.fenix.navigation.DefaultNavControllerProvider
 import org.mozilla.fenix.navigation.NavControllerProvider
 import org.mozilla.fenix.pbmlock.registerForVerification
@@ -103,6 +104,7 @@ import org.mozilla.fenix.tabstray.controller.TabManagerController
 import org.mozilla.fenix.tabstray.controller.TabManagerInteractor
 import org.mozilla.fenix.tabstray.data.TabGroupTheme
 import org.mozilla.fenix.tabstray.data.TabsTrayItem
+import org.mozilla.fenix.tabstray.data.kakoSelectedWgPage
 import org.mozilla.fenix.tabstray.data.toTabStorageUpdate
 import org.mozilla.fenix.tabstray.navigation.TabManagerNavDestination
 import org.mozilla.fenix.tabstray.redux.action.TabGroupAction
@@ -644,6 +646,18 @@ class TabManagementFragment : Fragment() {
     }
 
     private fun handleDeleteAllTabs() {
+        // Fork: a WireGuard page closes the tabs it lists, and no others.
+        val wgPage =
+            when (tabsTrayStore.state.selectedPage) {
+                Page.WgTabs -> tabsTrayStore.state.wgTabs
+                Page.PrivateWgTabs -> tabsTrayStore.state.privateWgTabs
+                else -> null
+            }
+        if (wgPage != null) {
+            requireComponents.useCases.tabsUseCases.removeTabs(wgPage.tabs.map { it.id })
+            return
+        }
+
         if (tabsTrayStore.state.selectedPage == Page.NormalTabs) {
             tabsTrayStore.dispatch(TabsTrayAction.CloseAllNormalTabs)
         } else if (tabsTrayStore.state.selectedPage == Page.PrivateTabs) {
@@ -702,7 +716,16 @@ class TabManagementFragment : Fragment() {
         val tabStorageUpdate = tabsSnapshot.toTabStorageUpdate()
         val baseState =
             TabsTrayState(
-                selectedPage = args.page,
+                // Fork: opened on the page of the selected tab — its WireGuard page when it is a
+                // WireGuard tab. The callers know only "normal" and "private".
+                selectedPage =
+                    when (args.page) {
+                        Page.NormalTabs,
+                        Page.PrivateTabs ->
+                            tabStorageUpdate.kakoSelectedWgPage(private = args.page == Page.PrivateTabs)
+                                ?: args.page
+                        else -> args.page
+                    },
                 mode = if (args.enterMultiselect) TabsTrayState.Mode.Select(emptySet()) else TabsTrayState.Mode.Normal,
                 inactiveTabs =
                     TabsTrayState.InactiveTabsState(
@@ -1142,8 +1165,8 @@ class TabManagementFragment : Fragment() {
      * is normal. Returns false otherwise.
      */
     private fun tabMatchesPage(selectedPage: Page, tabState: TabsTrayItem.Tab?): Boolean {
-        return (selectedPage == Page.NormalTabs && tabState?.private == false) ||
-            (selectedPage == Page.PrivateTabs && tabState?.private == true)
+        val wireGuard = KakoWgTabs.isWg(tabState?.contextId)
+        return tabState != null && selectedPage == Page.of(private = tabState.private, wireGuard = wireGuard)
     }
 
     /**

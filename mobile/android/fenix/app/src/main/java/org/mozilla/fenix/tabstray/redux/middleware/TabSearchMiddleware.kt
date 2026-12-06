@@ -45,6 +45,8 @@ class TabSearchMiddleware(
                             Page.PrivateTabs -> {
                                 state.privateBrowsing.tabs
                             }
+                            Page.WgTabs -> state.wgTabs.tabs
+                            Page.PrivateWgTabs -> state.privateWgTabs.tabs
                             else -> emptyList()
                         }
 

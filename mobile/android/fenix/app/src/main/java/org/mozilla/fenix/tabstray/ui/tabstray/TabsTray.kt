@@ -52,6 +52,7 @@ import org.mozilla.fenix.tabstray.ui.fab.TabManagerFloatingToolbar
 import org.mozilla.fenix.tabstray.ui.syncedtabs.OnTabClick as OnSyncedTabClick
 import org.mozilla.fenix.tabstray.ui.syncedtabs.OnTabCloseClick as OnSyncedTabClose
 import org.mozilla.fenix.tabstray.ui.tabpage.NormalTabsPage
+import org.mozilla.fenix.tabstray.ui.tabpage.KakoWgTabsPage
 import org.mozilla.fenix.tabstray.ui.tabpage.PrivateTabsPage
 import org.mozilla.fenix.tabstray.ui.tabpage.SyncedTabsPage
 import org.mozilla.fenix.tabstray.ui.tabpage.TabGroupsPage
@@ -285,6 +286,33 @@ fun TabsTray(
                     Page.PrivateTabs -> {
                         PrivateTabsPage(
                             state = state.privateBrowsing,
+                            config = state.config,
+                            onTabClose = onTabClose,
+                            onItemClick = onItemClick,
+                            onItemLongClick = onItemLongClick,
+                            itemInteractionHandler = itemInteractionHandler,
+                            onUnlockPbmClick = onUnlockPbmClick,
+                        )
+                    }
+
+                    // Fork: the two WireGuard pages.
+                    Page.WgTabs -> {
+                        KakoWgTabsPage(
+                            state = state.wgTabs,
+                            private = false,
+                            config = state.config,
+                            onTabClose = onTabClose,
+                            onItemClick = onItemClick,
+                            onItemLongClick = onItemLongClick,
+                            itemInteractionHandler = itemInteractionHandler,
+                            onUnlockPbmClick = onUnlockPbmClick,
+                        )
+                    }
+
+                    Page.PrivateWgTabs -> {
+                        KakoWgTabsPage(
+                            state = state.privateWgTabs.copy(isLocked = state.privateBrowsing.isLocked),
+                            private = true,
                             config = state.config,
                             onTabClose = onTabClose,
                             onItemClick = onItemClick,

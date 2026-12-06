@@ -26,4 +26,19 @@ data class TabStorageUpdate(
     val privateTabs: List<TabsTrayItem>,
     val selectedPrivateItemIndex: Int,
     val tabGroups: List<TabsTrayItem.TabGroup>,
+    // Fork: the tabs of the two WireGuard pages.
+    val wgTabs: List<TabsTrayItem> = emptyList(),
+    val selectedWgItemIndex: Int = 0,
+    val privateWgTabs: List<TabsTrayItem> = emptyList(),
+    val selectedPrivateWgItemIndex: Int = 0,
 )
+
+/**
+ * Fork: the WireGuard page the selected tab is on, when the selected tab is a WireGuard tab of
+ * the given privacy; null otherwise.
+ */
+fun TabStorageUpdate.kakoSelectedWgPage(private: Boolean): org.mozilla.fenix.tabstray.redux.state.Page? {
+    val tabs = if (private) privateWgTabs else wgTabs
+    if (tabs.none { it.id == selectedTabId }) return null
+    return org.mozilla.fenix.tabstray.redux.state.Page.of(private = private, wireGuard = true)
+}

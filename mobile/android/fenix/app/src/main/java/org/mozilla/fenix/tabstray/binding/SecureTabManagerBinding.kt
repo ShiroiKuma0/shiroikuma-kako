@@ -34,7 +34,7 @@ class SecureTabManagerBinding(
                 arrayOf(state.selectedPage)
             }
             .collect { state ->
-                if (state.selectedPage == Page.PrivateTabs && !settings.shouldSecureModeBeOverridden) {
+                if ((state.selectedPage == Page.PrivateTabs || state.selectedPage == Page.PrivateWgTabs) && !settings.shouldSecureModeBeOverridden) {
                     setSecureMode(true)
                 } else if (!settings.lastKnownMode.isPrivate) {
                     setSecureMode(false)

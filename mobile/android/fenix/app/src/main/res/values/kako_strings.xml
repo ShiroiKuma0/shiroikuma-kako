@@ -158,4 +158,19 @@
     <!-- Extensions on Mozilla's own sites — the restrictedDomains fence, opened by default. -->
     <string name="preferences_kako_ignore_restricted_domains">Run extensions on restricted sites</string>
     <string name="preferences_kako_ignore_restricted_domains_summary">Lets extensions work on addons.mozilla.org, support.mozilla.org and the account and sync servers as they do on any other site.</string>
+
+    <!-- WireGuard tabs — the two pages of the tab manager and the profile they use. -->
+    <string name="kako_subgroup_wireguard">WireGuard tabs</string>
+    <string name="kako_wg_profile_row">WireGuard profile</string>
+    <string name="kako_wg_profile_desc">The profile of 白い熊 考直 through which the two WireGuard pages of the tab manager open their tabs. This app must be on that profile’s list there.</string>
+    <string name="kako_wg_profile_none">Not set</string>
+    <string name="kako_wg_profile_hint">Name of the profile, e.g. cz-pra-cz1</string>
+    <string name="kako_wg_page_tabs">WireGuard tabs: %1$s</string>
+    <string name="kako_wg_page_private_tabs">Private WireGuard tabs: %1$s</string>
+    <string name="kako_wg_add_tab">New WireGuard tab</string>
+    <string name="kako_wg_add_private_tab">New private WireGuard tab</string>
+    <string name="kako_wg_empty_title">No WireGuard tabs</string>
+    <string name="kako_wg_empty_private_title">No private WireGuard tabs</string>
+    <string name="kako_wg_empty_desc">A tab opened here reaches the network only through the WireGuard profile “%1$s”.</string>
+    <string name="kako_wg_empty_no_profile">Set the WireGuard profile in the UI settings first, under “Tabs”.</string>
 </resources>

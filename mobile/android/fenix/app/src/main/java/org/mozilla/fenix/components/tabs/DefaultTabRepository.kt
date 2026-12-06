@@ -72,4 +72,5 @@ private fun TabSessionState.toTab(): Tab =
         icon = content.icon,
         isMediaActive = mediaSessionState?.playbackState == MediaSession.PlaybackState.PLAYING || listenToPageActive,
         lastAccess = lastAccess,
+        contextId = contextId,
     )

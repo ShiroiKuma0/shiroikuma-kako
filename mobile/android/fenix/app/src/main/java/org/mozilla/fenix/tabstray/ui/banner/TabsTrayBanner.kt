@@ -8,6 +8,7 @@ package org.mozilla.fenix.tabstray.ui.banner
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -32,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -40,6 +42,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
@@ -56,6 +59,7 @@ import mozilla.components.ui.icons.R as iconsR
 import mozilla.components.ui.tabcounter.TabCounter
 import org.mozilla.fenix.R
 import org.mozilla.fenix.compose.Banner
+import org.mozilla.fenix.kako.KakoWgTabs
 import org.mozilla.fenix.tabstray.TabsTrayTestTag
 import org.mozilla.fenix.tabstray.data.createTab
 import org.mozilla.fenix.tabstray.data.createTabGroup
@@ -158,6 +162,8 @@ fun TabsTrayBanner(
                 selectedPage = state.selectedPage,
                 normalTabCount = state.normalTabsState.tabCount,
                 privateTabCount = state.privateBrowsing.tabs.size,
+                wgTabCount = state.wgTabs.tabs.size,
+                privateWgTabCount = state.privateWgTabs.tabs.size,
                 shouldShowTabGroupsPage = state.config.tabGroupsEnabled,
                 tabGroupCount = state.tabGroupState.groups.size,
                 shouldShowTabGroupBadge = state.shouldShowTabGroupBadge,
@@ -216,6 +222,8 @@ fun TabsTrayBanner(
  * @param selectedPage The currently-active tab [Page].
  * @param normalTabCount The amount of open Normal tabs.
  * @param privateTabCount The amount of open Private tabs.
+ * @param wgTabCount Fork: the amount of open WireGuard tabs.
+ * @param privateWgTabCount Fork: the amount of open private WireGuard tabs.
  * @param shouldShowTabGroupsPage Whether to show the tab groups page.
  * @param tabGroupCount The amount of tab groups.
  * @param shouldShowTabGroupBadge Whether to show the new-content badge on the tab groups page button.
@@ -230,6 +238,8 @@ private fun TabPageBanner(
     selectedPage: Page,
     normalTabCount: Int,
     privateTabCount: Int,
+    wgTabCount: Int,
+    privateWgTabCount: Int,
     shouldShowTabGroupsPage: Boolean,
     tabGroupCount: Int,
     shouldShowTabGroupBadge: Boolean,
@@ -271,6 +281,8 @@ private fun TabPageBanner(
                 selectedPage = selectedPage,
                 normalTabCount = normalTabCount,
                 privateTabCount = privateTabCount,
+                wgTabCount = wgTabCount,
+                privateWgTabCount = privateWgTabCount,
                 shouldShowTabGroupsPage = shouldShowTabGroupsPage,
                 tabGroupCount = tabGroupCount,
                 shouldShowTabGroupBadge = shouldShowTabGroupBadge,
@@ -288,6 +300,8 @@ private fun TabPageBannerTabs(
     selectedPage: Page,
     normalTabCount: Int,
     privateTabCount: Int,
+    wgTabCount: Int,
+    privateWgTabCount: Int,
     shouldShowTabGroupsPage: Boolean,
     tabGroupCount: Int,
     shouldShowTabGroupBadge: Boolean,
@@ -326,6 +340,23 @@ private fun TabPageBannerTabs(
         Icon(painterResource(iconsR.drawable.mozac_ic_private_mode_24), null)
     }
 
+    // Fork: private tabs through WireGuard, directly to the right of the private page.
+    BannerTab(
+        selected = selectedPage == Page.PrivateWgTabs,
+        testTag = "kako.wg.private.page",
+        contentDescription = stringResource(R.string.kako_wg_page_private_tabs, privateWgTabCount.toString()),
+        onClick = { onTabPageIndicatorClicked(Page.PrivateWgTabs) },
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                painterResource(iconsR.drawable.mozac_ic_private_mode_24),
+                null,
+                modifier = Modifier.size(16.dp),
+            )
+            Text(text = KakoWgTabs.MARK, fontWeight = FontWeight.Bold, style = FirefoxTheme.typography.caption)
+        }
+    }
+
     BannerTab(
         selected = selectedPage == Page.NormalTabs,
         testTag = TabsTrayTestTag.NORMAL_TABS_PAGE_BUTTON,
@@ -336,6 +367,16 @@ private fun TabPageBannerTabs(
             tabCount = normalTabCount,
             showTabCount = hasTabDataLoaded,
         )
+    }
+
+    // Fork: tabs through WireGuard, directly to the right of the normal page.
+    BannerTab(
+        selected = selectedPage == Page.WgTabs,
+        testTag = "kako.wg.page",
+        contentDescription = stringResource(R.string.kako_wg_page_tabs, wgTabCount.toString()),
+        onClick = { onTabPageIndicatorClicked(Page.WgTabs) },
+    ) {
+        Text(text = KakoWgTabs.MARK, fontWeight = FontWeight.Bold, style = FirefoxTheme.typography.subtitle1)
     }
 
     if (shouldShowTabGroupsPage) {

@@ -7,6 +7,7 @@ package org.mozilla.fenix.tabstray.data
 import mozilla.components.feature.tabdata.coordinator.data.Tab
 import mozilla.components.feature.tabdata.coordinator.data.TabGroup
 import mozilla.components.feature.tabdata.coordinator.data.TabsSnapshot
+import org.mozilla.fenix.kako.KakoWgTabs
 
 /** A tab group while the display models are being constructed. */
 private class MutableTabGroup(val metaData: TabGroup) {
@@ -32,11 +33,16 @@ fun TabsSnapshot.toTabStorageUpdate(): TabStorageUpdate {
     var normalTabCount = 0
     var selectedNormalItemIndex = 0
 
+    // Fork: WireGuard tabs have pages of their own and are on no other page.
+    val wgTabs: MutableList<TabsTrayItem.Tab> = mutableListOf()
+
     normalTabs.forEach { tab ->
         val displayTab = tab.toDisplayTab(selectedTabId = selectedTab?.id)
         val assignedGroup = tabGroups[tab.tabGroupId]
 
         when {
+            KakoWgTabs.isWg(tab.contextId) -> wgTabs.add(displayTab)
+
             assignedGroup != null -> {
                 if (!assignedGroup.metaData.closed) {
                     normalTabCount++
@@ -62,7 +68,8 @@ fun TabsSnapshot.toTabStorageUpdate(): TabStorageUpdate {
         }
     }
 
-    val displayPrivateTabs = privateTabs.map { it.toDisplayTab(selectedTabId = selectedTab?.id) }
+    val (privateWgTabs, displayPrivateTabs) =
+        privateTabs.map { it.toDisplayTab(selectedTabId = selectedTab?.id) }.partition { KakoWgTabs.isWg(it.contextId) }
     val (displayTabGroups, displayNormalItems) = generateDisplayModels(normalItems = normalItems, tabGroups = tabGroups)
 
     return TabStorageUpdate(
@@ -74,6 +81,10 @@ fun TabsSnapshot.toTabStorageUpdate(): TabStorageUpdate {
         privateTabs = displayPrivateTabs,
         selectedPrivateItemIndex = displayPrivateTabs.indexOfFirst { it.isFocused }.coerceAtLeast(0),
         tabGroups = displayTabGroups,
+        wgTabs = wgTabs,
+        selectedWgItemIndex = wgTabs.indexOfFirst { it.isFocused }.coerceAtLeast(0),
+        privateWgTabs = privateWgTabs,
+        selectedPrivateWgItemIndex = privateWgTabs.indexOfFirst { it.isFocused }.coerceAtLeast(0),
     )
 }
 
@@ -88,6 +99,7 @@ private fun Tab.toDisplayTab(selectedTabId: String?): TabsTrayItem.Tab =
         isMediaActive = isMediaActive,
         lastAccess = lastAccess,
         isFocused = id == selectedTabId,
+        contextId = contextId,
     )
 
 private fun addToTabGroup(
