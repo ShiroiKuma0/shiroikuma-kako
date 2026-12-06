@@ -414,6 +414,15 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
         // queued-write path, and the same reason it cannot happen during the import itself —
         // that runs in a service where the engine may never start.
         org.mozilla.fenix.kako.KakoGeckoPrefs.applyPending(this)
+        // Fork: the proxies of the WireGuard tabs are asked for again at every start and at
+        // every return to the app, because the answer is never stored (KakoWgTabs).
+        ProcessLifecycleOwner.get().lifecycle.addObserver(
+            object : androidx.lifecycle.DefaultLifecycleObserver {
+                override fun onStart(owner: androidx.lifecycle.LifecycleOwner) {
+                    org.mozilla.fenix.kako.KakoWgTabs.askAll(this@FenixApplication)
+                }
+            },
+        )
 
         components.appStartReasonProvider.registerInAppOnCreate(this)
         components.startupActivityLog.registerInAppOnCreate(this)

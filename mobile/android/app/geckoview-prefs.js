@@ -387,3 +387,14 @@ pref("xpinstall.whitelist.fileRequest", false);
 pref("browser.ipProtection.enabled", true);
 pref("browser.ipProtection.guardian.endpoint", "https://vpn.mozilla.org/");
 pref("toolkit.ipProtection.android.authProvider", "fxa");
+
+// Fork: a failed HTTPS attempt must not exempt the site for a week. 白い熊's phones block
+// port 80, so a site that earned the exception during a network loss only hangs afterwards.
+pref("dom.security.https_first_add_exception_on_failure", false);
+
+// Fork: nothing about a page's links is looked up before it is opened, so that a WireGuard
+// tab (KakoWgProxy.sys.mjs) leaves no name lookup outside its tunnel; and WebRTC in a
+// proxied document stays behind the proxy.
+pref("network.dns.disablePrefetch", true);
+pref("network.dns.disablePrefetchFromHTTPS", true);
+pref("media.peerconnection.ice.proxy_only_if_behind_proxy", true);
