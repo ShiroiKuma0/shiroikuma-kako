@@ -343,9 +343,24 @@ credentials by broadcast to an app on that profile's list.
   that loses it shows as a proxy password prompt in a WireGuard tab.
 - **Opened by intent only so far**:
   `am start -n shiroikuma.kako/org.mozilla.fenix.IntentReceiverActivity -a android.intent.action.VIEW -d <url> --es shiroikuma.kako.extra.WG_PROFILE <profile>`.
-  No menu entry, no mark on the tab, and a link opened from such a tab into a new tab is not
-  bound yet. Known leaks still to measure: Fenix's own fetches (icons, downloads) carry no
-  context.
+  No menu entry yet. The tab is marked "WG <profile>" in front of its address (toolbar) and of
+  its title (tab manager) — `KakoWgTabs.label`.
+- **The app's own fetches carry the tab's context (161.0+006).** Fenix fetches icons,
+  re-requested downloads, context-menu saves and shared images through `GeckoViewFetchClient`,
+  whose channels are the system principal's and have no session context — on +005 kojiki's trace
+  showed the host looked up and connected to directly. `Request.contextId` now travels as the
+  header `X-Kako-Session-Context`, which `widget/android/WebExecutorSupport.cpp` turns into the
+  channel's origin attribute and never sends. `IconRequest`, `DownloadState` and
+  `ShareResourceState.InternetResource` each have a `contextId` set from the tab. A new upstream
+  caller of the fetch client on behalf of a tab needs the same. Not covered: a download resumed
+  after a restart of the app (the context is not stored with it).
+- **A window a page opens stays in its opener's context** (`GeckoEngineSession.onNewSession`,
+  `WindowFeature`); links opened from the context menu already did (upstream).
+- **To see what Gecko itself resolves and connects to on the phone**: `adb shell am set-debug-app
+  --persistent shiroikuma.kako`, push a `/data/local/tmp/shiroikuma.kako-geckoview-config.yaml`
+  with `env: MOZ_LOG` (`timestamp,sync,nsHostResolver:5,nsSocketTransport:4,proxy:4`) and
+  `MOZ_LOG_FILE` under `/sdcard/Android/data/shiroikuma.kako/files/`, restart the app; undo with
+  `am clear-debug-app`, remove both files, restart. Works on the release build.
 - The contract and kojiki's side belong to the Kōjiki chat.
 
 ## What the app-data backup covers (and the trap in it)
