@@ -402,3 +402,8 @@ pref("media.peerconnection.ice.proxy_only_if_behind_proxy", true);
 // Fork: no captive-portal check. It contacts firefox-portal-detection.com at every start and
 // every change of network, outside any tab (白い熊, 2026-12-06).
 pref("network.captive-portal-service.enabled", false);
+// Fork: nor the connectivity check, the second user of that host. It fetches
+// firefox-portal-detection.com/success.txt and looks up example.org and cloudflare-dns.com
+// after every start and again later, directly — seen in kojiki's trace at the moment a
+// WireGuard tab loaded (白い熊, 2026-12-06).
+pref("network.connectivity-service.enabled", false);
