@@ -375,6 +375,11 @@ credentials by broadcast to an app on that profile's list.
   by its text, `KAKO_WG_MARK`). The captive-portal check is off
   (`network.captive-portal-service.enabled`): it contacted firefox-portal-detection.com at
   every start, outside any tab.
+- **The connectivity check is off too (161.0+011).** `network.connectivity-service.enabled`:
+  Gecko's second user of that host (`NetworkConnectivityService`), which fetched
+  firefox-portal-detection.com/success.txt and looked up example.org and cloudflare-dns.com
+  directly — in kojiki's trace twice within a second of a WireGuard tab's load. Both prefs must
+  be off for that host to stay silent.
 - **The profile is picked from kojiki's list (161.0+010).** `KakoWgTabs.listProfiles` sends
   `com.celzero.bravedns.intent.action.KOJIKI_WG_PROFILES` to the same receiver and reads the
   reply's `profiles` (a JSON array of `id`, `name`, `on`, `proxy`, …; only profiles on whose app
