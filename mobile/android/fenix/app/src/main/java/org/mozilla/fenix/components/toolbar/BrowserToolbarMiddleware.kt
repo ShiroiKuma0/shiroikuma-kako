@@ -1573,7 +1573,9 @@ class BrowserToolbarMiddleware(
 
     private fun observePageOriginUpdates(store: Store<BrowserToolbarState, BrowserToolbarAction>) {
         browserStore.observeWhileActive {
-            distinctUntilChangedBy { it.selectedTab?.content?.url }
+            // Fork: the session context too, for the mark of a WireGuard tab — two tabs can
+            // show the same address, one bound to a profile and one not.
+            distinctUntilChangedBy { it.selectedTab?.content?.url to it.selectedTab?.contextId }
                 .collect {
                     updateCurrentPageOrigin(store)
                     updateEndBrowserActions(store)
@@ -1635,13 +1637,21 @@ class BrowserToolbarMiddleware(
             } else {
                 baseDisplayUrl
             }
+        // Fork: a WireGuard tab says so, and which profile, in front of its address.
+        val wgLabel = org.mozilla.fenix.kako.KakoWgTabs.label(browserStore.state.selectedTab?.contextId)
+        val markedUrl =
+            if (wgLabel != null && !displayUrl.isNullOrEmpty()) {
+                TextUtils.concat(wgLabel, " | ", displayUrl)
+            } else {
+                displayUrl
+            }
 
         store.dispatch(
             BrowserDisplayToolbarAction.PageOriginUpdated(
                 PageOrigin(
                     hint = R.string.search_hint,
                     title = null,
-                    url = displayUrl,
+                    url = markedUrl,
                     contextualMenuOptions = ContextualMenuOption.entries,
                     onClick = OriginClicked,
                 )

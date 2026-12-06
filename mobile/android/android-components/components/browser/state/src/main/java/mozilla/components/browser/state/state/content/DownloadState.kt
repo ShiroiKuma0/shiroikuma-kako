@@ -52,6 +52,11 @@ data class DownloadState(
     val response: Response? = null,
     val notificationId: Int? = null,
     val etag: String? = null,
+    // Fork: the session context of the tab the download was started in. When the file has to
+    // be requested again (a resume, a retry, a link saved from the context menu), the request
+    // is made in that context, so that a WireGuard tab's download takes the tab's proxy. It
+    // is not stored with the download: one resumed after a restart of the app has lost it.
+    val contextId: String? = null,
 ) {
     val filePath: String
         get() = directoryPath + File.separatorChar + fileName

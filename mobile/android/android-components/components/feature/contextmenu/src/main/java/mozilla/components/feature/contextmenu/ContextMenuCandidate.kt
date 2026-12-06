@@ -385,6 +385,7 @@ data class ContextMenuCandidate(
                             private = tab.content.private,
                             directoryPath = downloadsLocation(),
                             referrerUrl = tab.content.url,
+                            contextId = tab.contextId,
                         ),
                     )
                 },
@@ -418,6 +419,7 @@ data class ContextMenuCandidate(
                             url = hitResult.src,
                             private = tab.content.private,
                             referrerUrl = tab.content.url,
+                            contextId = tab.contextId,
                         ),
                     )
                 },
@@ -455,6 +457,7 @@ data class ContextMenuCandidate(
                             private = tab.content.private,
                             directoryPath = downloadsLocation(),
                             referrerUrl = tab.content.url,
+                            contextId = tab.contextId,
                         ),
                     )
                 },
@@ -492,6 +495,7 @@ data class ContextMenuCandidate(
                             private = tab.content.private,
                             directoryPath = downloadsLocation(),
                             referrerUrl = tab.content.url,
+                            contextId = tab.contextId,
                         ),
                     )
                 },
@@ -594,6 +598,7 @@ data class ContextMenuCandidate(
                             url = hitResult.src,
                             private = tab.content.private,
                             referrerUrl = tab.content.url,
+                            contextId = tab.contextId,
                         ),
                     )
                 },
