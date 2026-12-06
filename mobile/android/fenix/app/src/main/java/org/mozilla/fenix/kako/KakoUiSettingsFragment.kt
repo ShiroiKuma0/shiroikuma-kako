@@ -9,6 +9,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.text.InputType
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
@@ -20,6 +21,8 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
@@ -383,6 +386,7 @@ class KakoUiSettingsFragment : Fragment() {
             }
             KakoPageSection.MENU,
             KakoPageSection.TABS -> {
+                if (section == KakoPageSection.TABS) addWireGuardRows()
                 addSubgroupHeader(getString(R.string.kako_subgroup_colors))
                 addRoleRows(section, level = 2)
                 addDimenRows(section)
@@ -638,6 +642,50 @@ class KakoUiSettingsFragment : Fragment() {
             KakoTheme.setEnabled(context, checked)
             KakoFonts.refresh(context)
             rebuild()
+        }
+    }
+
+    /**
+     * The WireGuard profile the two WireGuard pages of the tab manager open their tabs with.
+     * A name, set once; only the name is stored.
+     */
+    private fun addWireGuardRows() {
+        val context = requireContext()
+        addSubgroupHeader(getString(R.string.kako_subgroup_wireguard))
+        fun shown(): String = KakoWgTabs.profile(context).ifEmpty { getString(R.string.kako_wg_profile_none) }
+        lateinit var value: TextView
+        value = addValueRow(
+            label = getString(R.string.kako_wg_profile_row),
+            value = shown(),
+            iconRes = iconsR.drawable.mozac_ic_globe_24,
+            role = ForkIconRole.CONNECT,
+            valueTypeface = Typeface.MONOSPACE,
+            description = getString(R.string.kako_wg_profile_desc),
+            level = 2,
+        ) {
+            val field = EditText(context).apply {
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                setSingleLine()
+                hint = getString(R.string.kako_wg_profile_hint)
+                setText(KakoWgTabs.profile(context))
+                setSelection(text.length)
+            }
+            KakoPills.editText(field, ownLine = true)
+            val box = FrameLayout(context).apply {
+                setPadding(dp(20f), dp(8f), dp(20f), 0)
+                addView(field)
+            }
+            AlertDialog.Builder(context)
+                .setTitle(R.string.kako_wg_profile_row)
+                .setView(box)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    KakoWgTabs.setProfile(context, field.text.toString())
+                    value.text = shown()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .create()
+                .applyKakoBorder()
+                .show()
         }
     }
 

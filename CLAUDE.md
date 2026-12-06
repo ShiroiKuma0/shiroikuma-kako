@@ -354,6 +354,21 @@ credentials by broadcast to an app on that profile's list.
   `ShareResourceState.InternetResource` each have a `contextId` set from the tab. A new upstream
   caller of the fetch client on behalf of a tab needs the same. Not covered: a download resumed
   after a restart of the app (the context is not stored with it).
+- **No early connection for a tab with a session context (161.0+007).**
+  `RemoteWebNavigation._speculativeConnect` builds its principal without GeckoView's session
+  context, so the connection it opened before every top-level load went out directly — a
+  lookup and a flow beside the tunnel, seen in kojiki's trace. The fork returns early there
+  when the browser has the attribute `geckoViewSessionContextId`. An adoption that loses it
+  shows as an A and a type 65 lookup by Kako's uid at the moment a WireGuard tab loads.
+- **Opened by hand from the tab manager (161.0+008).** Two pages more, in this order: Private,
+  **Private WG**, Normal, **WG**, (tab groups), Synced (`Page.visiblePages`). Each lists its own
+  tabs only — `TabsSnapshotMapper` takes a tab whose `contextId` is a WireGuard one off the
+  normal and private lists — and its "+" opens a tab bound to the profile named once in the UI
+  settings, section "Tabs" (`KakoWgTabs.profile`, kept in `shared_prefs/kako_wg_tabs`, a name
+  only). "Close all" of a page closes what that page lists (`removeAllTabsButWireGuard`). The
+  tab manager opens on the selected tab's page. **With "homepage as a new tab" off — the
+  release default — the "+" opens an empty tab in the browser**, not the home screen: the home
+  screen belongs to no tab there, and a tab made from it would have no context.
 - **A window a page opens stays in its opener's context** (`GeckoEngineSession.onNewSession`,
   `WindowFeature`); links opened from the context menu already did (upstream).
 - **To see what Gecko itself resolves and connects to on the phone**: `adb shell am set-debug-app

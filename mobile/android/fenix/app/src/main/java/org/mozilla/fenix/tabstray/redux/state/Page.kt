@@ -17,18 +17,29 @@ enum class Page {
     TabGroups,
 
     /** The page that displays Synced Tabs. */
-    SyncedTabs;
+    SyncedTabs,
+
+    /** Fork: the page that displays the normal WireGuard tabs. */
+    WgTabs,
+
+    /** Fork: the page that displays the private WireGuard tabs. */
+    PrivateWgTabs;
 
     companion object {
         /**
          * Returns the visible [Page]s in tray order.
+         *
+         * Fork: the page of private WireGuard tabs stands directly to the right of the private
+         * page, and the page of WireGuard tabs directly to the right of the normal one.
          *
          * @param shouldShowTabGroupsPage Whether the tab groups page should be included.
          */
         fun visiblePages(shouldShowTabGroupsPage: Boolean): List<Page> =
             listOfNotNull(
                 PrivateTabs,
+                PrivateWgTabs,
                 NormalTabs,
+                WgTabs,
                 TabGroups.takeIf { shouldShowTabGroupsPage },
                 SyncedTabs,
             )
@@ -39,14 +50,8 @@ enum class Page {
          * @param position The index of the page.
          * @param shouldShowTabGroupsPage Whether the tab groups page should be included.
          */
-        fun positionToPage(position: Int, shouldShowTabGroupsPage: Boolean = false): Page {
-            return when {
-                position == 0 -> PrivateTabs
-                position == 1 -> NormalTabs
-                shouldShowTabGroupsPage && position == 2 -> TabGroups
-                else -> SyncedTabs
-            }
-        }
+        fun positionToPage(position: Int, shouldShowTabGroupsPage: Boolean = false): Page =
+            visiblePages(shouldShowTabGroupsPage).getOrElse(position) { SyncedTabs }
 
         /**
          * Returns the visual index that corresponds to the [page].
@@ -55,12 +60,18 @@ enum class Page {
          * @param shouldShowTabGroupsPage Whether the tab groups page should be included.
          */
         fun pageToPosition(page: Page, shouldShowTabGroupsPage: Boolean = false): Int {
-            return when (page) {
-                PrivateTabs -> 0
-                NormalTabs -> 1
-                TabGroups -> if (shouldShowTabGroupsPage) 2 else 1
-                SyncedTabs -> visiblePages(shouldShowTabGroupsPage).lastIndex
-            }
+            val pages = visiblePages(shouldShowTabGroupsPage)
+            // A hidden tab groups page falls back on the normal page, as upstream had it.
+            return pages.indexOf(page).takeIf { it >= 0 } ?: pages.indexOf(NormalTabs)
         }
+
+        /** Fork: the page a tab is on — its WireGuard page when it is a WireGuard tab. */
+        fun of(private: Boolean, wireGuard: Boolean): Page =
+            when {
+                private && wireGuard -> PrivateWgTabs
+                private -> PrivateTabs
+                wireGuard -> WgTabs
+                else -> NormalTabs
+            }
     }
 }

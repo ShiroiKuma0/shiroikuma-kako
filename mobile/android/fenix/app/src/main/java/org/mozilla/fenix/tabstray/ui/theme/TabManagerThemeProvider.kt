@@ -18,7 +18,7 @@ import org.mozilla.fenix.theme.ThemeProvider
 class TabManagerThemeProvider(val selectedPage: Page) : ThemeProvider {
     @Composable
     override fun provideTheme(): Theme =
-        if (selectedPage == Page.PrivateTabs) {
+        if (selectedPage == Page.PrivateTabs || selectedPage == Page.PrivateWgTabs) {
             Theme.Private
         } else {
             DefaultThemeProvider.provideTheme()

@@ -53,6 +53,10 @@ object KakoWgTabs {
     // Names only — never anything the answer contained.
     private const val STORE = "kako_wg_tabs"
     private const val KEY_PROFILES = "profiles"
+    private const val KEY_PROFILE = "profile"
+
+    /** What stands for WireGuard on a tab and on the two pages of the tab manager. */
+    const val MARK = "WG"
 
     /** request id -> the profile name it asked for. An answer with an unknown id is dropped. */
     private val asked = ConcurrentHashMap<String, String>()
@@ -92,7 +96,28 @@ object KakoWgTabs {
 
     /** What marks a tab of that context in the toolbar and the tab manager, or null. */
     fun label(contextId: String?): String? =
-        contextId?.takeIf { it.startsWith(CONTEXT_PREFIX) }?.let { "WG " + it.removePrefix(CONTEXT_PREFIX) }
+        contextId?.takeIf { it.startsWith(CONTEXT_PREFIX) }?.let { "$MARK " + it.removePrefix(CONTEXT_PREFIX) }
+
+    /** Whether a tab of that context is a WireGuard tab. */
+    fun isWg(contextId: String?): Boolean = contextId?.startsWith(CONTEXT_PREFIX) == true
+
+    /**
+     * The profile the WireGuard pages of the tab manager open their tabs with — set once in the
+     * UI settings — or the empty string.
+     */
+    fun profile(context: Context): String =
+        context.getSharedPreferences(STORE, Context.MODE_PRIVATE).getString(KEY_PROFILE, "").orEmpty()
+
+    fun setProfile(context: Context, profile: String) {
+        val app = context.applicationContext
+        val name = profile.trim()
+        app.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit { putString(KEY_PROFILE, name) }
+        if (name.isNotEmpty()) {
+            // Asked at once, so that a wrong name or a missing entry on kojiki's list shows now.
+            remember(app, name)
+            ask(app, name)
+        }
+    }
 
     /** The session context id of a tab bound to [profile]. */
     fun contextId(profile: String): String = CONTEXT_PREFIX + profile
