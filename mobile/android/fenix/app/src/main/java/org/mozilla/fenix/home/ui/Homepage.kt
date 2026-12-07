@@ -61,8 +61,6 @@ import org.mozilla.fenix.compose.home.HomeSectionHeader
 import org.mozilla.fenix.ext.components
 import org.mozilla.fenix.home.bookmarks.Bookmark
 import org.mozilla.fenix.home.bookmarks.interactor.BookmarksInteractor
-import org.mozilla.fenix.home.bookmarks.view.Bookmarks
-import org.mozilla.fenix.home.bookmarks.view.BookmarksMenuItem
 import org.mozilla.fenix.home.collections.Collections
 import org.mozilla.fenix.home.collections.CollectionsMigrationPromoCard
 import org.mozilla.fenix.home.collections.CollectionsMigrationPromoSource
@@ -104,7 +102,10 @@ import org.mozilla.fenix.home.topsites.store.toPopularSite
 import org.mozilla.fenix.home.topsites.ui.AddShortcutBottomSheet
 import org.mozilla.fenix.home.topsites.ui.AddShortcutDialog
 import org.mozilla.fenix.home.ui.HomepageTestTag.HOMEPAGE
+import org.mozilla.fenix.kako.KakoHomeBookmarks
 import org.mozilla.fenix.kako.KakoHomeHistory
+import org.mozilla.fenix.kako.KakoHomeTarget
+import org.mozilla.fenix.kako.KakoHomeTargetBar
 import org.mozilla.fenix.theme.FirefoxTheme
 import org.mozilla.fenix.trackingprotection.TrackersBlockedCard
 import org.mozilla.fenix.utils.isLargeScreenSize
@@ -244,8 +245,22 @@ internal fun Homepage(
                                 }
                             }
 
+                            // Fork: the kind of tab the page's links open in; an ordinary tab at every start.
+                            var kakoTarget by remember { mutableStateOf(KakoHomeTarget()) }
+                            val kakoOpen: (String?, String) -> Unit = { title, url ->
+                                if (kakoTarget.isRegular) {
+                                    interactor.onBookmarkClicked(Bookmark(title = title, url = url))
+                                } else {
+                                    kakoTarget.open(context, url)
+                                }
+                            }
+
+                            KakoHomeTargetBar(target = kakoTarget, onChange = { kakoTarget = it })
+
                             if (topSiteState != null) {
                                 TopSitesSection(
+                                    onOpenElsewhere =
+                                        if (kakoTarget.isRegular) null else { url -> kakoTarget.open(context, url) },
                                     state = topSiteState,
                                     showHeader = showTopSitesHeader,
                                     interactor = interactor,
@@ -261,6 +276,12 @@ internal fun Homepage(
                                 )
                             }
 
+                            KakoHomeBookmarks(
+                                topSiteColors = topSiteState?.colors ?: TopSiteColors.colors(),
+                                onOpen = kakoOpen,
+                                onShowAll = interactor::onShowAllBookmarksClicked,
+                            )
+
                             if (showPrivacyReport) {
                                 TrackersBlockedCard(
                                     trackersBlockedCount = trackersBlockedCount,
@@ -275,7 +296,8 @@ internal fun Homepage(
                             MaybeAddSetupChecklist(setupChecklistState, interactor)
 
                             KakoHomeHistory(
-                                onOpen = { title, url -> interactor.onBookmarkClicked(Bookmark(title = title, url = url)) },
+                                target = kakoTarget,
+                                onOpen = kakoOpen,
                                 onShowAll = interactor::onHistoryShowAllClicked,
                             )
 
@@ -315,13 +337,6 @@ internal fun Homepage(
                                         }
                                     }
                                 }
-                            }
-
-                            if (bookmarks != null) {
-                                BookmarksSection(
-                                    bookmarks = bookmarks,
-                                    interactor = interactor,
-                                )
                             }
 
                             if (recentlyVisited != null) {
@@ -430,6 +445,7 @@ private fun BannerCardSection(
 
 @Composable
 internal fun TopSitesSection(
+    onOpenElsewhere: ((String) -> Unit)? = null,
     state: TopSiteState,
     showHeader: Boolean = true,
     interactor: TopSiteInteractor,
@@ -453,6 +469,7 @@ internal fun TopSitesSection(
     }
 
     TopSites(
+        onOpenElsewhere = onOpenElsewhere,
         state = state,
         interactor = interactor,
         onTopSitesItemBound = onTopSitesItemBound,
@@ -486,38 +503,6 @@ private fun RecentTabsSection(
                 ),
         )
     }
-}
-
-@Composable
-private fun BookmarksSection(
-    bookmarks: List<Bookmark>,
-    interactor: BookmarksInteractor,
-) {
-    LaunchedEffect(Unit) {
-    }
-
-    Spacer(modifier = Modifier.height(40.dp))
-
-    HomeSectionHeader(
-        headerText = stringResource(R.string.home_bookmarks_title),
-        modifier = Modifier.padding(horizontal = horizontalMargin),
-        description = stringResource(R.string.home_bookmarks_show_all_content_description),
-        onButtonClick = interactor::onShowAllBookmarksClicked,
-    )
-
-    Spacer(Modifier.height(16.dp))
-
-    Bookmarks(
-        bookmarks = bookmarks,
-        menuItems =
-            listOf(
-                BookmarksMenuItem(
-                    stringResource(id = R.string.home_bookmarks_menu_item_remove),
-                    onClick = interactor::onBookmarkRemoved,
-                )
-            ),
-        onBookmarkClick = interactor::onBookmarkClicked,
-    )
 }
 
 @Composable
