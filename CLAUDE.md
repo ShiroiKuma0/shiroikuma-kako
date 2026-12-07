@@ -767,6 +767,9 @@ the previous build's.
   moves a bookmark into it; a long press moves one left or right, takes it off the row (back
   to the mobile bookmarks) or deletes it. Upstream's row of bookmark cards is no longer shown.
   History rows are title over address, as on the history screen.
+- **Both fork sections have a switch in the home page settings (161.0.1+008)**:
+  `showKakoHomeBookmarks` and `showKakoHomeHistory`, on by default, titled with upstream's
+  "Bookmarks" and "History". Upstream's own bookmarks switch is hidden there, as its row is.
 
 ## Git conventions
 

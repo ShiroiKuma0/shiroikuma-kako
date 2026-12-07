@@ -277,11 +277,13 @@ internal fun Homepage(
                                 )
                             }
 
-                            KakoHomeBookmarks(
-                                topSiteColors = topSiteState?.colors ?: TopSiteColors.colors(),
-                                onOpen = kakoOpen,
-                                onShowAll = interactor::onShowAllBookmarksClicked,
-                            )
+                            if (context.components.settings.showKakoHomeBookmarks) {
+                                KakoHomeBookmarks(
+                                    topSiteColors = topSiteState?.colors ?: TopSiteColors.colors(),
+                                    onOpen = kakoOpen,
+                                    onShowAll = interactor::onShowAllBookmarksClicked,
+                                )
+                            }
 
                             if (showPrivacyReport) {
                                 TrackersBlockedCard(
@@ -303,11 +305,13 @@ internal fun Homepage(
 
                             MaybeAddSetupChecklist(setupChecklistState, interactor)
 
-                            KakoHomeHistory(
-                                target = kakoTarget,
-                                onOpen = kakoOpen,
-                                onShowAll = interactor::onHistoryShowAllClicked,
-                            )
+                            if (context.components.settings.showKakoHomeHistory) {
+                                KakoHomeHistory(
+                                    target = kakoTarget,
+                                    onOpen = kakoOpen,
+                                    onShowAll = interactor::onHistoryShowAllClicked,
+                                )
+                            }
 
                             if (recentTabs != null) {
                                 RecentTabsSection(
