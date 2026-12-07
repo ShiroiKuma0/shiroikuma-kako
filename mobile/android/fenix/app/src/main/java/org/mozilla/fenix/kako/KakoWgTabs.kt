@@ -65,6 +65,9 @@ object KakoWgTabs {
     private const val KEY_PROFILE = "profile"
     private const val KEY_PROFILE_ID = "profile_id"
 
+    // name -> kojiki's id, as a JSON object; learned from every list of profiles kojiki sends.
+    private const val KEY_IDS = "profile_ids"
+
     /** What stands for WireGuard on a tab and on the two pages of the tab manager. */
     const val MARK = "WG"
 
@@ -328,8 +331,39 @@ object KakoWgTabs {
             null
         }
 
+    /**
+     * kojiki's id of the profile [name], or null when no list of kojiki's has named it. A name
+     * is not unique in kojiki — an import can bring a profile of the same name a second time —
+     * and asked by name kojiki may pick one this app is not allowed on. So kojiki is asked by
+     * id whenever one is known.
+     */
+    private fun idOf(app: Context, name: String): Int? =
+        try {
+            val ids = app.getSharedPreferences(STORE, Context.MODE_PRIVATE).getString(KEY_IDS, null)
+            ids?.let { JSONObject(it).optInt(name, -1) }?.takeIf { it >= 0 }
+        } catch (e: org.json.JSONException) {
+            null
+        }
+
+    /**
+     * Keeps the id of every name of [list], which holds only profiles this app may use. Of two
+     * allowed profiles with one name, the one whose proxy is up counts, then the one switched
+     * on, then the first.
+     */
+    private fun learnIds(app: Context, list: List<Profile>) {
+        val ids = JSONObject()
+        list.filter { it.id >= 0 }
+            .groupBy { it.name }
+            .forEach { (name, same) ->
+                val pick = same.firstOrNull { it.proxy == "up" } ?: same.firstOrNull { it.on } ?: same.first()
+                ids.put(name, pick.id)
+            }
+        app.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit { putString(KEY_IDS, ids.toString()) }
+    }
+
     /** A profile renamed in kojiki keeps its id: the stored name follows it. */
     private fun reconcile(context: Context, list: List<Profile>) {
+        learnIds(context.applicationContext, list)
         val store = context.applicationContext.getSharedPreferences(STORE, Context.MODE_PRIVATE)
         val id = store.getInt(KEY_PROFILE_ID, -1)
         if (id < 0) return
@@ -386,14 +420,14 @@ object KakoWgTabs {
     /** Asks for every profile a tab was ever opened with. Called at start and on each return. */
     fun askAll(context: Context) {
         val app = context.applicationContext
-        // Also learn whether the chosen profile was renamed meanwhile.
-        if (app.getSharedPreferences(STORE, Context.MODE_PRIVATE).contains(KEY_PROFILE_ID)) {
-            listProfiles(app) {}
+        // The list first: it brings the ids to ask by, and tells whether the chosen profile was
+        // renamed meanwhile. With no answer — an older kojiki — the names are asked for.
+        listProfiles(app) {
+            app.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+                .getStringSet(KEY_PROFILES, emptySet())
+                .orEmpty()
+                .forEach { ask(app, it) }
         }
-        app.getSharedPreferences(STORE, Context.MODE_PRIVATE)
-            .getStringSet(KEY_PROFILES, emptySet())
-            .orEmpty()
-            .forEach { ask(app, it) }
     }
 
     private fun remember(app: Context, profile: String) {
@@ -432,7 +466,8 @@ object KakoWgTabs {
         asked[id] = profile
         val query = Intent(ACTION_QUERY)
             .setComponent(ComponentName(KOJIKI_PACKAGE, KOJIKI_RECEIVER))
-            .putExtra("wg", profile)
+            // By id when kojiki has told one: a name is not unique there.
+            .putExtra("wg", idOf(app, profile)?.toString() ?: profile)
             .putExtra("reply_package", app.packageName)
             .putExtra("reply_action", ACTION_REPLY)
             .putExtra("request_id", id)
