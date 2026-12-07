@@ -252,8 +252,9 @@ internal fun Homepage(
                                 }
                             }
 
-                            // Fork: the kind of tab the page's links open in; an ordinary tab at every start.
-                            remember { KakoHomeTargets.current = KakoHomeTarget() }
+                            // Fork: the kind of tab the page's links open in; an ordinary tab at every start,
+                            // unless the tab manager's "+" has just chosen one.
+                            remember { KakoHomeTargets.onHomeShown() }
                             val kakoTarget = KakoHomeTargets.current
                             val kakoOpen: (String?, String) -> Unit = { title, url ->
                                 if (kakoTarget.isRegular) {
