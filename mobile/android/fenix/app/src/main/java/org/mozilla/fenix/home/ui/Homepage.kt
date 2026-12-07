@@ -105,6 +105,7 @@ import org.mozilla.fenix.home.topsites.store.toPopularSite
 import org.mozilla.fenix.home.topsites.ui.AddShortcutBottomSheet
 import org.mozilla.fenix.home.topsites.ui.AddShortcutDialog
 import org.mozilla.fenix.home.ui.HomepageTestTag.HOMEPAGE
+import org.mozilla.fenix.kako.KakoHomeHistory
 import org.mozilla.fenix.theme.FirefoxTheme
 import org.mozilla.fenix.trackingprotection.TrackersBlockedCard
 import org.mozilla.fenix.utils.isLargeScreenSize
@@ -280,6 +281,11 @@ internal fun Homepage(
                             }
 
                             MaybeAddSetupChecklist(setupChecklistState, interactor)
+
+                            KakoHomeHistory(
+                                onOpen = { title, url -> interactor.onBookmarkClicked(Bookmark(title = title, url = url)) },
+                                onShowAll = interactor::onHistoryShowAllClicked,
+                            )
 
                             if (recentTabs != null) {
                                 RecentTabsSection(

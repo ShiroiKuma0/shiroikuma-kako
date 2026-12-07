@@ -4,8 +4,10 @@
 
 package org.mozilla.fenix.home.topsites.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,8 +16,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,6 +117,61 @@ internal fun Shortcuts(
                 modifier = Modifier.width(rowWidth),
             ) {
                 grid(Modifier.width(rowWidth))
+            }
+        }
+    }
+}
+
+/**
+ * The fork's homepage shortcuts: every shortcut in ONE row that scrolls sideways (白い熊, 2026-12-07).
+ *
+ * A plain scrolling [Row], not a lazy one: its height is that of the tallest shortcut, so it does not change while
+ * scrolling brings a two-line title into view. The cell size is the one the grid would use at this width.
+ */
+@Composable
+@Suppress("LongParameterList")
+internal fun ShortcutsRow(
+    topSites: List<TopSite>,
+    topSiteColors: TopSiteColors,
+    showAddShortcut: Boolean,
+    menuItems: @Composable (TopSite) -> List<MenuItem>,
+    onTopSiteClick: (TopSite) -> Unit,
+    onTopSiteLongClick: (TopSite) -> Unit,
+    onTopSiteImpression: (TopSite.Provided, Int) -> Unit,
+    onTopSitesItemBound: () -> Unit,
+    onAddShortcutClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val layout = remember(maxWidth) { calculateTopSitesRowLayout(maxWidth) }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(TOP_SITES_SPACING),
+            verticalAlignment = Alignment.Top,
+        ) {
+            topSites.forEachIndexed { index, topSite ->
+                key(topSite.url) {
+                    TopSiteItem(
+                        topSite = topSite,
+                        menuItems = menuItems(topSite),
+                        position = index,
+                        topSiteColors = topSiteColors,
+                        onTopSiteClick = onTopSiteClick,
+                        onTopSiteLongClick = onTopSiteLongClick,
+                        onTopSiteImpression = onTopSiteImpression,
+                        onTopSitesItemBound = onTopSitesItemBound,
+                        itemLayout = layout.itemLayout,
+                    )
+                }
+            }
+
+            if (showAddShortcut) {
+                AddShortcutItem(
+                    topSiteColors = topSiteColors,
+                    onClick = onAddShortcutClicked,
+                    itemLayout = layout.itemLayout,
+                )
             }
         }
     }
