@@ -114,6 +114,10 @@ class GeckoEngineSession(
 
     private val logger = Logger("GeckoEngineSession")
 
+    /** Fork: the session context this session was made with, or null. */
+    val kakoContextId: String?
+        get() = contextId
+
     internal lateinit var geckoSession: GeckoSession
     internal var currentUrl: String? = null
     internal var currentTitle: String? = null

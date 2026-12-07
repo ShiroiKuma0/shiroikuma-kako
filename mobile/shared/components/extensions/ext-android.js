@@ -334,6 +334,35 @@ class Tab extends TabBase {
     return getCookieStoreIdForTab(this, this.nativeTab);
   }
 
+  /**
+   * Fork: the WireGuard profile this tab is bound to, or "" for any other tab. The session
+   * context id reaches Gecko as "gvctx" + the hex of its bytes; the prefix below is "kako-wg:"
+   * (see KakoWgProxy.sys.mjs).
+   */
+  get kakoWg() {
+    const PREFIX = "gvctx6b616b6f2d77673a";
+    try {
+      const id =
+        this.browser?.browsingContext?.originAttributes
+          ?.geckoViewSessionContextId ?? "";
+      if (!id.startsWith(PREFIX)) {
+        return "";
+      }
+      return decodeURIComponent(
+        id.slice(PREFIX.length).replace(/[0-9a-f]{2}/g, "%$&")
+      );
+    } catch (e) {
+      return "";
+    }
+  }
+
+  // Fork: every tab says whether it has a tunnel; not gated by the "tabs" permission.
+  convert(fallbackTabSize = null) {
+    const result = super.convert(fallbackTabSize);
+    result.kakoWg = this.kakoWg;
+    return result;
+  }
+
   get openerTabId() {
     // TODO bug 1817806: Implement openerTabId on Android.
     return undefined;

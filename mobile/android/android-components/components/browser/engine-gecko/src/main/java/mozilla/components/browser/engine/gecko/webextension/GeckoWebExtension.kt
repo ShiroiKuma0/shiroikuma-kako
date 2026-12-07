@@ -246,7 +246,9 @@ class GeckoWebExtension(
                     tabDetails: GeckoNativeWebExtension.CreateTabDetails,
                 ): GeckoResult<GeckoSession>? {
                     // TODO bug 1372178: extensions cannot set (non-)privateness.
-                    val isPrivate = tabHandler.isInPrivateBrowsing()
+                    // Fork: a tab opened over a tab with a session context is that context's.
+                    val forkContext = ForkExtensionHooks.contextOrNull()
+                    val isPrivate = forkContext?.private ?: tabHandler.isInPrivateBrowsing()
                     if (isPrivate && !this@GeckoWebExtension.isAllowedInPrivateBrowsing()) {
                         return null
                     }
@@ -256,6 +258,7 @@ class GeckoWebExtension(
                             runtime = runtime,
                             privateMode = isPrivate,
                             defaultSettings = defaultSettings,
+                            contextId = forkContext?.contextId,
                             openGeckoSession = false,
                         )
 
@@ -275,6 +278,18 @@ class GeckoWebExtension(
             }
 
         nativeExtension.tabDelegate = tabDelegate
+
+        // Fork: upstream registers no download delegate, and GeckoView then parks every
+        // downloads.download() call without an answer.
+        nativeExtension.setDownloadDelegate(
+            object : GeckoNativeWebExtension.DownloadDelegate {
+                override fun onDownload(
+                    source: GeckoNativeWebExtension,
+                    request: GeckoNativeWebExtension.DownloadRequest,
+                ): GeckoResult<GeckoNativeWebExtension.DownloadInitData> =
+                    ForkExtensionHooks.download(runtime, request)
+            }
+        )
     }
 
     /** See [WebExtension.registerTabHandler]. */
