@@ -5,6 +5,54 @@ Everything built on top of stock Firefox (release channel) — the Android brows
 `<upstream-base>+<build>`; the fork commits live on `custom`, rebased onto each
 adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products.
 
+## 161.0.1+018 — 2026-12-08
+
+On Android, **the tunnel of a WireGuard tab is picked from the tree of groups of 白い熊 考直
+(kojiki)**, and **a profile that is off is turned on when a tab asks for it**. The desktop
+product is unchanged apart from its version; both are built from one commit and carry
+the same number. Built on Firefox 161.0.1. It includes 161.0.1+017, which was not
+released. For the groups and the turning on, kojiki 0.5.8+086 or later is needed; with
+an older kojiki the profiles are one flat list and nothing is turned on.
+
+**Downloads:** `shiroikuma-kako_161.0.1+018_arm64-v8a.apk` for Android (arm64),
+`shiroikuma-kako_161.0.1+018_amd64.deb` for GNU/Linux desktop (amd64).
+
+### Android — WireGuard tabs
+
+- **The picker is a drill-down.** A group of kojiki's WireGuard page is a row with the
+  number of its profiles and a ›; groups and profiles stand in the order they have on
+  that page. A path line of pills on top steps back up, and the picker opens in the
+  group of the tab's present profile.
+- **Search.** A field on top looks through every profile name and every group name; a
+  profile found says in which groups it stands, a group found is stepped into.
+- **Recently used.** At the top level the default profile and the six profiles used
+  last stand above everything.
+- **A profile that is off can be picked**, and is shown as off. "No tunnel" stands
+  under the list, always in view.
+- **One picker everywhere**: the "+" of the two WireGuard pages of the tab manager, the
+  mark of a WireGuard tab in the address bar, the row "WireGuard tunnel" of the main
+  menu, and the default profile in the UI settings.
+- **The home page's row of profiles is short.** It shows the default, the profiles used
+  last and the chosen one — no longer one pill per profile — and its last pill,
+  "Other…", opens the picker.
+- **A profile is turned on when a tab asks.** The browser asks kojiki to turn the
+  profile on when a WireGuard tab is opened, when a tab is moved into a tunnel, and
+  whenever a WireGuard tab begins to load — at most once in 20 seconds per profile.
+  It does not ask so at a start of the app, at a return to it, for the choice of the
+  default or for the picker's list, so a look at the app turns nothing on. When kojiki
+  cannot turn the profile on, its reason is shown.
+- **A page waits for its tunnel.** kojiki turns a profile it turned on off again when
+  it is idle. The load of a page in a tab whose profile was not asked for in the last
+  5 minutes is therefore held back, for at most 6 seconds, until kojiki has answered —
+  typically a fraction of a second. The parts of a page never wait. A tab still never
+  gets a direct connection.
+
+### Not yet confirmed on a device
+
+- All of the above. On the phone it was built for, kojiki listed no profile for the
+  browser at the time, so the picker showed only its note about that.
+- Everything listed under 161.0.1+016 and 161.0.1+015.
+
 ## 161.0.1+016 — 2026-12-07
 
 On Android, **a WireGuard tab asks 白い熊 考直 (kojiki) for its tunnel by the profile's id**,
