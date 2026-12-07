@@ -783,6 +783,12 @@ the previous build's.
   (`KakoHomeSearches`, read from the history metadata as upstream's provider does; a row runs the
   search with the default engine in the chosen kind of tab), and the shortcuts row filters by the
   typed text as the bookmarks row does.
+- **An address typed on the home page opens in the chosen kind of tab too (161.0.1+012).** The
+  choice is held in `KakoHomeTargets.current`, and `BrowserToolbarSearchMiddleware.openSearchOrUrl`
+  hands the text to it while the home page is the destination. On +006 … +011 only the page's own
+  rows obeyed the pills: with "Private WG" chosen, a typed address opened an ordinary tab outside
+  every tunnel (白い熊, 2026-12-07). Any new way of opening a page from the home page must ask the
+  target first. Not covered: an address from the QR scanner.
 
 ## Git conventions
 
