@@ -53,6 +53,9 @@ private const val MAX_ROWS = 40
 /** A page visited several times in a row fills the list with itself; more is read than shown, to drop the repeats. */
 private const val READ_FACTOR = 5
 
+/** How many of the latest visits are looked through for the text typed into the address bar. */
+private const val SEARCHED_VISITS = 5000L
+
 private val EXCLUDED_VISITS =
     listOf(
         VisitType.DOWNLOAD,
@@ -93,8 +96,10 @@ internal fun KakoHomeHistory(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val visits by produceState(emptyList<VisitInfo>(), rows, resumes) { value = latestVisits(context, rows) }
-    if (visits.isEmpty()) return
+    val query = KakoHomeSearch.query
+    val visits by
+        produceState(emptyList<VisitInfo>(), rows, resumes, query) { value = latestVisits(context, rows, query) }
+    if (visits.isEmpty() && query.isBlank()) return
 
     Spacer(modifier = Modifier.height(40.dp))
 
@@ -156,9 +161,15 @@ internal fun KakoHomeHistory(
     }
 }
 
-private suspend fun latestVisits(context: Context, rows: Int): List<VisitInfo> =
+/** With a [query], the latest visits whose title or address holds its words — still newest first. */
+private suspend fun latestVisits(context: Context, rows: Int, query: String): List<VisitInfo> =
     context.components.core.historyStorage
-        .getVisitsPaginated(offset = 0, count = rows.toLong() * READ_FACTOR, excludeTypes = EXCLUDED_VISITS)
+        .getVisitsPaginated(
+            offset = 0,
+            count = if (query.isBlank()) rows.toLong() * READ_FACTOR else SEARCHED_VISITS,
+            excludeTypes = EXCLUDED_VISITS,
+        )
         .sortedByDescending { it.visitTime }
+        .filter { query.isBlank() || KakoHomeSearch.matches(query, it.title, it.url) }
         .distinctBy { it.url }
         .take(rows)
