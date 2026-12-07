@@ -446,6 +446,15 @@ credentials by broadcast to an app on that profile's list.
   address to the app's download service (`DownloadAction.AddDownloadAction`, with the selected
   tab's context when that is a WireGuard tab) and refuses anything else with an error. Of the
   request's headers only Referer and User-Agent travel; `downloads.onChanged` is never fired.
+- **kojiki is asked by the profile's id, not its name (161.0.1+016; Kōjiki chat, 2026-12-07).**
+  A name is not unique in kojiki: an import brought profiles of the same names a second time,
+  the lookup by name took one the browser was not allowed on, and every ask was answered
+  `not-on-list`. `KakoWgTabs.learnIds` keeps name → id from every profile list (ids and names
+  only, in `shared_prefs/kako_wg_tabs`), `askAll` fetches the list first, and `ask` sends the id
+  in `wg` when one is known. **The tab itself is still keyed on the name** — its session
+  context, and with it its cookie jar, is `kako-wg:<name>` — so two allowed profiles of one
+  name cannot be told apart yet; keying the context on the id would move every open
+  WireGuard tab to a new jar and is 白い熊's to decide.
 - The contract and kojiki's side belong to the Kōjiki chat.
 
 ## What the app-data backup covers (and the trap in it)
