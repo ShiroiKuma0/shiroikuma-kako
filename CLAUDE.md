@@ -746,6 +746,16 @@ hour. Anything that compares codes saw no update. The floor `2020000000` lies ab
 built before. After an adoption, read the code with `aapt2 dump badging` and compare it with
 the previous build's.
 
+## The home page (Android, 161.0.1+005, 2026-12-07)
+
+- **The shortcuts are one row that scrolls sideways** (`ShortcutsRow` in
+  `home/topsites/ui/Shortcuts.kt`); `TopSites` sets its collapsed count to "all", so upstream's
+  expand control never shows. Upstream's grid stays for the shortcuts library.
+- **A history section sits under them, above "Jump back in"** (`fenix/kako/KakoHomeHistory.kt`):
+  the latest visits, newest first, each address once, about one screen height of rows, read
+  again at every resume. "Open all" adds each as an ordinary tab that is not loaded until it is
+  looked at. A row opens through the bookmarks interactor, so it behaves as a home bookmark does.
+
 ## Git conventions
 
 - All fork work on `custom`; `release` stays a byte-identical upstream mirror.

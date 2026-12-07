@@ -188,5 +188,7 @@
     <string name="kako_wg_leave_message">The page of this tab loads again over the direct connection, without WireGuard.</string>
     <string name="kako_wg_leave_confirm">Leave the tunnel</string>
     <string name="kako_wg_moved">This tab now goes through “%1$s”.</string>
+    <string name="kako_home_history_open_all">Open all (%1$d)</string>
+    <string name="kako_home_history_opened">Opened %1$d tabs.</string>
     <string name="kako_wg_left">This tab no longer goes through a tunnel.</string>
 </resources>
