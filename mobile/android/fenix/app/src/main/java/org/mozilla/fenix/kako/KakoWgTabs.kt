@@ -376,6 +376,13 @@ object KakoWgTabs {
         )
     }
 
+    /** Remembers [profile] and asks for its proxy, for tabs that are opened by other means than [open]. */
+    fun prepare(context: Context, profile: String) {
+        val app = context.applicationContext
+        remember(app, profile)
+        ask(app, profile)
+    }
+
     /** Asks for every profile a tab was ever opened with. Called at start and on each return. */
     fun askAll(context: Context) {
         val app = context.applicationContext

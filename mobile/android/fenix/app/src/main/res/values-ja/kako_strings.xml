@@ -181,6 +181,10 @@
     <string name="kako_wg_leave_message">このタブのページは、WireGuardを通さず、直接接続で読み込み直されます。</string>
     <string name="kako_wg_leave_confirm">トンネルを外す</string>
     <string name="kako_wg_moved">このタブは「%1$s」を通るようになりました。</string>
+    <string name="kako_home_target_private">プライベート</string>
+    <string name="kako_home_target_private_wg">プライベートWG</string>
+    <string name="kako_home_target_normal">通常</string>
+    <string name="kako_home_target_wg">WG</string>
     <string name="kako_home_history_open_all">すべて開く（%1$d）</string>
     <string name="kako_home_history_opened">%1$d 個のタブを開きました。</string>
     <string name="kako_wg_left">このタブはトンネルを通らなくなりました。</string>

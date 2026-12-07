@@ -756,6 +756,15 @@ the previous build's.
   again at every resume. "Open all" adds each as an ordinary tab that is not loaded until it is
   looked at. A row opens through the bookmarks interactor, so it behaves as a home bookmark does.
 
+- **The kind of tab is chosen at the top of the home page (161.0.1+006)**: `KakoHomeTargetBar`
+  in `fenix/kako/KakoHomeTarget.kt` — Private, Private WG, Normal, WG, in the tab manager's
+  order, Normal at every start; under a WG kind, one pill per profile of kojiki's list, the
+  default chosen. Shortcuts, bookmarks, history rows and "Open all" open in that kind
+  (`KakoHomeTarget.open` / `openAll`); with Normal chosen upstream's own handlers do it.
+- **Bookmarks are one row under the shortcuts** (`KakoHomeBookmarks`): the thirty added last,
+  drawn as shortcuts. Upstream's row of bookmark cards is no longer shown. History rows are
+  title over address, as on the history screen.
+
 ## Git conventions
 
 - All fork work on `custom`; `release` stays a byte-identical upstream mirror.
