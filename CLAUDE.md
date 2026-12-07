@@ -788,7 +788,12 @@ the previous build's.
   hands the text to it while the home page is the destination. On +006 … +011 only the page's own
   rows obeyed the pills: with "Private WG" chosen, a typed address opened an ordinary tab outside
   every tunnel (白い熊, 2026-12-07). Any new way of opening a page from the home page must ask the
-  target first. Not covered: an address from the QR scanner.
+  target first — through `KakoHomeTargets.openFromHome`, which typing, the QR scanner and "load
+  from clipboard" all call (161.0.1+013).
+- **The private-mode discs (161.0.1+013)**: the badge on the tabs icon and the icon of the private
+  home page are a ring in the role `private_icon`, filled with `background`, the mask in the
+  ring's colour — set through upstream's five colour names in Fenix's `colors.xml`; the 72 dp
+  drawing got a stroke. Before, ring, fill and mask shared one colour and showed as a plain dot.
 
 ## Git conventions
 

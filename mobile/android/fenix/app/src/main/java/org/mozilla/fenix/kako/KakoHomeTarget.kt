@@ -4,6 +4,12 @@
 
 package org.mozilla.fenix.kako
 
+import androidx.navigation.NavController
+import mozilla.components.browser.state.search.SearchEngine
+import mozilla.components.browser.state.state.selectedOrDefaultSearchEngine
+import mozilla.components.feature.search.ext.buildSearchUrl
+import mozilla.components.support.ktx.kotlin.isUrl
+import mozilla.components.support.ktx.kotlin.toNormalizedUrl
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.horizontalScroll
@@ -108,6 +114,35 @@ internal data class KakoHomeTarget(
  */
 internal object KakoHomeTargets {
     var current by mutableStateOf(KakoHomeTarget())
+
+    /**
+     * Opens [text] — an address, or words to search for — in the kind of tab chosen on the home page, when the home
+     * page is where the user is and another kind than an ordinary tab is chosen. Every way of opening a page from
+     * the home page that is not one of its own rows asks here first: typing, the scanner, the clipboard.
+     *
+     * @param searchEngine The engine to search with; the default one when null.
+     * @param forceSearch Whether [text] is searched for even when it reads as an address.
+     * @return Whether the page was opened here; false leaves it to upstream's own handling.
+     */
+    fun openFromHome(
+        context: Context,
+        navController: NavController,
+        text: String,
+        searchEngine: SearchEngine? = null,
+        forceSearch: Boolean = false,
+    ): Boolean {
+        val target = current
+        if (target.isRegular || navController.currentDestination?.id != R.id.homeFragment) return false
+        val engine = searchEngine ?: context.components.core.store.state.search.selectedOrDefaultSearchEngine
+        val url =
+            if (!forceSearch && text.isUrl()) {
+                text.toNormalizedUrl()
+            } else {
+                engine?.buildSearchUrl(text) ?: text
+            }
+        target.open(context, url)
+        return true
+    }
 }
 
 private fun Context.homeActivity(): HomeActivity? {

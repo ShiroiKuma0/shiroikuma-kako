@@ -63,6 +63,7 @@ import mozilla.components.support.base.log.logger.Logger
 import mozilla.components.support.utils.ClipboardHandler
 import mozilla.components.ui.icons.R as iconsR
 import mozilla.components.ui.tabcounter.R as tabcounterR
+import org.mozilla.fenix.kako.KakoHomeTargets
 import org.mozilla.fenix.NavGraphDirections
 import org.mozilla.fenix.R
 import org.mozilla.fenix.browser.browsingmode.BrowsingMode
@@ -318,6 +319,9 @@ class BrowserToolbarMiddleware(
             }
             is LoadFromClipboardClicked -> {
                 clipboard.extractURL()?.let {
+                    // Fork: an address from the clipboard obeys the kind of tab chosen on the home page.
+                    if (KakoHomeTargets.openFromHome(uiContext, navController, it)) return@let
+
                     fenixBrowserUseCases.loadUrlOrSearch(
                         searchTermOrURL = it,
                         newTab = !settings.enableHomepageAsNewTab,
