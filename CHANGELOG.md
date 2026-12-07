@@ -5,6 +5,72 @@ Everything built on top of stock Firefox (release channel) — the Android brows
 `<upstream-base>+<build>`; the fork commits live on `custom`, rebased onto each
 adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products.
 
+## 161.0.1+014 — 2026-12-07
+
+On Android, a **WireGuard tunnel per tab** and a **home page rebuilt around opening
+things**: a selector for the kind of tab, the shortcuts and bookmarks as one row each,
+and the history itself, filtered by what is typed. Builds +003 to +013 were steps
+towards this one and were not published. The desktop product is unchanged apart from
+its version; both are built from one commit and carry the same number.
+
+**Downloads:** `shiroikuma-kako_161.0.1+014_arm64-v8a.apk` for Android (arm64),
+`shiroikuma-kako_161.0.1+014_amd64.deb` for GNU/Linux desktop (amd64).
+
+### Android — a WireGuard tunnel per tab
+
+- **Several profiles side by side.** A long press on the "+" of a WireGuard page of the
+  tab manager picks the profile for that one tab from kojiki's list; a tap opens on the
+  default profile.
+- **An open tab can change its tunnel.** A tap on the "WG <profile> | " mark in the
+  address bar, or the row "WireGuard tunnel" of the main menu, offers the same list,
+  with "No tunnel" as its last row. Leaving every tunnel asks once.
+- **Moving a tab replaces it.** The new tab is bound to the new profile, takes the old
+  one's place and loads the same address; nothing a page stored travels between
+  tunnels, so a site cannot tie two exits together.
+- **The tab's history travels, its principals do not.** Back and forward history,
+  scroll position and form contents are restored into the new tab after every
+  serialized principal has been taken out of the session state — a principal carries
+  the context it was made in.
+- **Follows kojiki 0.5.8+065**: a profile's local proxy has its own list of apps that
+  may use it. The two texts that explain a missing profile say so.
+
+### Android — the home page
+
+- **The kind of tab is chosen at the top**: pills for Private, Private WG, Normal and
+  WG, in the tab manager's order, Normal at every start; under a WireGuard kind, one
+  pill per profile. Everything opened from the page opens in that kind — its rows, an
+  address or a search typed into its address bar, a scanned QR code, an address loaded
+  from the clipboard.
+- **The shortcuts are one row** that scrolls sideways, in place of a grid that had to
+  be expanded.
+- **Bookmarks are one row under them**, and the row is one bookmark directory, "Home
+  page" under the mobile bookmarks. The last tile moves a bookmark into it; a long
+  press moves one to the start, left, right or the end, takes it off the row or deletes
+  it. Being an ordinary directory, it can also be arranged in the bookmarks screen or
+  from the desktop through the account.
+- **A history section**: the latest visits, newest first, each address once, title over
+  address, about one screen height of them, with "Open all".
+- **The page stays in view while its address bar is edited.** Upstream's suggestion
+  list is no longer laid over it and nothing is fetched while typing. The history (the
+  latest 5000 visits), the bookmarks row and the shortcuts row show what matches the
+  typed words; the latest searches appear as a section of their own.
+- **A switch each** for the bookmarks row and the history section, in the home page
+  settings.
+
+### Android — the 白い熊 火狐 UI
+
+- **Switches of the settings screens** are drawn by drawables of the fork's own that
+  take no tint: as tinted shapes they showed as filled pills without a dot.
+- **The private-mode discs** — the badge on the tabs icon and the icon of the private
+  home page — are a ring with a black fill and the mask in the ring's colour, named by
+  colour roles. They showed as plain dots.
+
+### Not yet confirmed on a device
+
+The switches, the private-mode discs and the QR scanner's obedience to the selector
+were built after the last look at a screen. Moving a tab between two tunnels with its
+history is built as described and not yet exercised with two live profiles.
+
 ## 161.0.1+002 — 2026-12-06
 
 Firefox **161.0.1** adopted for both products, and an Android version code that rises
