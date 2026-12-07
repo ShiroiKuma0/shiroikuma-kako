@@ -10,7 +10,7 @@ A fork of [Mozilla Firefox](https://github.com/mozilla-firefox/firefox) (release
 
 Installs **side-by-side** with stock Firefox/Beta/Nightly: app id `shiroikuma.kako` on Android, package `shiroikuma-kako` with its own `~/.mozilla/kako` profile on the desktop.
 
-**📥 Latest release: [`161.0.1+002`](https://github.com/ShiroiKuma0/shiroikuma-kako/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-kako/releases)
+**📥 Latest release: [`161.0.1+014`](https://github.com/ShiroiKuma0/shiroikuma-kako/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-kako/releases)
 
 </div>
 
@@ -55,6 +55,22 @@ typed in it — goes through that profile's tunnel, and **fails closed**: when t
 is down, nothing of the tab leaves the phone. The tunnel's password is never written to
 disk. HTTPS-Only Mode is the default, and the browser's own portal and connectivity
 checks are switched off.
+
+Several profiles work side by side: a long press on the "+" picks the tunnel for one tab,
+and a tap on the "WG <profile>" mark of an open tab moves it to another tunnel or out of
+all of them — as a new tab with the same history and none of the old one's cookies.
+
+---
+
+## 🏠 A home page for opening things
+
+The home page starts with a selector for the **kind of tab** — Private, Private WG,
+Normal, WG, and the WireGuard profile — and everything opened from the page obeys it,
+a typed address included. Under it: the shortcuts as **one row**, the bookmarks of one
+directory as **one row** that is arranged in place, and the **history** itself, newest
+first, with "Open all". Tap into the address bar and the page stays: what is typed
+filters the history, the bookmarks and the shortcuts, and nothing is sent anywhere
+until Enter.
 
 ---
 
