@@ -69,7 +69,7 @@ import org.mozilla.fenix.compose.MenuItem
 import org.mozilla.fenix.home.fake.FakeHomepagePreview
 import org.mozilla.fenix.home.topsites.TopSitesTestTag.TOP_SITE_CARD_FAVICON
 import org.mozilla.fenix.home.topsites.interactor.TopSiteInteractor
-import org.mozilla.fenix.home.topsites.ui.Shortcuts
+import org.mozilla.fenix.home.topsites.ui.ShortcutsRow
 import org.mozilla.fenix.home.ui.horizontalMargin
 import org.mozilla.fenix.theme.FirefoxTheme
 import org.mozilla.fenix.wallpapers.WallpaperState
@@ -174,8 +174,8 @@ fun TopSites(
                 .testTag(TopSitesTestTag.TOP_SITES)
                 .padding(horizontal = horizontalMargin)
     ) {
-        val columns = remember(maxWidth) { calculateTopSitesRowLayout(maxWidth).columns }
-        val collapsedCount = collapsedTopSitesCount(columns)
+        // The fork shows every shortcut in one row that scrolls sideways, so nothing is collapsed.
+        val collapsedCount = Int.MAX_VALUE
 
         val hasHiddenShortcuts = topSites.size > collapsedCount
         val hasHiddenAddShortcut = topSites.size >= collapsedCount
@@ -184,11 +184,10 @@ fun TopSites(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Shortcuts(
+            ShortcutsRow(
                 topSites = if (isExpanded) topSites else topSites.take(collapsedCount),
                 topSiteColors = topSiteColors,
                 showAddShortcut = isExpanded || topSites.size < collapsedCount,
-                scrollable = false,
                 menuItems = { topSite ->
                     getMenuItems(
                         topSite = topSite,
