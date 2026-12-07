@@ -192,6 +192,16 @@
     <string name="kako_home_target_private_wg">Private WG</string>
     <string name="kako_home_target_normal">Normal</string>
     <string name="kako_home_target_wg">WG</string>
+    <string name="kako_home_bookmarks_directory">Home page</string>
+    <string name="kako_home_bookmarks_add">Add</string>
+    <string name="kako_home_bookmarks_add_title">Add a bookmark to the row</string>
+    <string name="kako_home_bookmarks_none">There is no bookmark outside the row. Bookmark a page first.</string>
+    <string name="kako_home_bookmarks_first">Move to the start</string>
+    <string name="kako_home_bookmarks_left">Move left</string>
+    <string name="kako_home_bookmarks_right">Move right</string>
+    <string name="kako_home_bookmarks_last">Move to the end</string>
+    <string name="kako_home_bookmarks_off">Take off the row</string>
+    <string name="kako_home_bookmarks_delete">Delete the bookmark</string>
     <string name="kako_home_history_open_all">Open all (%1$d)</string>
     <string name="kako_home_history_opened">Opened %1$d tabs.</string>
     <string name="kako_wg_left">This tab no longer goes through a tunnel.</string>
