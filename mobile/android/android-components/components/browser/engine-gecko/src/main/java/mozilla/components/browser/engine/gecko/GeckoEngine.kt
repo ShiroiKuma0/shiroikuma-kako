@@ -40,6 +40,7 @@ import mozilla.components.browser.engine.gecko.serviceworker.GeckoServiceWorkerD
 import mozilla.components.browser.engine.gecko.translate.DefaultRuntimeTranslationAccessor
 import mozilla.components.browser.engine.gecko.translate.RuntimeTranslationAccessor
 import mozilla.components.browser.engine.gecko.util.SpeculativeSessionFactory
+import mozilla.components.browser.engine.gecko.webextension.ForkExtensionHooks
 import mozilla.components.browser.engine.gecko.webextension.GeckoWebExtension
 import mozilla.components.browser.engine.gecko.webextension.GeckoWebExtensionException
 import mozilla.components.browser.engine.gecko.webnotifications.GeckoWebNotificationDelegate
@@ -139,7 +140,9 @@ class GeckoEngine(
             }
 
             override fun onToggleActionPopup(extension: WebExtension, action: Action): EngineSession? {
-                val isPrivate = webExtensionDelegate?.isInPrivateBrowsing() ?: false
+                // Fork: a popup opened over a tab with a session context loads in that context.
+                val forkContext = ForkExtensionHooks.contextOrNull()
+                val isPrivate = forkContext?.private ?: webExtensionDelegate?.isInPrivateBrowsing() ?: false
                 if (isPrivate && !extension.isAllowedInPrivateBrowsing()) {
                     return null
                 }
@@ -149,6 +152,7 @@ class GeckoEngine(
                         runtime = runtime,
                         privateMode = isPrivate,
                         defaultSettings = defaultSettings,
+                        contextId = forkContext?.contextId,
                     ),
                     action,
                     isPrivate,

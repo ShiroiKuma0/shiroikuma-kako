@@ -203,6 +203,11 @@
             "optional": true,
             "description": "The CookieStoreId used for the tab."
           },
+          "kakoWg": {
+            "type": "string",
+            "optional": true,
+            "description": "Fork: the WireGuard profile the tab is bound to, or the empty string."
+          },
           "isArticle": {
             "type": "boolean",
             "optional": true,

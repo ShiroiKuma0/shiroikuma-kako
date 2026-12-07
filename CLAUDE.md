@@ -427,6 +427,25 @@ credentials by broadcast to an app on that profile's list.
   with `env: MOZ_LOG` (`timestamp,sync,nsHostResolver:5,nsSocketTransport:4,proxy:4`) and
   `MOZ_LOG_FILE` under `/sdcard/Android/data/shiroikuma.kako/files/`, restart the app; undo with
   `am clear-debug-app`, remove both files, restart. Works on the release build.
+- **What an extension does over a WireGuard tab stays in its tunnel (161.0.1+015, asked for by
+  the Kako media chat, 2026-12-07).** Upstream gives an extension's popup, a tab it opens
+  (`tabs.create`) and a download it asks for no session context, so over a WireGuard tab they
+  went out directly. `ForkExtensionHooks` (engine-gecko) asks the app for the selected tab's
+  context (`KakoExtensions`, set in `FenixApplication`), and `GeckoEngine.onToggleActionPopup`
+  and `GeckoWebExtension`'s tab delegate make their sessions with it and with the tab's privacy.
+  A `target="_blank"` link of a popup loads inside the popup (`AddonPopupBaseFragment`), so it
+  is covered by the popup's context. Cost: the popup page's own `localStorage`/IndexedDB is
+  separate per tunnel. A new upstream place that makes a `GeckoEngineSession` for an extension
+  needs the same.
+- **Every tab tells an extension its tunnel**: `tabs.Tab.kakoWg`, the profile name or `""`
+  (`ext-android.js`, not gated by the "tabs" permission). `cookieStoreId` is left alone — other
+  add-ons hand it to the cookies API.
+- **The extensions' downloads API is served (161.0.1+015).** Upstream registers no
+  `WebExtension.DownloadDelegate`, and GeckoView parks every `downloads.download` call without
+  an answer. The fork registers one beside the tab delegate; it hands a GET of an http(s)
+  address to the app's download service (`DownloadAction.AddDownloadAction`, with the selected
+  tab's context when that is a WireGuard tab) and refuses anything else with an error. Of the
+  request's headers only Referer and User-Agent travel; `downloads.onChanged` is never fired.
 - The contract and kojiki's side belong to the Kōjiki chat.
 
 ## What the app-data backup covers (and the trap in it)
