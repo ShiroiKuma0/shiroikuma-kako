@@ -155,10 +155,10 @@
     <!-- WireGuard tabs — the two pages of the tab manager and the profile they use. -->
     <string name="kako_subgroup_wireguard">WireGuardタブ</string>
     <string name="kako_wg_profile_row">WireGuardプロファイル</string>
-    <string name="kako_wg_profile_desc">タブマネージャーの二つのWireGuardページで開くタブが通る、白い熊 考直のプロファイルです。考直側で、そのプロファイルのリストにこのアプリが入っている必要があります。</string>
+    <string name="kako_wg_profile_desc">タブマネージャーの二つのWireGuardページで開くタブが通る、白い熊 考直のプロファイルです。考直側で、そのプロファイルのローカルプロキシの使用をこのアプリに許可しておく必要があります。</string>
     <string name="kako_wg_profile_none">未設定</string>
     <string name="kako_wg_profile_hint">プロファイル名（例: cz-pra-cz1）</string>
-    <string name="kako_wg_profile_no_list">このアプリは、白い熊 考直のどのプロファイルのアプリリストにも入っていません。先に考直でWireGuardプロファイルに追加してください。</string>
+    <string name="kako_wg_profile_no_list">このアプリは、白い熊 考直のどのプロファイルのローカルプロキシも使用を許可されていません。先に考直で、WireGuardプロファイルのローカルプロキシの使用を許可してください。</string>
     <string name="kako_wg_profile_on">オン</string>
     <string name="kako_wg_profile_off">オフ</string>
     <string name="kako_wg_profile_type">名前を入力</string>

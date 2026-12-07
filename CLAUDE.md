@@ -409,8 +409,11 @@ credentials by broadcast to an app on that profile's list.
   and any triggering principal that is not the system's). A principal carries the context it
   was made in: an about:blank restored with the old one would fetch outside the new tunnel.
   Never carry a state across contexts unstripped.
-- **In kojiki the browser stands on each profile's list with its switch OFF** (Kōjiki chat,
-  2026-12-06): on the roster, not bound. Bound to a profile, the whole app — ordinary tabs
+- **From kojiki 0.5.8+065 a profile's local proxy has its own list of apps that may use it**
+  (白い熊, 2026-12-07; "Allow an app" on the profile's "Local proxy" row). The profile list and
+  the proxy answer follow that list; the profile's app list plays no part. Requests, replies and
+  the error `not-on-list` are unchanged. Before that build: the browser stood on each profile's
+  app list with its switch OFF (Kōjiki chat, 2026-12-06): on the roster, not bound. Bound to a profile, the whole app — ordinary tabs
   included — goes through it. Two profiles with the same key at the same hub cannot be used
   side by side. Several proxies at once is read off kojiki's code, not yet measured.
 - **A window a page opens stays in its opener's context** (`GeckoEngineSession.onNewSession`,
@@ -776,6 +779,10 @@ the previous build's.
   (the latest 5000 visits, still newest first) and the bookmarks row filter themselves. A touch
   on the page hides the keyboard and no longer ends the search — ending it would take the filter
   away under the finger. The address bar of an open tab keeps upstream's suggestions.
+- **While the address bar is edited the page also shows the latest searches (161.0.1+011)**
+  (`KakoHomeSearches`, read from the history metadata as upstream's provider does; a row runs the
+  search with the default engine in the chosen kind of tab), and the shortcuts row filters by the
+  typed text as the bookmarks row does.
 
 ## Git conventions
 
