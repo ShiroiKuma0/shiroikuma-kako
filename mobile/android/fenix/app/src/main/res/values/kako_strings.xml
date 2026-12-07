@@ -190,6 +190,9 @@
     <string name="kako_wg_pick_group_count">%1$d</string>
     <string name="kako_wg_pick_group_count_on">%1$d · %2$d on</string>
     <string name="kako_wg_pick_other">Other…</string>
+    <string name="kako_ext_download_started">Downloading: %1$s</string>
+    <string name="kako_ext_download_done">Download completed: %1$s</string>
+    <string name="kako_ext_download_failed">Download failed: %1$s</string>
     <string name="kako_wg_wake_failed">白い熊 考直 could not turn on “%1$s”: %2$s</string>
     <string name="kako_wg_no_answer">白い熊 考直 did not answer. Check that it is installed and running.</string>
     <string name="kako_wg_leave_title">Leave the tunnel?</string>
