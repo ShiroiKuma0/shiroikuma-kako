@@ -185,6 +185,16 @@
     <string name="kako_home_target_private_wg">プライベートWG</string>
     <string name="kako_home_target_normal">通常</string>
     <string name="kako_home_target_wg">WG</string>
+    <string name="kako_home_bookmarks_directory">ホーム画面</string>
+    <string name="kako_home_bookmarks_add">追加</string>
+    <string name="kako_home_bookmarks_add_title">列にブックマークを追加</string>
+    <string name="kako_home_bookmarks_none">列の外にブックマークがありません。先にページをブックマークしてください。</string>
+    <string name="kako_home_bookmarks_first">先頭へ移動</string>
+    <string name="kako_home_bookmarks_left">左へ移動</string>
+    <string name="kako_home_bookmarks_right">右へ移動</string>
+    <string name="kako_home_bookmarks_last">末尾へ移動</string>
+    <string name="kako_home_bookmarks_off">列から外す</string>
+    <string name="kako_home_bookmarks_delete">ブックマークを削除</string>
     <string name="kako_home_history_open_all">すべて開く（%1$d）</string>
     <string name="kako_home_history_opened">%1$d 個のタブを開きました。</string>
     <string name="kako_wg_left">このタブはトンネルを通らなくなりました。</string>
