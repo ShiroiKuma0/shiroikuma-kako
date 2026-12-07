@@ -426,6 +426,8 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
         mozilla.components.compose.browser.toolbar.ui.KakoWgMarkTap.onTap = { context ->
             org.mozilla.fenix.kako.KakoWgPicker.forTab(context)
         }
+        // Fork: a WireGuard tab that begins to load asks kojiki to turn its profile on.
+        org.mozilla.fenix.kako.KakoWgTabs.watchLoads(this)
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : androidx.lifecycle.DefaultLifecycleObserver {
                 override fun onStart(owner: androidx.lifecycle.LifecycleOwner) {

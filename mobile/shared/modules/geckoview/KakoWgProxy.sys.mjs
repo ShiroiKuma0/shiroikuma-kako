@@ -13,6 +13,12 @@
  *   kako.wg.proxy.<hex of the profile name> = {"up":true,"host":…,"port":…,"auth":"Basic …"}
  *                                           | {"up":false,"error":…}
  *
+ * Both carry "at" (a time, so that every answer changes the preference and is observed) and
+ * "woke": whether the app had asked kojiki to turn the profile on. kojiki turns a profile it
+ * woke off again when it is idle, and the port of the last answer is then dead. So the load of
+ * a page — a top-level document — in a tab whose profile was not woken lately waits for the
+ * app's next such answer; the app asks for one whenever a WireGuard tab begins to load.
+ *
  * The rule is fail closed. A channel of a WireGuard tab never gets a direct connection: while
  * the answer is outstanding it waits, and when there is none, or the profile is down, it is
  * pointed at a loopback port nothing listens on.
@@ -23,6 +29,11 @@ const CONTEXT_PREFIX = "gvctx6b616b6f2d77673a";
 const PREF_BRANCH = "kako.wg.proxy.";
 // How long a channel waits for the app's answer before it is refused.
 const WAIT_MS = 8000;
+// kojiki keeps a profile it woke for ten minutes after the last ask; an answer older than this
+// is not trusted for a new page.
+const WOKE_FRESH_MS = 5 * 60 * 1000;
+// How long a page waits for the app's fresh answer; kojiki itself waits up to 5 s for the proxy.
+const WOKE_WAIT_MS = 6000;
 const DEAD_HOST = "127.0.0.1";
 const DEAD_PORT = 1;
 // After the filters of extensions, so that none of them can route a WireGuard tab elsewhere.
@@ -39,8 +50,10 @@ export const KakoWgProxy = {
   ]),
 
   _pps: null,
-  // key -> Set of { callback, timer }
+  // key -> Set of { callback, timer, needWoke }
   _waiting: new Map(),
+  // key -> when the app last handed an answer to an ask that woke the profile
+  _wokeAt: new Map(),
 
   init() {
     if (this._pps) {
@@ -127,6 +140,9 @@ export const KakoWgProxy = {
       callback.onProxyFilterResult(defaultProxyInfo);
       return;
     }
+    // A new page in a profile that was not woken lately: the port known here may be dead, and
+    // the app is asking kojiki at this moment. Wait for that answer, whatever is known now.
+    const needWoke = this.isPage(channel) && !this.wokeLately(key);
     let info;
     try {
       info = this.infoFor(key);
@@ -134,7 +150,7 @@ export const KakoWgProxy = {
       console.error("KakoWgProxy", e);
       info = this.dead();
     }
-    if (info) {
+    if (info && !needWoke) {
       callback.onProxyFilterResult(info);
       return;
     }
@@ -144,18 +160,55 @@ export const KakoWgProxy = {
       set = new Set();
       this._waiting.set(key, set);
     }
-    const entry = { callback, timer: null };
+    const entry = { callback, timer: null, needWoke };
     entry.timer = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
     entry.timer.initWithCallback(
       () => {
         if (set.delete(entry)) {
-          callback.onProxyFilterResult(this.dead());
+          // No fresh answer: what is known decides, and with nothing known the channel is
+          // refused. Never a direct connection.
+          let late;
+          try {
+            late = this.infoFor(key);
+          } catch (e) {
+            late = null;
+          }
+          callback.onProxyFilterResult(late || this.dead());
         }
       },
-      WAIT_MS,
+      info ? WOKE_WAIT_MS : WAIT_MS,
       Ci.nsITimer.TYPE_ONE_SHOT
     );
     set.add(entry);
+  },
+
+  /** Whether the channel loads a top-level document. */
+  isPage(channel) {
+    try {
+      return (
+        channel.loadInfo.externalContentPolicyType ==
+        Ci.nsIContentPolicy.TYPE_DOCUMENT
+      );
+    } catch (e) {
+      return false;
+    }
+  },
+
+  wokeLately(key) {
+    const at = this._wokeAt.get(key);
+    return at !== undefined && Date.now() - at < WOKE_FRESH_MS;
+  },
+
+  /** Whether the answer now stored for a key is one to an ask that woke the profile. */
+  isWokeAnswer(key) {
+    try {
+      return (
+        JSON.parse(Services.prefs.getStringPref(PREF_BRANCH + key, ""))
+          ?.woke === true
+      );
+    } catch (e) {
+      return false;
+    }
   },
 
   observe(subject, topic, data) {
@@ -163,6 +216,10 @@ export const KakoWgProxy = {
       return;
     }
     const key = data.slice(PREF_BRANCH.length);
+    const woke = this.isWokeAnswer(key);
+    if (woke) {
+      this._wokeAt.set(key, Date.now());
+    }
     const set = this._waiting.get(key);
     if (!set || !set.size) {
       return;
@@ -176,8 +233,12 @@ export const KakoWgProxy = {
     if (!info) {
       return;
     }
-    this._waiting.delete(key);
-    for (const entry of set) {
+    for (const entry of [...set]) {
+      // A page that waits for a woken profile is not let go by any other answer.
+      if (entry.needWoke && !woke) {
+        continue;
+      }
+      set.delete(entry);
       entry.timer.cancel();
       entry.callback.onProxyFilterResult(info);
     }
