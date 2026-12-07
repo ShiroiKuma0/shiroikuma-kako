@@ -76,9 +76,7 @@ import mozilla.components.lib.state.Store
 import mozilla.components.lib.state.ext.flow
 import mozilla.components.support.base.log.logger.Logger
 import mozilla.components.support.base.utils.NamedThreadFactory
-import mozilla.components.feature.search.ext.buildSearchUrl
 import mozilla.components.support.ktx.kotlin.isUrl
-import mozilla.components.support.ktx.kotlin.toNormalizedUrl
 import mozilla.components.ui.icons.R as iconsR
 import org.mozilla.fenix.NavGraphDirections
 import org.mozilla.fenix.R
@@ -331,15 +329,7 @@ class BrowserToolbarSearchMiddleware(
                     ?.id)
         // Fork: on the home page, what is typed opens in the kind of tab chosen at its top — a private one, one
         // bound to a WireGuard tunnel — and never in an ordinary tab beside it.
-        val kakoTarget = KakoHomeTargets.current
-        if (!kakoTarget.isRegular && navController.currentDestination?.id == R.id.homeFragment) {
-            val url =
-                if (text.isUrl() && (isDefaultEngine || searchEngine == null)) {
-                    text.toNormalizedUrl()
-                } else {
-                    searchEngine?.buildSearchUrl(text) ?: text
-                }
-            kakoTarget.open(uiContext, url)
+        if (KakoHomeTargets.openFromHome(uiContext, navController, text, searchEngine, !isDefaultEngine)) {
             browserStore.dispatch(EngagementFinished(abandoned = false))
             return
         }
@@ -616,6 +606,10 @@ class BrowserToolbarSearchMiddleware(
                                 isQueryPrefilled = true,
                             )
                         )
+                        // Fork: a scanned address obeys the kind of tab chosen on the home page, as a typed one does.
+                        val scanned = it.qrScannerState.lastScanData.orEmpty()
+                        if (KakoHomeTargets.openFromHome(uiContext, navController, scanned)) return@collect
+
                         components.useCases.fenixBrowserUseCases.loadUrlOrSearch(
                             searchTermOrURL = it.qrScannerState.lastScanData,
                             newTab =

@@ -283,14 +283,16 @@
     <color name="mozac_feature_addons_messagebar_error_background_color" tools:ignore="UnusedResources">@color/fx_mobile_layer_color_critical</color>
     <color name="mozac_feature_addons_messagebar_warning_background_color" tools:ignore="UnusedResources">@color/fx_mobile_layer_color_warning</color>
 
+    <!-- Fork: both private-mode discs are a ring in the private icon role, filled with the background role,
+         with the mask in the ring's colour. In upstream's names all of it came out in one colour: a plain dot. -->
     <!-- Private Mode mask icon circle fill colors for mozac_ic_private_mode_circle_fill_stroke_20 -->
-    <color name="mozac_ic_private_mode_circle_fill" tools:ignore="UnusedResources">@color/fx_mobile_icon_private</color>
-    <color name="mozac_ic_private_mode_circle_stroke_fill" tools:ignore="UnusedResources">@color/fx_mobile_private_surface</color>
-    <color name="mozac_ic_private_mode_mask_fill" tools:ignore="UnusedResources">@color/fx_mobile_private_on_surface</color>
+    <color name="mozac_ic_private_mode_circle_fill" tools:ignore="UnusedResources">@color/kako_role_background</color>
+    <color name="mozac_ic_private_mode_circle_stroke_fill" tools:ignore="UnusedResources">@color/kako_role_private_icon</color>
+    <color name="mozac_ic_private_mode_mask_fill" tools:ignore="UnusedResources">@color/kako_role_private_icon</color>
 
     <!-- Private mode circle fill colors for mozac_ic_private_mode_circle_fill_72 -->
-    <color name="mozac_ic_private_mode_circle_fill_72_background_color" tools:ignore="UnusedResources">@color/fx_mobile_icon_private</color>
-    <color name="mozac_ic_private_mode_circle_fill_72_icon_color" tools:ignore="UnusedResources">@color/private_mode_mask_gradient</color>
+    <color name="mozac_ic_private_mode_circle_fill_72_background_color" tools:ignore="UnusedResources">@color/kako_role_background</color>
+    <color name="mozac_ic_private_mode_circle_fill_72_icon_color" tools:ignore="UnusedResources">@color/kako_role_private_icon</color>
 
     <!-- Glance search bar widgets -->
     <color name="search_bar_widget_background">@color/novaWhite</color>
