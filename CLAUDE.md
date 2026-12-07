@@ -255,6 +255,10 @@ desktop product as a second step.
   or a Material button directly bypasses them: after an adoption,
   `git grep -l 'import androidx.compose.material3.\(AlertDialog\|TextButton\|Switch\)$' -- mobile/android/fenix/app/src/main 'mobile/android/android-components/components/*/*/src/main'`
   must list only compose-base itself.
+- **A View switch is drawn by the fork's own drawables** (`KakoSwitchDrawables.kt`, 161.0.1+014):
+  track and dot colour themselves by state and refuse tint and colour filter. As tinted masks
+  the Material switch of the settings screens showed one filled pill with the dot lost in it
+  (白い熊, 2026-12-07, seen in private mode); why the tint filled the stroked shape was not found.
 - **Never replace a `MaterialButton`'s background.** A `MaterialButtonToggleGroup` (the time
   picker's AM/PM pair) reads the shape off it and throws `IllegalStateException`. The pill is
   made through the button's own stroke, tint and corner radius.
