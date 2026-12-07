@@ -62,6 +62,7 @@ open class NestedGeckoView(context: Context) : GeckoView(context), NestedScrolli
     @SuppressLint("ClickableViewAccessibility")
     @Suppress("CognitiveComplexMethod")
     override fun onTouchEvent(ev: MotionEvent): Boolean {
+        kakoWatchPress(ev)
         val event = MotionEvent.obtain(ev)
         val action = ev.actionMasked
         val eventY = event.y.toInt()
@@ -140,6 +141,60 @@ open class NestedGeckoView(context: Context) : GeckoView(context), NestedScrolli
         event.recycle()
 
         return eventHandled
+    }
+
+    // Fork: the held press (org.mozilla.geckoview.KakoHeldPress). A page can cancel the long
+    // press of a finger; the browser's context menu then opens when the finger stays down
+    // for KAKO_HOLD_MS more, without moving. This view is the one place that sees the finger.
+    private var kakoFingerDown = false
+    private var kakoDownX = 0f
+    private var kakoDownY = 0f
+    private var kakoPendingMenu: Runnable? = null
+
+    private fun kakoWatchPress(ev: MotionEvent) {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                kakoDropMenu()
+                kakoFingerDown = true
+                kakoDownX = ev.x
+                kakoDownY = ev.y
+                kakoLastTouched = java.lang.ref.WeakReference(this)
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop
+                if (kotlin.math.hypot(ev.x - kakoDownX, ev.y - kakoDownY) > slop) {
+                    kakoFingerDown = false
+                    kakoDropMenu()
+                }
+            }
+            // A second finger, a lifted one, a gesture taken away: no held press.
+            else -> {
+                kakoFingerDown = false
+                kakoDropMenu()
+            }
+        }
+    }
+
+    private fun kakoDropMenu() {
+        kakoPendingMenu?.let { removeCallbacks(it) }
+        kakoPendingMenu = null
+    }
+
+    private fun kakoDeferMenu(show: Runnable) {
+        kakoDropMenu()
+        if (!kakoFingerDown) return
+        val pending = Runnable {
+            kakoPendingMenu = null
+            if (kakoFingerDown && isAttachedToWindow) show.run()
+        }
+        kakoPendingMenu = pending
+        postDelayed(pending, KAKO_HOLD_MS)
+    }
+
+    override fun onDetachedFromWindow() {
+        kakoFingerDown = false
+        kakoDropMenu()
+        super.onDetachedFromWindow()
     }
 
     @VisibleForTesting
@@ -244,5 +299,21 @@ open class NestedGeckoView(context: Context) : GeckoView(context), NestedScrolli
 
     override fun dispatchNestedPreFling(velocityX: Float, velocityY: Float): Boolean {
         return childHelper.dispatchNestedPreFling(velocityX, velocityY)
+    }
+
+    companion object {
+        // How much longer than a long press the finger stays down before the browser's menu
+        // opens over a page that cancelled the long press.
+        private const val KAKO_HOLD_MS = 700L
+
+        // The view the finger last went down on; the session's question goes to it.
+        private var kakoLastTouched = java.lang.ref.WeakReference<NestedGeckoView>(null)
+
+        init {
+            org.mozilla.geckoview.KakoHeldPress.gate =
+                org.mozilla.geckoview.KakoHeldPress.Gate { session, show ->
+                    kakoLastTouched.get()?.takeIf { it.session === session }?.kakoDeferMenu(show)
+                }
+        }
     }
 }

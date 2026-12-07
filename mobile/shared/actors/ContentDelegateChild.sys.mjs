@@ -120,6 +120,86 @@ export class ContentDelegateChild extends GeckoViewActorChild {
     return true;
   }
 
+  /**
+   * Tells the app to show its context menu for a node, when the node is a link, an image or
+   * a medium. Returns whether it did. Fork: upstream's body of the "contextmenu" case, taken
+   * out so that the held press shares it; aHeld marks the message of a press the page
+   * cancelled.
+   */
+  #sendContextMenu(node, aScreenX, aScreenY, aHeld) {
+    function nearestParentAttribute(aNode, aAttribute) {
+      while (
+        aNode &&
+        aNode.hasAttribute &&
+        !aNode.hasAttribute(aAttribute)
+      ) {
+        aNode = aNode.parentNode;
+      }
+      return aNode && aNode.getAttribute && aNode.getAttribute(aAttribute);
+    }
+
+    function createAbsoluteUri(aBaseUri, aUri) {
+      if (!aUri || !aBaseUri || !aBaseUri.displaySpec) {
+        return null;
+      }
+      return Services.io.newURI(aUri, null, aBaseUri).displaySpec;
+    }
+
+    const baseUri = node.ownerDocument.baseURIObject;
+    const uri = createAbsoluteUri(
+      baseUri,
+      nearestParentAttribute(node, "href")
+    );
+    const title = nearestParentAttribute(node, "title");
+    const alt = nearestParentAttribute(node, "alt");
+    const elementType = ChromeUtils.getClassName(node);
+    const isImage = elementType === "HTMLImageElement";
+    const isMedia =
+      elementType === "HTMLVideoElement" ||
+      elementType === "HTMLAudioElement";
+    let elementSrc = (isImage || isMedia) && (node.currentSrc || node.src);
+    if (elementSrc) {
+      const isBlob = elementSrc.startsWith("blob:");
+      if (isBlob && !URL.isBoundToBlob(elementSrc)) {
+        elementSrc = null;
+      }
+    }
+
+    if (uri || isImage || isMedia) {
+      const msg = {
+        // We don't have full zoom on Android, so using CSS coordinates
+        // here is fine, since the CSS coordinate spaces match between the
+        // child and parent processes.
+        //
+        // TODO(m_kato):
+        // title, alt and textContent should consider surrogate pair and grapheme cluster?
+        screenX: aScreenX,
+        screenY: aScreenY,
+        baseUri: (baseUri && baseUri.displaySpec) || null,
+        uri,
+        title: (title && title.substring(0, MAX_TEXT_LENGTH)) || null,
+        alt: (alt && alt.substring(0, MAX_TEXT_LENGTH)) || null,
+        elementType,
+        elementSrc: elementSrc || null,
+        textContent:
+          (node.textContent &&
+            node.textContent.substring(0, MAX_TEXT_LENGTH)) ||
+          null,
+        linkText:
+          (node.innerText &&
+            node.innerText.substring(0, MAX_TEXT_LENGTH)) ||
+          null,
+      };
+
+      if (aHeld) {
+        msg.kakoHeld = true;
+      }
+      this.sendAsyncMessage("GeckoView:ContextMenu", msg);
+      return true;
+    }
+    return false;
+  }
+
   // eslint-disable-next-line complexity
   handleEvent(aEvent) {
     debug`handleEvent: ${aEvent.type}`;
@@ -127,6 +207,24 @@ export class ContentDelegateChild extends GeckoViewActorChild {
     switch (aEvent.type) {
       case "contextmenu": {
         if (aEvent.defaultPrevented) {
+          // Fork: the page cancelled the long press. The app is told what is under the
+          // finger all the same, marked as held: it shows its menu only when the finger
+          // stays down a while longer (KakoHeldPress). The desktop has Shift + right click
+          // for a page that takes the context menu away; a touch screen has no key to hold.
+          // Whether the finger is still down cannot be seen from here: once a page has
+          // cancelled the long press, content is sent a touchcancel and nothing after it.
+          if (
+            aEvent.inputSource ===
+              this.contentWindow?.MouseEvent.MOZ_SOURCE_TOUCH &&
+            aEvent.isTrusted
+          ) {
+            this.#sendContextMenu(
+              aEvent.composedTarget,
+              aEvent.screenX,
+              aEvent.screenY,
+              true
+            );
+          }
           return;
         }
 
@@ -135,72 +233,14 @@ export class ContentDelegateChild extends GeckoViewActorChild {
           return;
         }
 
-        function nearestParentAttribute(aNode, aAttribute) {
-          while (
-            aNode &&
-            aNode.hasAttribute &&
-            !aNode.hasAttribute(aAttribute)
-          ) {
-            aNode = aNode.parentNode;
-          }
-          return aNode && aNode.getAttribute && aNode.getAttribute(aAttribute);
-        }
-
-        function createAbsoluteUri(aBaseUri, aUri) {
-          if (!aUri || !aBaseUri || !aBaseUri.displaySpec) {
-            return null;
-          }
-          return Services.io.newURI(aUri, null, aBaseUri).displaySpec;
-        }
-
-        const node = aEvent.composedTarget;
-        const baseUri = node.ownerDocument.baseURIObject;
-        const uri = createAbsoluteUri(
-          baseUri,
-          nearestParentAttribute(node, "href")
-        );
-        const title = nearestParentAttribute(node, "title");
-        const alt = nearestParentAttribute(node, "alt");
-        const elementType = ChromeUtils.getClassName(node);
-        const isImage = elementType === "HTMLImageElement";
-        const isMedia =
-          elementType === "HTMLVideoElement" ||
-          elementType === "HTMLAudioElement";
-        let elementSrc = (isImage || isMedia) && (node.currentSrc || node.src);
-        if (elementSrc) {
-          const isBlob = elementSrc.startsWith("blob:");
-          if (isBlob && !URL.isBoundToBlob(elementSrc)) {
-            elementSrc = null;
-          }
-        }
-
-        if (uri || isImage || isMedia) {
-          const msg = {
-            // We don't have full zoom on Android, so using CSS coordinates
-            // here is fine, since the CSS coordinate spaces match between the
-            // child and parent processes.
-            //
-            // TODO(m_kato):
-            // title, alt and textContent should consider surrogate pair and grapheme cluster?
-            screenX: aEvent.screenX,
-            screenY: aEvent.screenY,
-            baseUri: (baseUri && baseUri.displaySpec) || null,
-            uri,
-            title: (title && title.substring(0, MAX_TEXT_LENGTH)) || null,
-            alt: (alt && alt.substring(0, MAX_TEXT_LENGTH)) || null,
-            elementType,
-            elementSrc: elementSrc || null,
-            textContent:
-              (node.textContent &&
-                node.textContent.substring(0, MAX_TEXT_LENGTH)) ||
-              null,
-            linkText:
-              (node.innerText &&
-                node.innerText.substring(0, MAX_TEXT_LENGTH)) ||
-              null,
-          };
-
-          this.sendAsyncMessage("GeckoView:ContextMenu", msg);
+        if (
+          this.#sendContextMenu(
+            aEvent.composedTarget,
+            aEvent.screenX,
+            aEvent.screenY,
+            false
+          )
+        ) {
           aEvent.preventDefault();
         }
         break;
