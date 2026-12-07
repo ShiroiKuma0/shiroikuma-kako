@@ -455,6 +455,27 @@ credentials by broadcast to an app on that profile's list.
   context, and with it its cookie jar, is `kako-wg:<name>` — so two allowed profiles of one
   name cannot be told apart yet; keying the context on the id would move every open
   WireGuard tab to a new jar and is 白い熊's to decide.
+- **Groups, and profiles turned on when a tab asks (161.0.1+017; Kōjiki chat, 2026-12-08, for
+  kojiki 0.5.8+086).** 白い熊 keeps most of some ninety profiles off and has them in groups on
+  kojiki's WireGuard page. The profile list carries `path` (the group names, outermost first)
+  and `place` (the position in the whole tree; a group stands at its smallest). `KakoWgPicker`
+  is a drill-down over them: a search field over every profile and group name, a path line of
+  pills to step back, at the top level the default and the profiles used last
+  (`KakoWgTabs.recent`, names only), and "No tunnel" under the box. It serves the tab manager's
+  "+", the tab's mark and menu row, the UI settings' default, and the last pill of the home
+  page's profile row — which shows the default, the recent ones and the chosen one only.
+- **`wake=1` is sent only for a tab that is about to use the profile**: `open`, `prepare`,
+  `move`, and every WireGuard tab that begins to load (`KakoWgTabs.watchLoads`, at most once in
+  20 s per profile). Never from `askAll`, `setProfile` or the profile list — or a look at the
+  app would turn on every profile ever used. A `failed: …` answer is shown as a toast.
+- **A page waits for a woken profile (161.0.1+018).** Every answer handed to the engine carries
+  `at` (so that each one changes the preference and is observed) and `woke` (it answered a
+  `wake=1` ask). In `KakoWgProxy.sys.mjs` a top-level document of a profile with no such answer
+  in the last 5 minutes waits up to 6 s for the next one, whatever port is known — kojiki turns
+  a profile it woke off after 10 idle minutes, and that port is then dead. Subresources never
+  wait. On +017 the app reloaded the tab after the failed load instead, and an error page
+  flashed. A page whose load the app does not see as a tab's (an extension's popup) gets no
+  such ask and waits the 6 s out.
 - The contract and kojiki's side belong to the Kōjiki chat.
 
 ## What the app-data backup covers (and the trap in it)
