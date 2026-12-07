@@ -5,6 +5,35 @@ Everything built on top of stock Firefox (release channel) — the Android brows
 `<upstream-base>+<build>`; the fork commits live on `custom`, rebased onto each
 adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products.
 
+## 161.0.1+016 — 2026-12-07
+
+On Android, **a WireGuard tab asks 白い熊 考直 (kojiki) for its tunnel by the profile's id**,
+no longer by its name. The desktop product is unchanged apart from its version; both
+are built from one commit and carry the same number. Built on Firefox 161.0.1.
+
+**Downloads:** `shiroikuma-kako_161.0.1+016_arm64-v8a.apk` for Android (arm64),
+`shiroikuma-kako_161.0.1+016_amd64.deb` for GNU/Linux desktop (amd64).
+
+### Android — WireGuard tabs
+
+- **Asked by id.** A profile's name is not unique in kojiki: after an import had brought
+  profiles of the same names a second time, kojiki's lookup by name took one the
+  browser is not allowed on, and every WireGuard tab was refused. The browser now
+  keeps the id of each allowed profile from kojiki's profile list and names the id
+  when it asks for a proxy.
+- **The list comes first.** At every start and every return to the app the profile
+  list is fetched before the proxies are asked for, so the ids are current; with no
+  answer within 2.5 s — an older kojiki — the names are asked for as before.
+- A name typed by hand, or one the list does not hold, is still asked by name.
+- Of two allowed profiles with one name, the one whose proxy is up is taken, then the
+  one switched on, then the first. A tab's session context, and with it its cookie
+  jar, is still named after the profile's name, so two such profiles cannot be used
+  side by side.
+
+### Not yet confirmed on a device
+
+- This change, and everything listed under 161.0.1+015.
+
 ## 161.0.1+015 — 2026-12-07
 
 On Android, **what an extension does over a WireGuard tab stays in that tab's tunnel**,
