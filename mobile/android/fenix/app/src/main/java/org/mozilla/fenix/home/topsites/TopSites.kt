@@ -62,6 +62,7 @@ import mozilla.components.compose.base.theme.PreviewThemeProvider
 import mozilla.components.compose.base.theme.Theme
 import mozilla.components.feature.top.sites.TopSite
 import mozilla.components.ui.icons.R as iconsR
+import org.mozilla.fenix.kako.KakoHomeSearch
 import org.mozilla.fenix.R
 import org.mozilla.fenix.compose.ContextualMenu
 import org.mozilla.fenix.compose.Favicon
@@ -101,8 +102,17 @@ internal fun TopSites(
     // Deliberately not persisted: every new homepage starts collapsed.
     var isExpanded by remember { mutableStateOf(false) }
 
+    // Fork: while the home page's address bar is edited, the row shows the shortcuts that match the text.
+    val kakoQuery = KakoHomeSearch.query
+    val kakoShown =
+        if (kakoQuery.isBlank()) {
+            state.topSites
+        } else {
+            state.topSites.filter { KakoHomeSearch.matches(kakoQuery, it.title, it.url) }
+        }
+
     TopSites(
-        topSites = state.topSites,
+        topSites = kakoShown,
         topSiteColors = state.colors,
         onTopSiteClick = { topSite ->
             // Fork: with another kind of tab chosen at the top of the home page, the shortcut opens in one of those.

@@ -106,6 +106,7 @@ import org.mozilla.fenix.home.topsites.ui.AddShortcutDialog
 import org.mozilla.fenix.home.ui.HomepageTestTag.HOMEPAGE
 import org.mozilla.fenix.kako.KakoHomeBookmarks
 import org.mozilla.fenix.kako.KakoHomeHistory
+import org.mozilla.fenix.kako.KakoHomeSearches
 import org.mozilla.fenix.kako.KakoHomeTarget
 import org.mozilla.fenix.kako.KakoHomeTargetBar
 import org.mozilla.fenix.theme.FirefoxTheme
@@ -262,6 +263,11 @@ internal fun Homepage(
                             }
 
                             KakoHomeTargetBar(target = kakoTarget, onChange = { kakoTarget = it })
+
+                            // Fork: the latest searches, only while the address bar is edited.
+                            if (state.isSearchInProgress) {
+                                KakoHomeSearches(onOpen = kakoOpen)
+                            }
 
                             if (topSiteState != null) {
                                 TopSitesSection(
