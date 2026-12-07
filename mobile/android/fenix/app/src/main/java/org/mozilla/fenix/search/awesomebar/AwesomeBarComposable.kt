@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -59,6 +60,7 @@ import org.mozilla.fenix.ext.getRootView
 import org.mozilla.fenix.search.BrowserStoreToFenixSearchMapperMiddleware
 import org.mozilla.fenix.search.BrowserToolbarToFenixSearchMapperMiddleware
 import org.mozilla.fenix.search.FenixSearchMiddleware
+import org.mozilla.fenix.kako.KakoHomeSearch
 import org.mozilla.fenix.search.SearchFragmentAction
 import org.mozilla.fenix.search.SearchFragmentAction.CopyCurrentWebsiteDetailsClicked
 import org.mozilla.fenix.search.SearchFragmentAction.EditCurrentWebsiteDetailsClicked
@@ -98,6 +100,8 @@ private fun Modifier.awesomeBarContentWidth(useAddressBarFocusMode: Boolean) =
  * @param tabId [String] Id of the current tab for which a new search was started.
  * @param showScrimWhenNoSuggestions Whether to show a scrim when no suggestions are available.
  * @param searchAccessPoint Where search was started from.
+ * @param kakoPageStaysInView Fork: nothing is laid over the page behind; the page is told the text instead and
+ * filters its own sections ([KakoHomeSearch]). No suggestion is fetched then.
  */
 class AwesomeBarComposable(
     private val activity: HomeActivity,
@@ -111,6 +115,7 @@ class AwesomeBarComposable(
     private val tabId: String? = null,
     private val showScrimWhenNoSuggestions: Boolean = false,
     private val searchAccessPoint: MetricsUtils.Source = MetricsUtils.Source.NONE,
+    private val kakoPageStaysInView: Boolean = false,
 ) {
     private val searchStore by initializeSearchStore()
 
@@ -163,6 +168,12 @@ class AwesomeBarComposable(
                 val hasUrl = components.clipboardHandler.containsURL()
                 searchStore.dispatch(SearchFragmentAction.UpdateClipboardHasUrl(hasUrl))
             }
+        }
+
+        if (kakoPageStaysInView) {
+            val typed = if (isSearchActive) state.query else ""
+            SideEffect { KakoHomeSearch.query = typed }
+            return
         }
 
         if (isSearchActive && shouldShowClipboardBar && orientation == AwesomeBarOrientation.TOP) {
