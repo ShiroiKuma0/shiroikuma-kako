@@ -926,6 +926,7 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
                     components.analytics.crashReporter.submitCaughtException(exception)
                 },
             )
+            org.mozilla.fenix.kako.KakoExtensions.install(this)
             WebExtensionSupport.initialize(
                 components.core.engine,
                 components.core.store,
@@ -936,6 +937,8 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
                         selectTab = selected,
                         engineSession = engineSession,
                         private = isPrivate,
+                        // Fork: the tab's state names the context its session was made with.
+                        contextId = org.mozilla.fenix.kako.KakoExtensions.contextOf(engineSession),
                     )
                 },
                 onCloseTabOverride = { _, sessionId ->
