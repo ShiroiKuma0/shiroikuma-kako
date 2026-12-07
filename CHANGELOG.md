@@ -5,6 +5,48 @@ Everything built on top of stock Firefox (release channel) — the Android brows
 `<upstream-base>+<build>`; the fork commits live on `custom`, rebased onto each
 adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products.
 
+## 161.0.1+015 — 2026-12-07
+
+On Android, **what an extension does over a WireGuard tab stays in that tab's tunnel**,
+and the extensions' **downloads API is answered**. The desktop product is unchanged
+apart from its version; both are built from one commit and carry the same number.
+Built on Firefox 161.0.1.
+
+**Downloads:** `shiroikuma-kako_161.0.1+015_arm64-v8a.apk` for Android (arm64),
+`shiroikuma-kako_161.0.1+015_amd64.deb` for GNU/Linux desktop (amd64).
+
+### Android — extensions and WireGuard tabs
+
+- **An extension's popup loads in the tunnel of the tab it is opened over.** Stock
+  Firefox gives the popup no session context, so over a WireGuard tab everything the
+  popup page loaded itself — a picture, a fetch — went out directly, beside the tunnel
+  and with another cookie jar. It now takes the selected tab's context and privacy
+  when that tab has a tunnel. A link of the popup that opens a new window loads inside
+  the popup and is covered with it.
+- **A tab an extension opens over a WireGuard tab is a WireGuard tab** of the same
+  profile and privacy, listed on its page of the tab manager and marked as one.
+- **Every tab tells an extension its tunnel**: `tabs.Tab.kakoWg`, the profile name on
+  a WireGuard tab and the empty string on any other, without the "tabs" permission.
+  An add-on can thereby refuse a direct load of its own. `cookieStoreId` is unchanged.
+- The cost: a popup page's own `localStorage` and IndexedDB are separate per tunnel.
+  `storage.local` and messaging are not affected.
+
+### Android — the extensions' downloads API
+
+- **`downloads.download` is answered.** Stock Firefox for Android registers no download
+  delegate, and every call waited forever without a result or an error. A GET of an
+  http or https address is now handed to the browser's own download service and the
+  call resolves; anything else is refused with an error.
+- Over a WireGuard tab the download goes through that tab's tunnel, and never directly.
+- Limits: of the request's headers only Referer and User-Agent travel; only the last
+  part of `filename` is used; `downloads.onChanged` is not fired, so the resolved call
+  means "started". Progress shows in the download notification.
+
+### Not yet confirmed on a device
+
+- Everything above: the build is new and was published untested. In particular,
+  whether every extension popup behaves inside a tunnel's context.
+
 ## 161.0.1+014 — 2026-12-07
 
 On Android, a **WireGuard tunnel per tab** and a **home page rebuilt around opening
