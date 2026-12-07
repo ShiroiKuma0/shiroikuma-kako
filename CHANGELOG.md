@@ -5,6 +5,56 @@ Everything built on top of stock Firefox (release channel) — the Android brows
 `<upstream-base>+<build>`; the fork commits live on `custom`, rebased onto each
 adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products.
 
+## 161.0.1+025 — 2026-12-08
+
+On Android, **the browser's context menu opens on a held press where a page blocks the
+long press**, **the "+" of the tab manager opens the home page with that page's kind of
+tab chosen**, and a picture opened in its own tab loads and saves properly. The desktop
+product is unchanged apart from its version; both are built from one commit and carry
+the same number. Built on Firefox 161.0.1. It includes 161.0.1+019 to +024, which were
+not released.
+
+**Downloads:** `shiroikuma-kako_161.0.1+025_arm64-v8a.apk` for Android (arm64),
+`shiroikuma-kako_161.0.1+025_amd64.deb` for GNU/Linux desktop (amd64).
+
+### Android — the held press
+
+- **A finger kept down 0.7 seconds beyond the long press, without moving, opens the
+  browser's context menu** on a page that cancels the long press — the menu with "Open
+  image in new tab" and "Save image". It is what Shift + right click is on the desktop.
+- On a page that does not cancel the long press nothing changes.
+- The menu opens where it always did: on a link, a picture, a video or an audio
+  element. A picture under a transparent overlay, or drawn as a background, is not found.
+
+### Android — the tab manager and the home page
+
+- **The "+" of each of the four pages of tabs opens the home page with that page's kind
+  chosen at its top**: Private, Private WG, Normal or WG. What is then opened from the
+  home page — a shortcut, a bookmark, a history row, a typed address — is a tab of that
+  kind. Before, the "+" of a WireGuard page opened an empty tab, and the "+" of the
+  private page a home page without the choice.
+- On a WireGuard page the profile chosen is the default of the UI settings, or the one
+  picked by a long press on the "+".
+- With "homepage as a new tab" switched on, the earlier behaviour stays.
+
+### Android — a picture in its own tab
+
+- **"Open image in new tab" loads the picture when its tab is first shown.** Loaded in
+  the background it showed as a dot on a black page until a reload.
+- **"Save image" from a picture's own tab names the tab it was opened from as the
+  referrer.** It named the picture's own address, which a server that answers only
+  requests from its own site refused; the save failed.
+
+### Android — extensions
+
+- **A download an extension asks for is announced**: a toast when it begins and one when
+  it has ended, failed or been cancelled. Before, nothing showed that it had started.
+- **It goes to the directory of the browser's download settings**, no longer to the
+  public Downloads directory whatever was set.
+- **The mark of an extension allowed in private browsing**, beside its name in the list
+  of extensions, is a ring with the mask inside it, as the other private-mode marks are.
+  It showed as a plain yellow dot.
+
 ## 161.0.1+018 — 2026-12-08
 
 On Android, **the tunnel of a WireGuard tab is picked from the tree of groups of 白い熊 考直
