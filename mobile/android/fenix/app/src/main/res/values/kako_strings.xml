@@ -162,10 +162,10 @@
     <!-- WireGuard tabs — the two pages of the tab manager and the profile they use. -->
     <string name="kako_subgroup_wireguard">WireGuard tabs</string>
     <string name="kako_wg_profile_row">WireGuard profile</string>
-    <string name="kako_wg_profile_desc">The profile of 白い熊 考直 through which the two WireGuard pages of the tab manager open their tabs. This app must be on that profile’s list there.</string>
+    <string name="kako_wg_profile_desc">The profile of 白い熊 考直 through which the two WireGuard pages of the tab manager open their tabs. This app must be allowed to use that profile’s local proxy there.</string>
     <string name="kako_wg_profile_none">Not set</string>
     <string name="kako_wg_profile_hint">Name of the profile, e.g. cz-pra-cz1</string>
-    <string name="kako_wg_profile_no_list">This app is on no profile’s app list in 白い熊 考直. Add it to a WireGuard profile there first.</string>
+    <string name="kako_wg_profile_no_list">This app may use no profile’s local proxy in 白い熊 考直. Allow it on a WireGuard profile’s local proxy there first.</string>
     <string name="kako_wg_profile_on">on</string>
     <string name="kako_wg_profile_off">off</string>
     <string name="kako_wg_profile_type">Enter a name</string>
