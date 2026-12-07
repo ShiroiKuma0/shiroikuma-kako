@@ -5,6 +5,7 @@
 package org.mozilla.fenix.kako
 
 import android.content.Context
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,7 +44,9 @@ import org.mozilla.fenix.home.ui.horizontalMargin
 import org.mozilla.fenix.theme.FirefoxTheme
 import org.mozilla.fenix.wallpapers.WallpaperTheme
 
-private const val ROW_HEIGHT_DP = 44
+private const val ROW_HEIGHT_DP = 56
+/** The address under a title is dimmer than the title, as on the history screen. */
+private const val URL_ALPHA = 0.6f
 private const val MIN_ROWS = 6
 private const val MAX_ROWS = 40
 
@@ -67,11 +70,13 @@ private val EXCLUDED_VISITS =
  * It is plain history: no groups, no "recently closed", each address once, at its latest visit. The list is read
  * again whenever the screen comes back to the front.
  *
+ * @param target The kind of tab chosen at the top of the page; "open all" opens tabs of that kind.
  * @param onOpen Invoked with the title and the address of the row that was tapped.
  * @param onShowAll Invoked by the header's button, which leads to the history screen.
  */
 @Composable
 internal fun KakoHomeHistory(
+    target: KakoHomeTarget,
     onOpen: (title: String?, url: String) -> Unit,
     onShowAll: () -> Unit,
 ) {
@@ -112,17 +117,27 @@ internal fun KakoHomeHistory(
                         .padding(horizontal = horizontalMargin),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Favicon(url = visit.url, size = 20.dp)
+                Favicon(url = visit.url, size = 24.dp)
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                Text(
-                    text = visit.title?.takeIf { it.isNotBlank() } ?: visit.url,
-                    color = WallpaperTheme.onWallpaper,
-                    overflow = TextOverflow.Ellipsis,
-                    maxLines = 1,
-                    style = FirefoxTheme.typography.body1,
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = visit.title?.takeIf { it.isNotBlank() } ?: Uri.parse(visit.url).host ?: visit.url,
+                        color = WallpaperTheme.onWallpaper,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 1,
+                        style = FirefoxTheme.typography.body1,
+                    )
+
+                    Text(
+                        text = visit.url,
+                        color = WallpaperTheme.onWallpaper.copy(alpha = URL_ALPHA),
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 1,
+                        style = FirefoxTheme.typography.body2,
+                    )
+                }
             }
         }
     }
@@ -130,7 +145,7 @@ internal fun KakoHomeHistory(
     Spacer(modifier = Modifier.height(8.dp))
 
     TextButton(
-        onClick = { openAll(context, visits) },
+        onClick = { target.openAll(context, visits.map { it.url to it.title.orEmpty() }) },
         colors = ButtonDefaults.textButtonColors(contentColor = WallpaperTheme.onWallpaper),
     ) {
         Text(
@@ -147,16 +162,3 @@ private suspend fun latestVisits(context: Context, rows: Int): List<VisitInfo> =
         .sortedByDescending { it.visitTime }
         .distinctBy { it.url }
         .take(rows)
-
-/**
- * Opens every listed page in an ordinary tab of its own, in the order of the list, behind the current one. The tabs
- * are not loaded until they are looked at, as restored tabs are — a screenful of pages loading at once is what this
- * avoids.
- */
-private fun openAll(context: Context, visits: List<VisitInfo>) {
-    val addTab = context.components.useCases.tabsUseCases.addTab
-    visits.forEach { visit ->
-        addTab(url = visit.url, selectTab = false, startLoading = false, title = visit.title.orEmpty())
-    }
-    KakoHints.toast(context, context.getString(R.string.kako_home_history_opened, visits.size))
-}

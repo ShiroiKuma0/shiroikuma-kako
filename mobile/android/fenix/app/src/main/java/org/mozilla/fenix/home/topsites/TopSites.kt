@@ -84,6 +84,7 @@ internal const val TOP_SITES_FAVICON_SIZE = 36
 /**
  * A list of top sites.
  *
+ * @param onOpenElsewhere When set, a tapped shortcut's address is handed to it instead of the interactor.
  * @param state [TopSiteState] describing the top sites to display.
  * @param interactor The interactor which handles user actions with the widget.
  * @param onTopSitesItemBound Invoked during the composition of a top site item.
@@ -91,6 +92,7 @@ internal const val TOP_SITES_FAVICON_SIZE = 36
  */
 @Composable
 internal fun TopSites(
+    onOpenElsewhere: ((String) -> Unit)? = null,
     state: TopSiteState,
     interactor: TopSiteInteractor,
     onTopSitesItemBound: () -> Unit,
@@ -103,10 +105,15 @@ internal fun TopSites(
         topSites = state.topSites,
         topSiteColors = state.colors,
         onTopSiteClick = { topSite ->
-            interactor.onSelectTopSite(
-                topSite = topSite,
-                position = state.topSites.indexOf(topSite),
-            )
+            // Fork: with another kind of tab chosen at the top of the home page, the shortcut opens in one of those.
+            if (onOpenElsewhere != null) {
+                onOpenElsewhere(topSite.url)
+            } else {
+                interactor.onSelectTopSite(
+                    topSite = topSite,
+                    position = state.topSites.indexOf(topSite),
+                )
+            }
         },
         onTopSiteLongClick = interactor::onTopSiteLongClicked,
         onTopSiteImpression = interactor::onTopSiteImpression,
