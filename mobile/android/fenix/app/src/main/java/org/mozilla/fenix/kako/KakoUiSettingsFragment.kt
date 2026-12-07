@@ -665,44 +665,19 @@ class KakoUiSettingsFragment : Fragment() {
         ) {
             // kojiki is asked for the profiles this app may use; an older kojiki does not
             // answer, and then the name is typed.
-            KakoWgTabs.listProfiles(context) { profiles ->
-                if (!isAdded) return@listProfiles
-                when {
-                    profiles == null -> typeWireGuardProfile { value.text = shown() }
-                    profiles.isEmpty() ->
-                        AlertDialog.Builder(context)
-                            .setTitle(R.string.kako_wg_profile_row)
-                            .setMessage(R.string.kako_wg_profile_no_list)
-                            .setPositiveButton(android.R.string.ok, null)
-                            .create()
-                            .applyKakoBorder()
-                            .show()
-                    else -> pickWireGuardProfile(profiles) { value.text = shown() }
+            KakoWgPicker.pick(
+                context = context,
+                title = R.string.kako_wg_profile_row,
+                current = KakoWgTabs.profile(context),
+                withNone = false,
+                onNoAnswer = { if (isAdded) typeWireGuardProfile { value.text = shown() } },
+            ) { profile ->
+                if (profile != null) {
+                    KakoWgTabs.setProfile(context, profile.name, profile.id.takeIf { it >= 0 })
+                    if (isAdded) value.text = shown()
                 }
             }
         }
-    }
-
-    private fun pickWireGuardProfile(profiles: List<KakoWgTabs.Profile>, onChanged: () -> Unit) {
-        val context = requireContext()
-        val current = KakoWgTabs.profile(context)
-        val labels =
-            profiles.map {
-                val state = getString(if (it.on) R.string.kako_wg_profile_on else R.string.kako_wg_profile_off)
-                "${it.name} — $state"
-            }.toTypedArray()
-        AlertDialog.Builder(context)
-            .setTitle(R.string.kako_wg_profile_row)
-            .setSingleChoiceItems(labels, profiles.indexOfFirst { it.name == current }) { dialog, which ->
-                KakoWgTabs.setProfile(context, profiles[which].name, profiles[which].id)
-                onChanged()
-                dialog.dismiss()
-            }
-            .setNeutralButton(R.string.kako_wg_profile_type) { _, _ -> typeWireGuardProfile(onChanged) }
-            .setNegativeButton(android.R.string.cancel, null)
-            .create()
-            .applyKakoBorder()
-            .show()
     }
 
     private fun typeWireGuardProfile(onChanged: () -> Unit) {

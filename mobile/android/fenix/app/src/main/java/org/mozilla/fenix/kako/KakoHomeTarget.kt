@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -196,28 +195,37 @@ internal fun KakoHomeTargetBar(
         }
 
         if (target.wg) {
-            // Asked once, when a WireGuard kind is first chosen. No answer leaves the default alone.
-            var names by remember { mutableStateOf(listOfNotNull(default.takeIf { it.isNotEmpty() })) }
-            LaunchedEffect(Unit) {
-                KakoWgTabs.listProfiles(context) { answer ->
-                    if (!answer.isNullOrEmpty()) {
-                        names = answer.map { it.name }.sortedByDescending { it == default }
-                    }
+            // kojiki may hold a hundred profiles: the row shows the default, the ones used last
+            // and the one chosen, and its last pill opens the whole tree.
+            val names =
+                remember(target.profile) {
+                    (listOf(default) + KakoWgTabs.recent(context) + target.profile)
+                        .filter { it.isNotEmpty() }
+                        .distinct()
                 }
-            }
 
-            if (names.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-                PillRow {
-                    names.forEach { name ->
-                        Pill(
-                            text = name,
-                            selected = target.profile == name,
-                            onClick = { onChange(target.copy(profile = name)) },
-                        )
-                    }
+            PillRow {
+                names.forEach { name ->
+                    Pill(
+                        text = name,
+                        selected = target.profile == name,
+                        onClick = { onChange(target.copy(profile = name)) },
+                    )
                 }
+                Pill(
+                    text = stringResource(R.string.kako_wg_pick_other) + " ›",
+                    selected = false,
+                    onClick = {
+                        KakoWgPicker.pick(
+                            context = context,
+                            title = R.string.kako_wg_pick_title_new,
+                            current = target.profile,
+                            withNone = false,
+                        ) { profile -> if (profile != null) onChange(target.copy(profile = profile.name)) }
+                    },
+                )
             }
         }
     }

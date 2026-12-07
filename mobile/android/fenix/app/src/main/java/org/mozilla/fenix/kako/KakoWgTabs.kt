@@ -16,6 +16,7 @@ import androidx.core.content.edit
 import mozilla.components.ExperimentalAndroidComponentsApi
 import mozilla.components.concept.engine.preferences.Branch
 import org.json.JSONObject
+import org.mozilla.fenix.R
 import org.mozilla.fenix.ext.components
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -53,8 +54,22 @@ object KakoWgTabs {
     private const val OP_PROFILES = "wg_profiles"
     private const val LIST_WAIT_MS = 2500L
 
-    /** One WireGuard profile of kojiki on whose app list this app stands. */
-    data class Profile(val id: Int, val name: String, val on: Boolean, val proxy: String)
+    /**
+     * One WireGuard profile of kojiki whose local proxy this app may use.
+     *
+     * @property path the groups the profile stands in on kojiki's WireGuard page, outermost
+     *   first; empty at the top level, and with a kojiki that has no groups yet.
+     * @property place the profile's position when kojiki's whole tree is read from the top;
+     *   [Int.MAX_VALUE] when it has none.
+     */
+    data class Profile(
+        val id: Int,
+        val name: String,
+        val on: Boolean,
+        val proxy: String,
+        val path: List<String> = emptyList(),
+        val place: Int = Int.MAX_VALUE,
+    )
 
     /** request id -> who waits for the list of profiles. */
     private val listAsked = ConcurrentHashMap<String, (List<Profile>?) -> Unit>()
@@ -68,15 +83,31 @@ object KakoWgTabs {
     // name -> kojiki's id, as a JSON object; learned from every list of profiles kojiki sends.
     private const val KEY_IDS = "profile_ids"
 
+    // The names of the profiles a tab was last opened with or moved to, newest first.
+    private const val KEY_RECENT = "recent"
+    private const val RECENT_MAX = 6
+
     /** What stands for WireGuard on a tab and on the two pages of the tab manager. */
     const val MARK = "WG"
 
-    /** request id -> the profile name it asked for. An answer with an unknown id is dropped. */
-    private val asked = ConcurrentHashMap<String, String>()
+    /** A question put to kojiki: the profile name, and whether it asked to turn the profile on. */
+    private data class Asked(val profile: String, val wake: Boolean)
+
+    /** request id -> what it asked. An answer with an unknown id is dropped. */
+    private val asked = ConcurrentHashMap<String, Asked>()
 
     /** profile -> when it was last asked for (elapsed realtime), to ask once per event. */
     private val askedAt = ConcurrentHashMap<String, Long>()
     private const val ASK_AGAIN_AFTER_MS = 3000L
+
+    /**
+     * profile -> when kojiki was last asked to turn it on. kojiki turns a profile it woke off
+     * again after ten minutes without such an ask and without traffic, so one per load is far
+     * more than it needs; this keeps a page of many loads from sending one each.
+     */
+    private val wokenAt = ConcurrentHashMap<String, Long>()
+    private const val WAKE_AGAIN_AFTER_MS = 20_000L
+
 
     @Volatile
     private var registered = false
@@ -94,7 +125,8 @@ object KakoWgTabs {
                 waiting(list)
                 return
             }
-            val profile = asked.remove(text("request_id")) ?: return
+            val question = asked.remove(text("request_id")) ?: return
+            val profile = question.profile
             val up = text("ok").toBoolean() && text("up").toBoolean() && text("kind") == "http"
             val port = text("port").toIntOrNull()
             val config = JSONObject()
@@ -110,7 +142,58 @@ object KakoWgTabs {
                 config.put("error", text("error"))
                 Log.e(TAG, "no proxy for $profile: state=${text("state")} error=${text("error")}")
             }
+            // "at" makes every answer a change of the preference, so that the engine sees each
+            // one; "woke" tells it that kojiki was asked to turn the profile on, which is what a
+            // page waits for when its profile was not woken lately (KakoWgProxy.sys.mjs).
+            config.put("at", android.os.SystemClock.elapsedRealtime())
+            config.put("woke", question.wake)
             hand(context, profile, config)
+            val wake = text("wake")
+            if (question.wake && !config.optBoolean("up") && wake.startsWith("failed")) {
+                val why = wake.substringAfter(':', "").trim()
+                KakoHints.toast(context, context.getString(R.string.kako_wg_wake_failed, profile, why), long = true)
+            }
+        }
+    }
+
+    /**
+     * Watches the tabs: when a WireGuard tab begins to load, kojiki is asked for its proxy with
+     * the wish to turn the profile on. That covers a tab that is opened, one restored after a
+     * start, and the first load after a pause in which kojiki turned an idle profile off. The
+     * engine holds such a page back until the answer is there, so the page never meets a port
+     * that no longer listens.
+     */
+    fun watchLoads(context: Context) {
+        val app = context.applicationContext
+        var loading = emptySet<String>()
+        app.components.core.store.observeManually { state ->
+            val now = HashSet<String>()
+            state.tabs.forEach { tab ->
+                if (tab.content.loading && isWg(tab.contextId)) {
+                    now.add(tab.id)
+                    if (tab.id !in loading) {
+                        profileOf(tab.contextId)?.let { ask(app, it, wake = true) }
+                    }
+                }
+            }
+            loading = now
+        }.resume()
+    }
+
+    /** The profiles tabs were last opened with or moved to, newest first. Names only. */
+    fun recent(context: Context): List<String> =
+        try {
+            val stored = context.getSharedPreferences(STORE, Context.MODE_PRIVATE).getString(KEY_RECENT, null)
+            val array = org.json.JSONArray(stored ?: "[]")
+            (0 until array.length()).map { array.optString(it) }.filter { it.isNotEmpty() }
+        } catch (e: org.json.JSONException) {
+            emptyList()
+        }
+
+    private fun noteUsed(app: Context, profile: String) {
+        val names = (listOf(profile) + recent(app)).distinct().take(RECENT_MAX)
+        app.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit {
+            putString(KEY_RECENT, org.json.JSONArray(names).toString())
         }
     }
 
@@ -160,7 +243,8 @@ object KakoWgTabs {
         if (profile == profileOf(tab.contextId)) return
         if (profile != null) {
             remember(app, profile)
-            ask(app, profile)
+            noteUsed(app, profile)
+            ask(app, profile, wake = true)
         }
         val wasSelected = store.state.selectedTabId == tabId
         // As in open(): the tab exists at once, and its channels wait in the engine for kojiki's
@@ -319,11 +403,14 @@ object KakoWgTabs {
                 val entry = array.optJSONObject(index) ?: return@mapNotNull null
                 val name = entry.optString("name")
                 if (name.isEmpty()) return@mapNotNull null
+                val path = entry.optJSONArray("path")
                 Profile(
                     id = entry.optInt("id", -1),
                     name = name,
                     on = entry.optBoolean("on", false),
                     proxy = entry.optString("proxy"),
+                    path = (0 until (path?.length() ?: 0)).map { path!!.optString(it) }.filter { it.isNotEmpty() },
+                    place = entry.optInt("place", Int.MAX_VALUE),
                 )
             }
         } catch (e: org.json.JSONException) {
@@ -399,7 +486,8 @@ object KakoWgTabs {
     fun open(context: Context, url: String, profile: String, private: Boolean) {
         val app = context.applicationContext
         remember(app, profile)
-        ask(app, profile)
+        noteUsed(app, profile)
+        ask(app, profile, wake = true)
         // The tab is opened at once: its channels wait in the engine for the answer, and are
         // refused when none comes. Nothing of it can leave before that.
         app.components.useCases.tabsUseCases.addTab(
@@ -414,10 +502,15 @@ object KakoWgTabs {
     fun prepare(context: Context, profile: String) {
         val app = context.applicationContext
         remember(app, profile)
-        ask(app, profile)
+        noteUsed(app, profile)
+        ask(app, profile, wake = true)
     }
 
-    /** Asks for every profile a tab was ever opened with. Called at start and on each return. */
+    /**
+     * Asks for every profile a tab was ever opened with. Called at start and on each return.
+     * Without the wish to turn a profile on: that is asked when a tab of it loads ([watchLoads]),
+     * or every profile ever used would be switched on by a look at the app.
+     */
     fun askAll(context: Context) {
         val app = context.applicationContext
         // The list first: it brings the ids to ask by, and tells whether the chosen profile was
@@ -454,16 +547,33 @@ object KakoWgTabs {
         }
     }
 
-    private fun ask(app: Context, profile: String) {
+    /**
+     * Asks kojiki for the proxy of [profile].
+     *
+     * @param wake whether kojiki is to turn the profile on when it is off (kojiki 0.5.8+086;
+     *   an older kojiki ignores the extra). Only for a tab that is about to use the profile —
+     *   never to show a state or to fill a list.
+     * @return whether a question went out; false when one of the same kind was put a moment ago.
+     */
+    private fun ask(app: Context, profile: String, wake: Boolean = false): Boolean {
         register(app)
         // Opening a tab also brings the app to the foreground, which asks as well.
         val now = android.os.SystemClock.elapsedRealtime()
-        val last = askedAt.put(profile, now)
-        if (last != null && now - last < ASK_AGAIN_AFTER_MS) {
-            return
+        if (wake) {
+            val last = wokenAt.put(profile, now)
+            if (last != null && now - last < WAKE_AGAIN_AFTER_MS) {
+                wokenAt[profile] = last
+                return false
+            }
+            askedAt[profile] = now
+        } else {
+            val last = askedAt.put(profile, now)
+            if (last != null && now - last < ASK_AGAIN_AFTER_MS) {
+                return false
+            }
         }
         val id = UUID.randomUUID().toString()
-        asked[id] = profile
+        asked[id] = Asked(profile, wake)
         val query = Intent(ACTION_QUERY)
             .setComponent(ComponentName(KOJIKI_PACKAGE, KOJIKI_RECEIVER))
             // By id when kojiki has told one: a name is not unique there.
@@ -471,11 +581,14 @@ object KakoWgTabs {
             .putExtra("reply_package", app.packageName)
             .putExtra("reply_action", ACTION_REPLY)
             .putExtra("request_id", id)
-        try {
+        if (wake) query.putExtra("wake", "1")
+        return try {
             app.sendBroadcast(query)
+            true
         } catch (e: SecurityException) {
             asked.remove(id)
             Log.e(TAG, "cannot ask kojiki for $profile", e)
+            false
         }
     }
 
