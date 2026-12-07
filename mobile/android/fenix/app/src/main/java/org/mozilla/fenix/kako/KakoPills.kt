@@ -346,36 +346,29 @@ object KakoPills {
         if (!KakoTheme.isEnabled(context)) return
         val height = px(context, SWITCH_HEIGHT_DP)
         val width = px(context, SWITCH_WIDTH_DP)
-        // Both drawables are masks: their colour comes from the tint lists below.
-        val mask = KakoTheme.alpha(c(context, KakoSlot.SWITCH_ON), 1f)
-        val track = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = height / 2f
-            setStroke(px(context, SWITCH_OUTLINE_DP), mask)
-            setSize(width, height)
-        }
+        // Both parts are drawn by the fork and colour themselves by state; the widget's tints are taken away, so
+        // that nothing it does to a drawable can fill the track (see KakoSwitchDrawables).
         val dotSize = (height * SWITCH_DOT).toInt()
-        val dot = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(mask)
-            setSize(dotSize, dotSize)
-        }
         if (v is MaterialSwitch) {
             v.thumbIconDrawable = null
             v.trackDecorationDrawable = null
         }
-        // The dot sits in a box half the track's width and all of its height, centred with
-        // LAYER insets. Never an InsetDrawable: SwitchCompat takes an InsetDrawable's insets
-        // for the thumb's optical insets and shrinks the TRACK by them on every side.
-        val boxWidth = width / 2
-        val insetH = ((boxWidth - dotSize) / 2).coerceAtLeast(0)
-        val insetV = (height - dotSize) / 2
-        v.thumbDrawable = LayerDrawable(arrayOf<Drawable>(dot)).apply {
-            setLayerInset(0, insetH, insetV, insetH, insetV)
-        }
-        v.trackDrawable = track
-        v.thumbTintList = byChecked(c(context, KakoSlot.SWITCH_ON_DOT), c(context, KakoSlot.SWITCH_OFF_DOT))
-        v.trackTintList = byChecked(c(context, KakoSlot.SWITCH_ON), c(context, KakoSlot.SWITCH_OFF))
+        v.thumbTintList = null
+        v.trackTintList = null
+        v.thumbDrawable =
+            KakoSwitchDot(
+                boxWidth = width / 2,
+                boxHeight = height,
+                dot = dotSize,
+                colors = byChecked(c(context, KakoSlot.SWITCH_ON_DOT), c(context, KakoSlot.SWITCH_OFF_DOT)),
+            )
+        v.trackDrawable =
+            KakoSwitchTrack(
+                width = width,
+                height = height,
+                outline = px(context, SWITCH_OUTLINE_DP).toFloat(),
+                colors = byChecked(c(context, KakoSlot.SWITCH_ON), c(context, KakoSlot.SWITCH_OFF)),
+            )
         v.switchMinWidth = width
         v.showText = false
         v.splitTrack = false
