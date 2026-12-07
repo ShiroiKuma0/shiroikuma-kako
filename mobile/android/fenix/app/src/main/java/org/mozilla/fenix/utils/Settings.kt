@@ -187,6 +187,20 @@ class Settings(
             default = { false },
         )
 
+    /** Fork: whether the home page shows its row of bookmarks. */
+    var showKakoHomeBookmarks by
+        booleanPreference(
+            appContext.getPreferenceKey(R.string.pref_key_kako_home_bookmarks),
+            default = true,
+        )
+
+    /** Fork: whether the home page shows its history section. */
+    var showKakoHomeHistory by
+        booleanPreference(
+            appContext.getPreferenceKey(R.string.pref_key_kako_home_history),
+            default = true,
+        )
+
     /** Indicates if the recent tabs functionality should be visible. */
     var showRecentTabsFeature by
         booleanPreference(

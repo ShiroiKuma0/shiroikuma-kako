@@ -94,6 +94,18 @@ class HomeSettingsFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFragm
         requirePreference<SwitchPreferenceCompat>(R.string.pref_key_customization_bookmarks).apply {
             isChecked = fenixSettings.showBookmarksHomeFeature
             onPreferenceChangeListener = createMetricPreferenceChangeListener("bookmarks")
+            // Fork: upstream's row of bookmark cards is not shown; the fork's row has its own switch.
+            isVisible = false
+        }
+
+        requirePreference<SwitchPreferenceCompat>(R.string.pref_key_kako_home_bookmarks).apply {
+            isChecked = fenixSettings.showKakoHomeBookmarks
+            onPreferenceChangeListener = createMetricPreferenceChangeListener("kako_bookmarks")
+        }
+
+        requirePreference<SwitchPreferenceCompat>(R.string.pref_key_kako_home_history).apply {
+            isChecked = fenixSettings.showKakoHomeHistory
+            onPreferenceChangeListener = createMetricPreferenceChangeListener("kako_history")
         }
 
         requirePreference<SwitchPreferenceCompat>(R.string.pref_key_pocket_homescreen_recommendations).apply {

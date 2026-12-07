@@ -39,6 +39,17 @@
         android:key="@string/pref_key_customization_bookmarks"
         android:title="@string/customize_toggle_bookmarks" />
 
+    <!-- Fork: the bookmarks row and the history section of the home page. -->
+    <androidx.preference.SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="@string/pref_key_kako_home_bookmarks"
+        android:title="@string/customize_toggle_bookmarks" />
+
+    <androidx.preference.SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="@string/pref_key_kako_home_history"
+        android:title="@string/library_history" />
+
     <androidx.preference.SwitchPreferenceCompat
         android:key="@string/pref_key_history_metadata_feature"
         android:title="@string/customize_toggle_recently_visited" />
