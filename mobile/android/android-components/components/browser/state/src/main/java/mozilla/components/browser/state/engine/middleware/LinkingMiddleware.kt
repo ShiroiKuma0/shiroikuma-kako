@@ -103,7 +103,10 @@ internal class LinkingMiddleware(private val scope: CoroutineScope) : Middleware
             performLoadOnMainThread(engineSession, tab.content.url, loadFlags = loadFlags)
         } else {
             val parentEngineSession =
-                if (includeParent && tab is TabSessionState) {
+                // Fork: the first load of a tab that was added without loading names its opening tab
+                // as the referrer too, as it would have when loaded at once; a server may answer
+                // only requests that come from its own site.
+                if (tab is TabSessionState) {
                     tab.parentId?.let { store.state.findTabOrCustomTab(it)?.engineState?.engineSession }
                 } else {
                     null

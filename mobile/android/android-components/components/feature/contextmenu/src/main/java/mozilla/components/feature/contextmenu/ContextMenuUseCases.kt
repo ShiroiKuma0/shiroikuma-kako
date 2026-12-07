@@ -5,6 +5,7 @@
 package mozilla.components.feature.contextmenu
 
 import mozilla.components.browser.state.action.ContentAction
+import mozilla.components.browser.state.selector.findTab
 import mozilla.components.browser.state.action.CopyInternetResourceAction
 import mozilla.components.browser.state.action.ShareResourceAction
 import mozilla.components.browser.state.state.content.DownloadState
@@ -36,9 +37,21 @@ class ContextMenuUseCases(store: BrowserStore) {
             store.dispatch(
                 ContentAction.UpdateDownloadAction(
                     tabId,
-                    download,
+                    kakoReferrer(tabId, download),
                 )
             )
+        }
+
+        /**
+         * Fork: a picture saved from its own tab would name itself as the referrer, and a server
+         * that answers only requests coming from its own site refuses that (403, 白い熊, 2026-12-08).
+         * The tab it was opened from is named instead, as the tab's own load did.
+         */
+        private fun kakoReferrer(tabId: String, download: DownloadState): DownloadState {
+            if (download.referrerUrl != download.url) return download
+            val opener = store.state.findTab(tabId)?.parentId
+                ?.let { store.state.findTab(it) }?.content?.url
+            return if (opener.isNullOrEmpty()) download else download.copy(referrerUrl = opener)
         }
     }
 
