@@ -625,6 +625,20 @@ public class GeckoSession {
                     message.getString("elementSrc"),
                     message.getString("linkText"));
 
+            // Fork: a long press the page cancelled is shown only when the finger stays down
+            // (KakoHeldPress); the view that sees the finger decides.
+            if (message.getBoolean("kakoHeld", false)) {
+              final KakoHeldPress.Gate gate = KakoHeldPress.gate;
+              if (gate != null) {
+                final int heldX = message.getInt("screenX");
+                final int heldY = message.getInt("screenY");
+                gate.defer(
+                    GeckoSession.this,
+                    () -> delegate.onContextMenu(GeckoSession.this, heldX, heldY, elem));
+              }
+              return;
+            }
+
             delegate.onContextMenu(
                 GeckoSession.this, message.getInt("screenX"), message.getInt("screenY"), elem);
 
