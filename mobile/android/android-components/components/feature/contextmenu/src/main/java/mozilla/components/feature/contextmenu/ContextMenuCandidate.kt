@@ -344,11 +344,16 @@ data class ContextMenuCandidate(
                         additionalValidation(tab, hitResult)
                 },
                 action = { parent, hitResult ->
+                    // Fork: the picture is loaded when its tab is first shown, not in the background.
+                        // A picture's own page is fitted to the size of its tab as it loads; loaded in
+                        // a tab that has never been shown it stayed a dot on a black page until a
+                        // reload (白い熊, 2026-12-08). The first load still names the opening tab as
+                        // its referrer (LinkingMiddleware).
                     val tab =
                         tabsUseCases.addTab(
                             hitResult.src,
                             selectTab = false,
-                            startLoading = true,
+                            startLoading = false,
                             parentId = parent.id,
                             contextId = parent.contextId,
                             private = parent.content.private,
