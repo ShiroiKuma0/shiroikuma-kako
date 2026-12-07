@@ -114,6 +114,30 @@ internal data class KakoHomeTarget(
 internal object KakoHomeTargets {
     var current by mutableStateOf(KakoHomeTarget())
 
+    // Until when a kind set by [show] outlives the home page's own return to an ordinary tab.
+    private var shownUntil = 0L
+    private const val SHOWN_FOR_MS = 3000L
+
+    /**
+     * Chooses [target] for the home page that is about to be shown — by the "+" of a page of the tab manager, which
+     * opens the home page with that page's kind chosen.
+     */
+    fun show(target: KakoHomeTarget) {
+        current = target
+        shownUntil = android.os.SystemClock.elapsedRealtime() + SHOWN_FOR_MS
+    }
+
+    /**
+     * Called when the home page is put together: back to an ordinary tab, unless a kind was chosen for this very
+     * showing. The page may be put together more than once on its way (a change of the browsing mode builds the
+     * screen again), which is why the choice holds for a moment and not for one call.
+     */
+    fun onHomeShown() {
+        if (android.os.SystemClock.elapsedRealtime() > shownUntil) {
+            current = KakoHomeTarget()
+        }
+    }
+
     /**
      * Opens [text] — an address, or words to search for — in the kind of tab chosen on the home page, when the home
      * page is where the user is and another kind than an ordinary tab is chosen. Every way of opening a page from

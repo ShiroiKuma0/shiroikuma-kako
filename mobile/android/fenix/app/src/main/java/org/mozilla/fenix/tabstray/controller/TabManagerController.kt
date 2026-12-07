@@ -244,28 +244,46 @@ class DefaultTabManagerController(
 ) : TabManagerController {
 
     override fun handleNormalTabsFabClick() {
-        if (tabsTrayStore.state.selectedPage == Page.WgTabs) {
-            openNewWgTab(isPrivate = false)
-        } else {
-            openNewTab(isPrivate = false)
-        }
+        openHomeFor(isPrivate = false, wg = tabsTrayStore.state.selectedPage == Page.WgTabs)
     }
 
     override fun handlePrivateTabsFabClick() {
-        if (tabsTrayStore.state.selectedPage == Page.PrivateWgTabs) {
-            openNewWgTab(isPrivate = true)
-        } else {
-            openNewTab(isPrivate = true)
-        }
+        openHomeFor(isPrivate = true, wg = tabsTrayStore.state.selectedPage == Page.PrivateWgTabs)
     }
 
     /**
-     * Fork: opens a new tab bound to the WireGuard profile set in the UI settings.
+     * Fork: the "+" of each of the four pages of tabs opens the home page with that page's kind of tab chosen
+     * at its top (白い熊, 2026-12-08). What is then opened from the home page — a shortcut, a bookmark, a typed
+     * address — opens as a tab of that kind, and so belongs to that page.
      *
-     * The tab exists, with its context, before anything is typed: what is then entered loads in
-     * that tab. With the homepage shown as a new tab that is a homepage tab; without it the home
-     * screen belongs to no tab, and a tab made from there would have no context — so the new
-     * tab is an empty one, shown in the browser.
+     * The home page with the choice is the ordinary one, so the browsing mode is the normal one while it is
+     * shown; a private tab opened from it switches the mode itself. With the homepage shown as a new tab the
+     * home page is a tab of its own, and upstream's way — and the fork's earlier one for a WireGuard page —
+     * stays.
+     */
+    private fun openHomeFor(isPrivate: Boolean, wg: Boolean) {
+        if (settings.enableHomepageAsNewTab) {
+            if (wg) openNewWgTab(isPrivate) else openNewTab(isPrivate)
+            return
+        }
+        // For a WireGuard page: the profile picked by a long press on the "+", else the default of the UI
+        // settings. With none set the home page shows the pill that opens the choice.
+        val profile = if (wg) KakoWgTabs.takeProfile(context) else ""
+        org.mozilla.fenix.kako.KakoHomeTargets.show(
+            org.mozilla.fenix.kako.KakoHomeTarget(private = isPrivate, wg = wg, profile = profile),
+        )
+        browsingModeManager.mode = BrowsingMode.Normal
+        navController.popBackStack()
+        navController.navigate(
+            TabManagementFragmentDirections.actionGlobalHome(
+                focusOnAddressBar = !settings.enableHomepageTrendingRecentSearch,
+            ),
+        )
+    }
+
+    /**
+     * Fork: opens a new tab bound to the WireGuard profile set in the UI settings, where the homepage is shown
+     * as a new tab: that homepage tab exists, with its context, before anything is typed.
      */
     private fun openNewWgTab(isPrivate: Boolean) {
         // The profile picked by a long press on the "+", else the default of the UI settings.
@@ -276,13 +294,8 @@ class DefaultTabManagerController(
             return
         }
         browsingModeManager.mode = BrowsingMode.fromBoolean(isPrivate)
-        if (settings.enableHomepageAsNewTab) {
-            KakoWgTabs.open(context, ABOUT_HOME_URL, profile, isPrivate)
-            handleNavigateToHome()
-        } else {
-            KakoWgTabs.open(context, "about:blank", profile, isPrivate)
-            handleNavigateToBrowser()
-        }
+        KakoWgTabs.open(context, ABOUT_HOME_URL, profile, isPrivate)
+        handleNavigateToHome()
     }
 
     override fun handleSyncedTabsFabClick() {
