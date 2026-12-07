@@ -76,10 +76,13 @@ import mozilla.components.lib.state.Store
 import mozilla.components.lib.state.ext.flow
 import mozilla.components.support.base.log.logger.Logger
 import mozilla.components.support.base.utils.NamedThreadFactory
+import mozilla.components.feature.search.ext.buildSearchUrl
 import mozilla.components.support.ktx.kotlin.isUrl
+import mozilla.components.support.ktx.kotlin.toNormalizedUrl
 import mozilla.components.ui.icons.R as iconsR
 import org.mozilla.fenix.NavGraphDirections
 import org.mozilla.fenix.R
+import org.mozilla.fenix.kako.KakoHomeTargets
 import org.mozilla.fenix.browser.BrowserFragmentDirections
 import org.mozilla.fenix.browser.browsingmode.BrowsingModeManager
 import org.mozilla.fenix.components.AppStore
@@ -326,6 +329,21 @@ class BrowserToolbarSearchMiddleware(
                 browserStore.state.search
                     .selectedOrDefaultSearchEngine(private = browsingModeManager.mode.isPrivate)
                     ?.id)
+        // Fork: on the home page, what is typed opens in the kind of tab chosen at its top — a private one, one
+        // bound to a WireGuard tunnel — and never in an ordinary tab beside it.
+        val kakoTarget = KakoHomeTargets.current
+        if (!kakoTarget.isRegular && navController.currentDestination?.id == R.id.homeFragment) {
+            val url =
+                if (text.isUrl() && (isDefaultEngine || searchEngine == null)) {
+                    text.toNormalizedUrl()
+                } else {
+                    searchEngine?.buildSearchUrl(text) ?: text
+                }
+            kakoTarget.open(uiContext, url)
+            browserStore.dispatch(EngagementFinished(abandoned = false))
+            return
+        }
+
         val newTab =
             if (settings.enableHomepageAsNewTab) {
                 false

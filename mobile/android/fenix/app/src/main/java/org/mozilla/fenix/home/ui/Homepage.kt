@@ -109,6 +109,7 @@ import org.mozilla.fenix.kako.KakoHomeHistory
 import org.mozilla.fenix.kako.KakoHomeSearches
 import org.mozilla.fenix.kako.KakoHomeTarget
 import org.mozilla.fenix.kako.KakoHomeTargetBar
+import org.mozilla.fenix.kako.KakoHomeTargets
 import org.mozilla.fenix.theme.FirefoxTheme
 import org.mozilla.fenix.trackingprotection.TrackersBlockedCard
 import org.mozilla.fenix.utils.isLargeScreenSize
@@ -253,7 +254,8 @@ internal fun Homepage(
                             }
 
                             // Fork: the kind of tab the page's links open in; an ordinary tab at every start.
-                            var kakoTarget by remember { mutableStateOf(KakoHomeTarget()) }
+                            remember { KakoHomeTargets.current = KakoHomeTarget() }
+                            val kakoTarget = KakoHomeTargets.current
                             val kakoOpen: (String?, String) -> Unit = { title, url ->
                                 if (kakoTarget.isRegular) {
                                     interactor.onBookmarkClicked(Bookmark(title = title, url = url))
@@ -262,7 +264,7 @@ internal fun Homepage(
                                 }
                             }
 
-                            KakoHomeTargetBar(target = kakoTarget, onChange = { kakoTarget = it })
+                            KakoHomeTargetBar(target = kakoTarget, onChange = { KakoHomeTargets.current = it })
 
                             // Fork: the latest searches, only while the address bar is edited.
                             if (state.isSearchInProgress) {

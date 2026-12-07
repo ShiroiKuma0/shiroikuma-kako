@@ -101,6 +101,15 @@ internal data class KakoHomeTarget(
     }
 }
 
+/**
+ * The kind of tab chosen on the home page now. It is held here, not in the page, because an address typed into the
+ * home page's address bar is opened by the toolbar's middleware, which must open that kind of tab too — on
+ * 161.0.1+011 it opened an ordinary tab outside every tunnel, whatever was chosen.
+ */
+internal object KakoHomeTargets {
+    var current by mutableStateOf(KakoHomeTarget())
+}
+
 private fun Context.homeActivity(): HomeActivity? {
     var current: Context? = this
     while (current is ContextWrapper) {
