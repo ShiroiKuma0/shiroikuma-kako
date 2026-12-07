@@ -446,6 +446,12 @@ credentials by broadcast to an app on that profile's list.
   address to the app's download service (`DownloadAction.AddDownloadAction`, with the selected
   tab's context when that is a WireGuard tab) and refuses anything else with an error. Of the
   request's headers only Referer and User-Agent travel; `downloads.onChanged` is never fired.
+  From 161.0.1+020 the app says so itself, with a toast when the download begins and one when
+  it ends (`KakoExtensions.announce`): the service's notification is silent, and the dialog of
+  an ordinary download belongs to the tab that started it.
+  From +021 it goes to the directory of the browser's download settings
+  (`DownloadFileUtils.currentDownloadLocation`, as `DownloadsFeature` sets it); before, to
+  the public Downloads directory whatever was set.
 - **kojiki is asked by the profile's id, not its name (161.0.1+016; Kōjiki chat, 2026-12-07).**
   A name is not unique in kojiki: an import brought profiles of the same names a second time,
   the lookup by name took one the browser was not allowed on, and every ask was answered
@@ -847,6 +853,58 @@ the previous build's.
   home page are a ring in the role `private_icon`, filled with `background`, the mask in the
   ring's colour — set through upstream's five colour names in Fenix's `colors.xml`; the 72 dp
   drawing got a stroke. Before, ring, fill and mask shared one colour and showed as a plain dot.
+  The mark of an extension allowed in private browsing, beside its name in the list of
+  extensions (`ic_add_on_private_browsing_label`), is drawn the same way from 161.0.1+019; it
+  had been missed, and upstream's filled disc with a white mask showed as a yellow dot.
+- **The "+" of each of the four pages of tabs in the tab manager opens the home page with
+  that page's kind chosen (161.0.1+024; 白い熊, 2026-12-08)** — `openHomeFor` in
+  `TabManagerController`, `KakoHomeTargets.show`. Before, the "+" of a WireGuard page opened an
+  empty tab in the browser, and the "+" of the private page upstream's private home page,
+  which has no such choice. The home page is the ordinary one, in the normal browsing mode;
+  a private tab opened from it switches the mode. The choice made by `show` holds for 3 s,
+  because a change of the browsing mode builds the screen again and each building would
+  otherwise put the choice back to an ordinary tab. With "homepage as a new tab" on, the
+  earlier ways stay.
+
+## The held press (Android, 161.0.1+023, 2026-12-08)
+
+A page can cancel the long press of a finger (`contextmenu`), and the browser's menu with
+"Open image in new tab" then never opens; the desktop has Shift + right click for that. On
+Android **a finger kept down 0.7 s beyond the long press, without moving, opens the browser's
+context menu all the same** (白い熊, 2026-12-08).
+
+- Three places, because none of them knows enough alone. Content
+  (`ContentDelegateChild.sys.mjs`) knows what is under the finger, but once a page cancels the
+  long press it is sent a `touchcancel` and sees nothing after it — so it sends the menu's
+  data at once, marked `kakoHeld`. `GeckoSession.java` hands such a menu to
+  `KakoHeldPress.gate` instead of showing it. `NestedGeckoView` sets the gate: it sees every
+  `MotionEvent` and shows the menu only if the finger is still down, unmoved, 700 ms later.
+- `#sendContextMenu` in the actor is upstream's body of the `contextmenu` case, taken out so
+  that both ways share it. An adoption that rewrites that case brings a conflict there; keep
+  upstream's new body inside `#sendContextMenu`.
+- The menu opens only where upstream's does: on a link, an image, a video or an audio element.
+  A picture under a transparent overlay, or drawn as a background, is not found — that would
+  be a look through the overlays, not built.
+- **Not two fingers.** 161.0.1+022 used a two-finger press; EMUI takes that gesture itself
+  (HiTouch, its screen recognition) and three fingers are its screenshot. Check the phone's
+  system gestures before giving the browser one.
+
+## A picture in its own tab (Android, 161.0.1+025, 2026-12-08)
+
+Measured with the engine's network log on 白い熊's phone, on a site whose server answers a
+picture only when the referrer is the site itself:
+
+- **"Open image in new tab" adds the tab without loading it**; it loads when first shown.
+  Loaded in the background the picture came through the tunnel (304, from the cache) and the
+  page still showed a dot on black until a reload — a display fault, not a network one.
+  The cause in the engine was not found; the tab having no size while it loads is the guess.
+- **The first load of a tab added without loading names its opening tab as the referrer**
+  (`LinkingMiddleware.link`, upstream only when `includeParent` is set).
+- **"Save image" from a picture's own tab names the opening tab as the referrer**
+  (`ContextMenuUseCases.InjectDownloadUseCase`); upstream names the tab's own address, which
+  that server answered with 403. With the opening tab closed, upstream's value stays.
+- **One log file per process**: `MOZ_LOG_FILE` ends in `-%PID`. With one name every new
+  content process truncates the file the others write.
 
 ## Git conventions
 
