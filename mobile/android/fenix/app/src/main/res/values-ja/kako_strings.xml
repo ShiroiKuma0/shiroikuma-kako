@@ -183,6 +183,9 @@
     <string name="kako_wg_pick_group_count">%1$d</string>
     <string name="kako_wg_pick_group_count_on">%1$d・%2$d件オン</string>
     <string name="kako_wg_pick_other">その他…</string>
+    <string name="kako_ext_download_started">ダウンロード中: %1$s</string>
+    <string name="kako_ext_download_done">ダウンロード完了: %1$s</string>
+    <string name="kako_ext_download_failed">ダウンロード失敗: %1$s</string>
     <string name="kako_wg_wake_failed">白い熊 考直は「%1$s」をオンにできませんでした: %2$s</string>
     <string name="kako_wg_no_answer">白い熊 考直から応答がありません。インストールされ、動作しているか確認してください。</string>
     <string name="kako_wg_leave_title">トンネルを外しますか？</string>
