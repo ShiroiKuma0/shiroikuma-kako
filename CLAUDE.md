@@ -770,6 +770,12 @@ the previous build's.
 - **Both fork sections have a switch in the home page settings (161.0.1+008)**:
   `showKakoHomeBookmarks` and `showKakoHomeHistory`, on by default, titled with upstream's
   "Bookmarks" and "History". Upstream's own bookmarks switch is hidden there, as its row is.
+- **The page stays in view while its address bar is edited (161.0.1+009)**: the home fragment's
+  `AwesomeBarComposable` is made with `kakoPageStaysInView`, draws nothing and fetches no
+  suggestion; it hands the typed text to `KakoHomeSearch.query`, by which the history section
+  (the latest 5000 visits, still newest first) and the bookmarks row filter themselves. A touch
+  on the page hides the keyboard and no longer ends the search — ending it would take the filter
+  away under the finger. The address bar of an open tab keeps upstream's suggestions.
 
 ## Git conventions
 

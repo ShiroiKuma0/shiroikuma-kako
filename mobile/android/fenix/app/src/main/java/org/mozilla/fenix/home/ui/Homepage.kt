@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -137,6 +138,7 @@ internal fun Homepage(
     val browsingModeChanged = interactor::onPrivateModeButtonClicked
     var shortcutsDialogState by remember { mutableStateOf<DialogState>(DialogState.Closed) }
 
+    val kakoKeyboard = LocalSoftwareKeyboardController.current
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         Column(
             modifier =
@@ -149,7 +151,10 @@ internal fun Homepage(
                         if (state.isSearchInProgress) {
                             awaitEachGesture {
                                 awaitFirstDown(false, PointerEventPass.Initial)
-                                interactor.onHomeContentFocusedWhileSearchIsActive()
+                                // Fork: the page stays in view and is filtered by the text while the address
+                                // bar is edited. Ending the search here would take the filter away under the
+                                // finger; only the keyboard goes.
+                                kakoKeyboard?.hide()
                             }
                         }
                     }

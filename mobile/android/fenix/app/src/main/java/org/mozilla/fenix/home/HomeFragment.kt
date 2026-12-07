@@ -1403,6 +1403,7 @@ class HomeFragment : Fragment(), UserInteractionHandler, OnLongPressedListener {
                 navController = findNavController(),
                 tabId = bundleArgs.getString(SESSION_TO_START_SEARCH_FOR),
                 searchAccessPoint = args.searchAccessPoint,
+                kakoPageStaysInView = true,
             )
             .also {
                 awesomeBarComposable = it

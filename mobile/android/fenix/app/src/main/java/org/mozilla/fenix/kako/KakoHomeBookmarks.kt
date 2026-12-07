@@ -125,7 +125,10 @@ internal fun KakoHomeBookmarks(
     val storage = context.components.core.bookmarksStorage
     val scope = rememberCoroutineScope()
     var changes by remember { mutableIntStateOf(0) }
-    val bookmarks by produceState(emptyList<BookmarkNode>(), changes) { value = HomeBookmarks.list(context, storage) }
+    val all by produceState(emptyList<BookmarkNode>(), changes) { value = HomeBookmarks.list(context, storage) }
+    // While the address bar is edited, the row shows what matches the text.
+    val query = KakoHomeSearch.query
+    val bookmarks = if (query.isBlank()) all else all.filter { KakoHomeSearch.matches(query, it.title, it.url) }
     val change: (suspend () -> Unit) -> Unit = { work ->
         scope.launch {
             work()
@@ -152,7 +155,7 @@ internal fun KakoHomeBookmarks(
             horizontalArrangement = Arrangement.spacedBy(TOP_SITES_SPACING),
             verticalAlignment = Alignment.Top,
         ) {
-            bookmarks.forEachIndexed { index, bookmark ->
+            bookmarks.forEach { bookmark ->
                 val url = bookmark.url.orEmpty()
                 key(bookmark.guid) {
                     Tile(
@@ -160,7 +163,8 @@ internal fun KakoHomeBookmarks(
                         layout = layout,
                         topSiteColors = topSiteColors,
                         onClick = { onOpen(bookmark.title, url) },
-                        onLongClick = { arrange(context, storage, bookmark, index, bookmarks.size, change) },
+                        // Its place in the whole row, not in what a typed text leaves of it.
+                        onLongClick = { arrange(context, storage, bookmark, all.indexOf(bookmark), all.size, change) },
                     ) {
                         Favicon(url = url, size = layout.faviconSize)
                     }
