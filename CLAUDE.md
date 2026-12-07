@@ -761,9 +761,12 @@ the previous build's.
   order, Normal at every start; under a WG kind, one pill per profile of kojiki's list, the
   default chosen. Shortcuts, bookmarks, history rows and "Open all" open in that kind
   (`KakoHomeTarget.open` / `openAll`); with Normal chosen upstream's own handlers do it.
-- **Bookmarks are one row under the shortcuts** (`KakoHomeBookmarks`): the thirty added last,
-  drawn as shortcuts. Upstream's row of bookmark cards is no longer shown. History rows are
-  title over address, as on the history screen.
+- **Bookmarks are one row under the shortcuts** (`KakoHomeBookmarks`), and the row is one
+  bookmark directory (161.0.1+007): "Home page" under the mobile bookmarks, found by the id in
+  `shared_prefs/kako_home`, else by its name, and created at the first addition. The last tile
+  moves a bookmark into it; a long press moves one left or right, takes it off the row (back
+  to the mobile bookmarks) or deletes it. Upstream's row of bookmark cards is no longer shown.
+  History rows are title over address, as on the history screen.
 
 ## Git conventions
 
