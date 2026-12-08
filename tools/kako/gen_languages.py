@@ -84,7 +84,6 @@ LANGUAGES = [
     ("kk", "KZ"),
     ("kmr", "TR"),
     ("ko", "KR"),
-    ("ml", "IN"),
     ("nb-NO", "NO"),
     ("nl", "NL"),
     ("nn-NO", "NO"),
