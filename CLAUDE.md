@@ -1,15 +1,12 @@
 # CLAUDE.md — 白い熊 火狐 (`shiroikuma.kako`)
 
-This file is loaded automatically by Claude Code. It captures the fork's facts,
-build pipeline, and operating conventions so a fresh session can pick up
-exactly where the previous one left off. For anything about **building,
-signing, versioning, sideloading, or syncing to a new upstream version**, the
-authoritative guidance is the skills under `.claude/skills/`:
+This file is loaded automatically by Claude Code. It captures what is particular
+to this fork's code, so a fresh session can pick up exactly where the previous one
+left off.
 
-- **`kako-build`** — identity, branch/remote model, the customization commits,
-  versioning, signing, and the build + sign + `adb push` pipeline.
-- **`upstream-new-version`** — check for a newer upstream release tag,
-  fast-forward `release`, rebase `custom` onto it, and rebuild.
+**Sync, commit and release are the global skills “up”, “c” and “p”**, with this
+repository's sheet `~/.claude/skills/up/repos/shiroikuma-kako.md` — the build
+commands, signing, versioning, delivery and what must survive a sync are there.
 
 ## Two products, one tree (hard rule)
 
@@ -18,7 +15,7 @@ same tree, the same upstream tag and the same build counter:
 
 | Product | mozconfig | objdir | Artifact in `~/tmp/` |
 |---|---|---|---|
-| **Android** (Fenix) | `tools/kako/mozconfig` | `objdir-kako` | `shiroikuma-kako_<ver>_arm64-v8a.apk` |
+| **Android** (Fenix) | `tools/kako/mozconfig-android-src` | `objdir-kako-src` | `shiroikuma-kako_<ver>_arm64-v8a.apk` |
 | **Desktop** (GNU/Linux amd64) | `tools/kako/mozconfig-desktop` | `objdir-kako-desktop` | `shiroikuma-kako_<ver>_amd64.deb` |
 
 **Adopting a new upstream version means updating and building BOTH.** Never
@@ -45,9 +42,9 @@ reuses the number the APK already burned).
 - Display label: **白い熊 火狐**.
 - Remotes: `origin` → `ShiroiKuma0/shiroikuma-kako` (GitHub fork),
   `upstream` → `mozilla-firefox/firefox`.
-- Branches: `release` is a pure upstream mirror of the upstream release
-  branch; **`custom`** carries all fork work, rebased onto each upstream
-  release tag. Pushes go to `origin/custom`.
+- Branches: `release` is the upstream mirror, set to the adopted release tag;
+  **`custom`** carries all fork work, rebased onto that tag, and is the default
+  branch on GitHub.
 
 ## Why this fork exists (the key requirement)
 
@@ -55,14 +52,12 @@ reuses the number the APK already burned).
 Firefox hides behind `Config.channel.isNightlyOrDebug` (Nightly-only). The
 fork's defining patch flips those Fenix-side channel gates open on the release
 channel (custom add-on collection setting, secret settings, about:config).
-Extensions from a collection are AMO-signed, so the signing enforcement baked
-into the prebuilt release GeckoView never bites — which is what lets us use
-fast **artifact builds** (prebuilt engine; only Kotlin/Java compiles locally).
+Extensions from a collection are AMO-signed, so the release channel's signing
+enforcement never bites.
 
-**Artifact-build constraint (Android only):** Gecko itself is still a prebuilt
-artifact — an engine (C++/Rust/Gecko) patch would force a full multi-hour
-compile, so avoid it; none planned. The desktop product has no such constraint:
-it is a full compile from source either way.
+Both products compile the engine from source, so engine patches (C++, Rust, Gecko's
+JavaScript modules) are possible and some exist — each is a watch-point at the next
+adoption; keep them few and record them here.
 
 **Toolchain floor (160):** NDK r30 at `~/.mozbuild/android-ndk-r30` and cmdline-tools 23.0,
 installed with `./mach python python/mozboot/mozboot/android.py --ndk-only --no-interactive`
@@ -107,7 +102,7 @@ force-closed. A pid seconds after `monkey` is not proof either — check that no
 notification fired, and load a page, which exercises the places storage that crashes.
 
 **But never run the install yourself** (白い熊, 2026-09-10). Builds are delivered by
-`adb push` and 白い熊 installs them; ask him to install and say when it is done, then
+`adb push` and 白い熊 installs them; ask 白い熊 to install and say when it is done, then
 run the checks below against the installed app. Everything read-only stays available
 — `adb shell`, `logcat`, `dumpsys`, `screencap`, the app's own automation export.
 
@@ -172,12 +167,7 @@ That means, in Fenix, android-components, the longfox module *and* the vendored
 application-services: no `libs.mozilla.glean`, no `glean-gradle-plugin`, no
 `metrics.yaml`/`pings.yaml`, and no `GleanMetrics` call sites. An upstream
 adoption will drag all of it back in; strip it again before shipping, and check
-the dex rather than trusting the source:
-
-```bash
-unzip -p ~/tmp/shiroikuma-kako_<ver>_arm64-v8a.apk 'classes*.dex' \
-  | grep -c -a -o -F "mozilla/telemetry/glean"      # must be 0
-```
+the dex with the five-name loop above rather than trusting the source.
 
 **When stripping telemetry, real code hides inside it.** Deleting statements by
 their receiver silently removed `PlacesConnection.runMaintenance`'s vacuum,
@@ -698,7 +688,7 @@ whose mirror-image bug was in the per-entry data descriptors):
 | `ZipInputStream`, every entry read to EOF | local headers, descriptors, **that bytes inflate** | central directory |
 
 The gate: run both readers on-device and require the same entry count and byte
-total. `.claude/skills/` has no harness for this; the throwaway is a 40-line
+total. There is no harness for this in the tree; the throwaway is a 40-line
 `AndroidZipTest.java` → `d8` → `adb shell CLASSPATH=classes.dex app_process /`.
 A desktop reader cannot stand in for either — OpenJDK 21, `unzip`, Python
 `zipfile` and 7z all accept archives Android's native `ZipFile.open` rejects.
@@ -772,41 +762,14 @@ Four things still do not survive a round trip:
 `account.json`, in a plain ZIP unless 応用管理's encryption is on. Anything that can
 read a backup can sign in as him. Never write one to shared storage as scratch.
 
-## Build & deploy pipeline (summary — see `kako-build` skill)
+## The Android version code is a plain number
 
-Outputs, both always copied to `~/tmp/`:
-
-- Android: `shiroikuma-kako_<upstreamver>+<nnn>_arm64-v8a.apk`
-- Desktop: `shiroikuma-kako_<upstreamver>+<nnn>_amd64.deb`
-
-**Always build after changes** — finish every set of working-tree edits by
-running the full pipeline (bump, assemble, sign, verify, copy to `~/tmp/`)
-without waiting to be asked. Build **the product(s) the changes touch**; a
-change under `mobile/android/` needs the APK, one under `browser/` needs the
-deb, and anything shared — an upstream adoption above all — needs **both**. A
-task is unfinished until the fresh artifact(s) are on disk; if a build fails,
-stop and surface the error.
-
-**Deliver automatically via `/after-build`** — do not ask "shall I push?".
-The skill walks the reachability chain and ships once. (This supersedes the old
-"always ask before `adb push`" rule, dropped 2026-07-09.) The deb is a desktop
-artifact: it stays in `~/tmp/` for 白い熊 to install, it is not pushed to the
-phone.
-
-**Never `git push` without 白い熊's explicit go-ahead.**
-
-## The Android version code follows the version (161.0.1+002, 2026-12-06)
-
-`versionCode = 2020000000 + (major - 161) * 100000 + minor * 10000 + patch * 1000 + counter`,
-computed in `mobile/android/fenix/app/build.gradle` from `customBaseVersionName` and
-`customBuildNumber`; 161.0.1+002 is `2020001002`. It rises with every build and with every
-adoption, and the build fails when a part leaves its range (minor and patch 0–9, counter 1–999).
-
-Upstream's code counts the hours of the build id, which a gradle-only build does not renew:
-161.0+011 and 161.0.1+001 both carried `2016200514`, and so did other pairs built within one
-hour. Anything that compares codes saw no update. The floor `2020000000` lies above every code
-built before. After an adoption, read the code with `aapt2 dump badging` and compare it with
-the previous build's.
+`FORK_VERSION_CODE` in `gradle.properties`, raised by one with every build by
+`tools/kako/bump-build.sh` and read by `mobile/android/fenix/app/build.gradle`; never
+computed. Upstream's code counts the hours of the build id, which a gradle-only build does
+not renew: 161.0+011 and 161.0.1+001 both carried `2016200514`, and anything that compares
+codes saw no update. From 161.0.1+002 to +025 the code was computed from the version
+(`2020000000 + …`); the plain number continues from there.
 
 ## The home page (Android, 161.0.1+005, 2026-12-07)
 

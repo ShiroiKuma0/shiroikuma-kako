@@ -158,7 +158,7 @@ The icon is the Nightly fox redrawn as yellow line art on black, from one master
 ## Built on Mozilla Firefox
 A fork of [mozilla-firefox/firefox](https://github.com/mozilla-firefox/firefox) tracking the **release** channel tag-to-tag (app id `shiroikuma.kako`, so it coexists with the official builds). All credit to Mozilla for the browser itself; the code remains under the [Mozilla Public License 2.0](LICENSE).
 
-Branch model: `release` is a byte-identical upstream mirror; **`custom`** carries every fork commit, rebased onto each adopted `FIREFOX_*_RELEASE` tag.
+Branch model: `release` is a byte-identical upstream mirror, set to the adopted `FIREFOX_*_RELEASE` tag; **`custom`** carries every fork commit, rebased onto that tag. The fork's changelog is [`CHANGELOG-shiroikuma.md`](CHANGELOG-shiroikuma.md).
 
 ## Building
 
