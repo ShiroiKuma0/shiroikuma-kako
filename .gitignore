@@ -432,3 +432,8 @@ CLAUDE.local.md
 # Ignore .json.gz (typically profiles) in the root directory
 # lint-ignore-next-line: git-only
 /*.json.gz
+
+# 白い熊 fork: work files of the chat (never tracked), and the chat's settings,
+# which stay local (upstream's tracked copy is removed in the fork).
+/.scratch/
+/.claude/settings.json
