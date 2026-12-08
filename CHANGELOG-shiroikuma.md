@@ -7,14 +7,30 @@ adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top
 release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
 version, what upstream brings under “Upstream Firefox”.
 
-## Unreleased
+## 161.0.1+026 — 2026-12-08
 
 ### 白い熊 火狐
 
+A housekeeping release on Firefox 161.0.1: the browser behaves as in 161.0.1+025, and
+what changed is how builds are numbered and how the repository is kept. Both products are
+built from one commit and carry the same number.
+
+**Downloads:** `shiroikuma-kako_161.0.1+026_arm64-v8a.apk` for Android (arm64),
+`shiroikuma-kako_161.0.1+026_amd64.deb` for GNU/Linux desktop (amd64).
+
 - **The Android version code is a plain number** that rises by one with every build
-  (`FORK_VERSION_CODE`), no longer computed from the version. It continues from
-  161.0.1+025, so the phone sees every new build as an update.
-- **The build counter starts again at +000 on a new Firefox version**, by itself.
+  (`FORK_VERSION_CODE` in `gradle.properties`, `2020001026` for this build), no longer
+  computed from the version. It continues from 161.0.1+025's `2020001025`, so the phone
+  sees this build, and every later one, as an update.
+- **The build counter starts again at +000 on a new Firefox version**, by itself:
+  `tools/kako/bump-build.sh` compares the base version with the one the counter counts on
+  (`BUILD_NUMBER_BASE`). Before, it was reset by hand and the first build was +001.
+- **The changelog is `CHANGELOG-shiroikuma.md`**, with the fork's changes and upstream's
+  in separate parts of each release; nothing of the earlier entries was dropped.
+- **Repository only:** the local Claude Code skills, ours and upstream's 28, are gone, and
+  so is the tracked `.claude/settings.json`; the `release` branch stands on the adopted tag
+  `FIREFOX_161_0_1_RELEASE`, and upstream's other branches are no longer copied to this
+  repository.
 
 ## 161.0.1+025 — 2026-12-08
 
