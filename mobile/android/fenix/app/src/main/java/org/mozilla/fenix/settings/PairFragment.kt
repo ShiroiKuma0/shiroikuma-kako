@@ -21,7 +21,6 @@ import mozilla.components.service.fxa.manager.SCOPE_SESSION
 import mozilla.components.service.fxa.manager.SCOPE_SYNC
 import mozilla.components.support.base.feature.UserInteractionHandler
 import mozilla.components.support.base.feature.ViewBoundFeatureWrapper
-import org.mozilla.fenix.GleanMetrics.SyncAuth
 import org.mozilla.fenix.R
 import org.mozilla.fenix.e2e.SystemInsetsPaddedFragment
 import org.mozilla.fenix.ext.requireComponents
@@ -126,12 +125,6 @@ class PairFragment : Fragment(R.layout.fragment_pair), UserInteractionHandler, S
     private fun exitPairing(reason: ScannerCloseReason) {
         if (!hasExited) {
             hasExited = true
-            SyncAuth.pairingScannerClosed.record(
-                SyncAuth.PairingScannerClosedExtra(
-                    reason = reason.telemetryId,
-                    entrypoint = args.entrypoint.entryName,
-                )
-            )
             findNavController().popBackStack(R.id.pairFragment, true)
         }
     }

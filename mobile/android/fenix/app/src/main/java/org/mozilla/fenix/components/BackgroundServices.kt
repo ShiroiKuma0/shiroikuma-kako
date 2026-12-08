@@ -345,9 +345,6 @@ internal class TelemetryAccountObserver(
         val entrypoint = settings.lastAuthFlowEntrypoint ?: return
         settings.lastAuthFlowEntrypoint = null
 
-        if (entrypoint == FenixFxAEntryPoint.OnboardingPairing.entryName) {
-            Onboarding.syncPairingCardSignedIn.record(Onboarding.SyncPairingCardSignedInExtra(authType = authType))
-        }
     }
 }
 

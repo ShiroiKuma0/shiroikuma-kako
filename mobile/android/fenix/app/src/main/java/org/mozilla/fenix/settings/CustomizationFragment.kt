@@ -434,7 +434,6 @@ class CustomizationFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFrag
             resources.getString(R.string.pref_key_dynamic_toolbar) -> {
             }
             resources.getString(R.string.pref_key_customize_menu) -> {
-                CustomizeMenu.launched.record(CustomizeMenu.LaunchedExtra(source = "settings"))
                 nav(
                     id = R.id.customizationFragment,
                     directions = CustomizationFragmentDirections.actionCustomizationFragmentToCustomizeMenuFragment(),

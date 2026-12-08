@@ -134,11 +134,6 @@ class IntentReceiverActivity : Activity() {
      */
     private fun processPairingLink(data: Uri) {
         if (hasCompletedOnboarding()) {
-            SyncAuth.pairingLinkOpened.record(
-                SyncAuth.PairingLinkOpenedExtra(
-                    campaignAttributed = components.settings.isUserPairingCampaignAttributed
-                )
-            )
             launchAuthCustomTab(data)
         } else {
             launchHome()
