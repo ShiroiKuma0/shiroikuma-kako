@@ -3,9 +3,22 @@
 Everything built on top of stock Firefox (release channel) — the Android browser
 (Fenix) and, since 153.0.4+019, the GNU/Linux desktop build. Tags are
 `<upstream-base>+<build>`; the fork commits live on `custom`, rebased onto each
-adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products.
+adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top; each
+release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
+version, what upstream brings under “Upstream Firefox”.
+
+## Unreleased
+
+### 白い熊 火狐
+
+- **The Android version code is a plain number** that rises by one with every build
+  (`FORK_VERSION_CODE`), no longer computed from the version. It continues from
+  161.0.1+025, so the phone sees every new build as an update.
+- **The build counter starts again at +000 on a new Firefox version**, by itself.
 
 ## 161.0.1+025 — 2026-12-08
+
+### 白い熊 火狐
 
 On Android, **the browser's context menu opens on a held press where a page blocks the
 long press**, **the "+" of the tab manager opens the home page with that page's kind of
@@ -17,7 +30,7 @@ not released.
 **Downloads:** `shiroikuma-kako_161.0.1+025_arm64-v8a.apk` for Android (arm64),
 `shiroikuma-kako_161.0.1+025_amd64.deb` for GNU/Linux desktop (amd64).
 
-### Android — the held press
+#### Android — the held press
 
 - **A finger kept down 0.7 seconds beyond the long press, without moving, opens the
   browser's context menu** on a page that cancels the long press — the menu with "Open
@@ -26,7 +39,7 @@ not released.
 - The menu opens where it always did: on a link, a picture, a video or an audio
   element. A picture under a transparent overlay, or drawn as a background, is not found.
 
-### Android — the tab manager and the home page
+#### Android — the tab manager and the home page
 
 - **The "+" of each of the four pages of tabs opens the home page with that page's kind
   chosen at its top**: Private, Private WG, Normal or WG. What is then opened from the
@@ -37,7 +50,7 @@ not released.
   picked by a long press on the "+".
 - With "homepage as a new tab" switched on, the earlier behaviour stays.
 
-### Android — a picture in its own tab
+#### Android — a picture in its own tab
 
 - **"Open image in new tab" loads the picture when its tab is first shown.** Loaded in
   the background it showed as a dot on a black page until a reload.
@@ -45,7 +58,7 @@ not released.
   referrer.** It named the picture's own address, which a server that answers only
   requests from its own site refused; the save failed.
 
-### Android — extensions
+#### Android — extensions
 
 - **A download an extension asks for is announced**: a toast when it begins and one when
   it has ended, failed or been cancelled. Before, nothing showed that it had started.
@@ -57,6 +70,8 @@ not released.
 
 ## 161.0.1+018 — 2026-12-08
 
+### 白い熊 火狐
+
 On Android, **the tunnel of a WireGuard tab is picked from the tree of groups of 白い熊 考直
 (kojiki)**, and **a profile that is off is turned on when a tab asks for it**. The desktop
 product is unchanged apart from its version; both are built from one commit and carry
@@ -67,7 +82,7 @@ an older kojiki the profiles are one flat list and nothing is turned on.
 **Downloads:** `shiroikuma-kako_161.0.1+018_arm64-v8a.apk` for Android (arm64),
 `shiroikuma-kako_161.0.1+018_amd64.deb` for GNU/Linux desktop (amd64).
 
-### Android — WireGuard tabs
+#### Android — WireGuard tabs
 
 - **The picker is a drill-down.** A group of kojiki's WireGuard page is a row with the
   number of its profiles and a ›; groups and profiles stand in the order they have on
@@ -97,13 +112,15 @@ an older kojiki the profiles are one flat list and nothing is turned on.
   typically a fraction of a second. The parts of a page never wait. A tab still never
   gets a direct connection.
 
-### Not yet confirmed on a device
+#### Not yet confirmed on a device
 
 - All of the above. On the phone it was built for, kojiki listed no profile for the
   browser at the time, so the picker showed only its note about that.
 - Everything listed under 161.0.1+016 and 161.0.1+015.
 
 ## 161.0.1+016 — 2026-12-07
+
+### 白い熊 火狐
 
 On Android, **a WireGuard tab asks 白い熊 考直 (kojiki) for its tunnel by the profile's id**,
 no longer by its name. The desktop product is unchanged apart from its version; both
@@ -112,7 +129,7 @@ are built from one commit and carry the same number. Built on Firefox 161.0.1.
 **Downloads:** `shiroikuma-kako_161.0.1+016_arm64-v8a.apk` for Android (arm64),
 `shiroikuma-kako_161.0.1+016_amd64.deb` for GNU/Linux desktop (amd64).
 
-### Android — WireGuard tabs
+#### Android — WireGuard tabs
 
 - **Asked by id.** A profile's name is not unique in kojiki: after an import had brought
   profiles of the same names a second time, kojiki's lookup by name took one the
@@ -128,11 +145,13 @@ are built from one commit and carry the same number. Built on Firefox 161.0.1.
   jar, is still named after the profile's name, so two such profiles cannot be used
   side by side.
 
-### Not yet confirmed on a device
+#### Not yet confirmed on a device
 
 - This change, and everything listed under 161.0.1+015.
 
 ## 161.0.1+015 — 2026-12-07
+
+### 白い熊 火狐
 
 On Android, **what an extension does over a WireGuard tab stays in that tab's tunnel**,
 and the extensions' **downloads API is answered**. The desktop product is unchanged
@@ -142,7 +161,7 @@ Built on Firefox 161.0.1.
 **Downloads:** `shiroikuma-kako_161.0.1+015_arm64-v8a.apk` for Android (arm64),
 `shiroikuma-kako_161.0.1+015_amd64.deb` for GNU/Linux desktop (amd64).
 
-### Android — extensions and WireGuard tabs
+#### Android — extensions and WireGuard tabs
 
 - **An extension's popup loads in the tunnel of the tab it is opened over.** Stock
   Firefox gives the popup no session context, so over a WireGuard tab everything the
@@ -158,7 +177,7 @@ Built on Firefox 161.0.1.
 - The cost: a popup page's own `localStorage` and IndexedDB are separate per tunnel.
   `storage.local` and messaging are not affected.
 
-### Android — the extensions' downloads API
+#### Android — the extensions' downloads API
 
 - **`downloads.download` is answered.** Stock Firefox for Android registers no download
   delegate, and every call waited forever without a result or an error. A GET of an
@@ -169,12 +188,14 @@ Built on Firefox 161.0.1.
   part of `filename` is used; `downloads.onChanged` is not fired, so the resolved call
   means "started". Progress shows in the download notification.
 
-### Not yet confirmed on a device
+#### Not yet confirmed on a device
 
 - Everything above: the build is new and was published untested. In particular,
   whether every extension popup behaves inside a tunnel's context.
 
 ## 161.0.1+014 — 2026-12-07
+
+### 白い熊 火狐
 
 On Android, a **WireGuard tunnel per tab** and a **home page rebuilt around opening
 things**: a selector for the kind of tab, the shortcuts and bookmarks as one row each,
@@ -185,7 +206,7 @@ its version; both are built from one commit and carry the same number.
 **Downloads:** `shiroikuma-kako_161.0.1+014_arm64-v8a.apk` for Android (arm64),
 `shiroikuma-kako_161.0.1+014_amd64.deb` for GNU/Linux desktop (amd64).
 
-### Android — a WireGuard tunnel per tab
+#### Android — a WireGuard tunnel per tab
 
 - **Several profiles side by side.** A long press on the "+" of a WireGuard page of the
   tab manager picks the profile for that one tab from kojiki's list; a tap opens on the
@@ -203,7 +224,7 @@ its version; both are built from one commit and carry the same number.
 - **Follows kojiki 0.5.8+065**: a profile's local proxy has its own list of apps that
   may use it. The two texts that explain a missing profile say so.
 
-### Android — the home page
+#### Android — the home page
 
 - **The kind of tab is chosen at the top**: pills for Private, Private WG, Normal and
   WG, in the tab manager's order, Normal at every start; under a WireGuard kind, one
@@ -226,7 +247,7 @@ its version; both are built from one commit and carry the same number.
 - **A switch each** for the bookmarks row and the history section, in the home page
   settings.
 
-### Android — the 白い熊 火狐 UI
+#### Android — the 白い熊 火狐 UI
 
 - **Switches of the settings screens** are drawn by drawables of the fork's own that
   take no tint: as tinted shapes they showed as filled pills without a dot.
@@ -234,13 +255,15 @@ its version; both are built from one commit and carry the same number.
   home page — are a ring with a black fill and the mask in the ring's colour, named by
   colour roles. They showed as plain dots.
 
-### Not yet confirmed on a device
+#### Not yet confirmed on a device
 
 The switches, the private-mode discs and the QR scanner's obedience to the selector
 were built after the last look at a screen. Moving a tab between two tunnels with its
 history is built as described and not yet exercised with two live profiles.
 
 ## 161.0.1+002 — 2026-12-06
+
+### 白い熊 火狐
 
 Firefox **161.0.1** adopted for both products, and an Android version code that rises
 with every build. Build +001 was the adoption itself and was not published: its version
@@ -250,7 +273,7 @@ carry the same number.
 **Downloads:** `shiroikuma-kako_161.0.1+002_arm64-v8a.apk` for Android (arm64),
 `shiroikuma-kako_161.0.1+002_amd64.deb` for GNU/Linux desktop (amd64).
 
-### Both products — Firefox 161.0.1
+#### Both products — Firefox 161.0.1
 
 - **Rebased onto `FIREFOX_161_0_1_RELEASE`.** Upstream's point release brings, among
   others: a Content Security Policy fix (`upgrade-insecure-requests` of one policy is
@@ -261,7 +284,7 @@ carry the same number.
   Adjust service, which the fork deletes; it stays deleted. The dex of the APK holds no
   Glean, Adjust, Sentry or crash-upload class, as before.
 
-### Android — the version code follows the version
+#### Android — the version code follows the version
 
 - **Every build is now an update to the one before.** Upstream derives the version code
   from the hour of the build id, which a build of the app alone does not renew. Builds
@@ -274,7 +297,15 @@ carry the same number.
   version, its floor lies above every code built before, and the build fails rather
   than produce a code when a part leaves its range.
 
+### Upstream Firefox 161.0.1
+
+Rebased onto `FIREFOX_161_0_1_RELEASE`. Upstream’s notes:
+<https://www.mozilla.org/en-US/firefox/161.0.1/releasenotes/> (desktop),
+<https://www.mozilla.org/en-US/firefox/android/161.0.1/releasenotes/> (Android).
+
 ## 161.0+011 — 2026-12-06
+
+### 白い熊 火狐
 
 **WireGuard tabs** for the Android browser, on Firefox **161.0**: a tab bound to one
 WireGuard profile of 白い熊 考直 (kojiki), beside ordinary tabs, with HTTPS-Only Mode as
@@ -285,7 +316,7 @@ the same number.
 **Downloads:** `shiroikuma-kako_161.0+011_arm64-v8a.apk` for Android (arm64),
 `shiroikuma-kako_161.0+011_amd64.deb` for GNU/Linux desktop (amd64).
 
-### Android — WireGuard tabs
+#### Android — WireGuard tabs
 
 - **What it is.** kojiki routes per app, so without help the whole browser is on a
   WireGuard profile or off it. kojiki offers a CONNECT proxy on the loopback address for
@@ -325,7 +356,7 @@ the same number.
 - **One engine line** makes the proxy's credentials travel without a password prompt:
   the proxy authorization header is sent for a proxy of type `http` too.
 
-### Android — fewer connections of the browser's own
+#### Android — fewer connections of the browser's own
 
 - **HTTPS-Only Mode is on unless switched off**, and a failed HTTPS attempt no longer
   exempts a site for a week.
@@ -334,11 +365,11 @@ the same number.
   outside any tab — and the second also looked up `example.org` and `cloudflare-dns.com`.
 - The signed APK counts **zero** for Glean, Adjust, Sentry and both crash-upload services.
 
-### Desktop
+#### Desktop
 
 - No change of its own. The deb is rebuilt so that both products stay at one version.
 
-### Known limits
+#### Known limits
 
 - A download resumed after a restart of the app is not bound to its WireGuard tab's
   profile.
@@ -347,6 +378,8 @@ the same number.
 
 ## 161.0+004 — 2026-12-02
 
+### 白い熊 火狐
+
 A fix release on Firefox **161.0**: the Android browser no longer dies when the account
 page is opened, and the signing commands no longer state a password. Both products are
 built from one commit and carry the same number.
@@ -354,7 +387,7 @@ built from one commit and carry the same number.
 **Downloads:** `shiroikuma-kako_161.0+004_arm64-v8a.apk` for Android (arm64),
 `shiroikuma-kako_161.0+004_amd64.deb` for GNU/Linux desktop (amd64).
 
-### Android
+#### Android
 
 - **The account page opens again.** Tapping the account row of the main menu — the way
   to the sync settings and to the tabs of other devices — force-closed 161.0+003 with
@@ -363,11 +396,11 @@ built from one commit and carry the same number.
   "download avatar" row, which the page requires whichever layout it shows. The row is
   now declared in both.
 
-### Desktop
+#### Desktop
 
 - No change of its own. The deb is rebuilt so that both products stay at one version.
 
-### Signing
+#### Signing
 
 - **The keystore's password is no longer written in the repository.** It was changed on
   2026-11-30 and is now read from a file outside the tree (`--ks-pass file:…`); the build
@@ -379,6 +412,8 @@ built from one commit and carry the same number.
 
 ## 161.0+003 — 2026-11-29
 
+### 白い熊 火狐
+
 An adoption, a second pass over the whole look, and a new language picker, on Firefox
 **161.0**. Both products are built from one commit: the Android APK and the GNU/Linux
 deb. Builds +001 and +002 were steps on the way and were not published.
@@ -389,7 +424,7 @@ deb. Builds +001 and +002 were steps on the way and were not published.
 Neither product has been checked on a device or a display yet: the Android app was
 compared in the code, the desktop was read and driven headless.
 
-### Firefox 161.0
+#### Firefox 161.0
 
 - **Upstream.** The fork's 141 commits are rebased from `FIREFOX_160_0_1_RELEASE` onto
   `FIREFOX_161_0_RELEASE`.
@@ -410,7 +445,7 @@ compared in the code, the desktop was read and driven headless.
   "shortcut limit reached" dialog and the homepage pill button are gone upstream, and the
   fork's styling of them with them.
 
-### App language: a new dialog and a short list, on both products
+#### App language: a new dialog and a short list, on both products
 
 - **The dialog.** The title with a globe; 日本語, then English, as two full-width pills
   that never scroll — the current one thick, the other thin; under them one framed box
@@ -433,7 +468,7 @@ compared in the code, the desktop was read and driven headless.
 - **Desktop** has the same dialog. Its package carries Japanese and English, so the box
   holds "System default" alone.
 
-### Android: the theme, applied in full again
+#### Android: the theme, applied in full again
 
 - **121 colour roles** (were 118). New: ground, frame and text of the long-press hint.
 - **Toasts are ours.** They were drawn by the system. A drop-in for `Toast.makeText`
@@ -458,7 +493,7 @@ compared in the code, the desktop was read and driven headless.
   beside the first line of a label that wraps, headings included; the seven section-icon
   colours have a sub-heading of their own.
 
-### Desktop: the theme, applied in full again
+#### Desktop: the theme, applied in full again
 
 - **148 colour roles in 19 sections** (were 129 in 17).
 - **Every menu row has an icon.** Upstream draws one on 6 of the 122 rows of the page
@@ -484,19 +519,27 @@ compared in the code, the desktop was read and driven headless.
 - **Not themed:** GTK's file picker and the system print dialog. In the Developer Tools
   only the standalone push button is a pill.
 
-### Japanese
+#### Japanese
 
 - Every string added has its Japanese in the same change. Android: 132 and 136 keys in
   the two string files, equal in both languages. Desktop: 236 Fluent ids in each
   language, the same set.
 
+### Upstream Firefox 161.0
+
+Rebased onto `FIREFOX_161_0_RELEASE`. Upstream’s notes:
+<https://www.mozilla.org/en-US/firefox/161.0/releasenotes/> (desktop),
+<https://www.mozilla.org/en-US/firefox/android/161.0/releasenotes/> (Android).
+
 ## 160.0.1+004 — 2026-11-24
+
+### 白い熊 火狐
 
 An adoption and a rebuild of the look, on Firefox **160.0.1** — three upstream cycles
 after 157.0. Both products are built from one commit: the Android APK and the GNU/Linux
 deb. Builds +001 to +003 were steps on the way and were not published.
 
-### Firefox 160.0.1
+#### Firefox 160.0.1
 
 - **Upstream.** The fork's 135 commits are rebased from `FIREFOX_157_0_RELEASE` onto
   `FIREFOX_160_0_1_RELEASE`.
@@ -518,7 +561,7 @@ deb. Builds +001 to +003 were steps on the way and were not published.
 - **Dropped as redundant.** Upstream fixed the lost signed-in state after a failed
   profile fetch itself, so the fork's patch for it is gone.
 
-### Android: every colour a role, every button a pill
+#### Android: every colour a role, every button a pill
 
 - **118 colour roles in 15 sections** replace the 18 shared colours. Each kind of thing
   has its own: a button's label, frame and ground; the main button; a deleting button; a
@@ -543,7 +586,7 @@ deb. Builds +001 to +003 were steps on the way and were not published.
 - **Dialogs** are framed and take their ground, title and text from their own roles.
 - **Settings rows** get an icon, coloured by what the row does.
 
-### Android: the 白い熊 火狐 UI page rebuilt
+#### Android: the 白い熊 火狐 UI page rebuilt
 
 - A thick pill on top opens the browser's own settings.
 - **An index of chips**, one per section, each as wide as its label and carrying the
@@ -562,7 +605,7 @@ deb. Builds +001 to +003 were steps on the way and were not published.
   its label; explained rows have a bold label and a thin rule down the left.
 - **Maintenance**: Reset section order, Reset all colours, Reset everything.
 
-### Desktop: roles, a UI page, Japanese
+#### Desktop: roles, a UI page, Japanese
 
 - **129 colour roles in 16 sections**, stored as preferences. They reach the toolbar,
   tabs, URL bar, panels, sidebar, dialogs, menus, in-content pages and New Tab. Web pages
@@ -578,14 +621,14 @@ deb. Builds +001 to +003 were steps on the way and were not published.
   the system's language.
 - A master switch returns the browser to Firefox's own look.
 
-### Japanese
+#### Japanese
 
 Every string the fork adds now exists in English and Japanese, on both products: 131
 strings and 133 colour-role labels on Android, 177 on the desktop. On Android the fork's
 strings had been marked untranslatable, most holding Japanese in the default file and
 about a third English only.
 
-### Known limits
+#### Known limits
 
 - Neither product's new look had been checked on a screen when this was published; the
   code was reviewed against the rules and the desktop exercised headless.
@@ -595,7 +638,7 @@ about a third English only.
   upstream's colours.
 - The desktop roles are preferences and are not part of an export.
 
-### Checked on the shipped files
+#### Checked on the shipped files
 
 On the signed APK: all five tracker signatures count **zero** in the dex, the packaged
 `libmegazord.so` carries the 156+ UniFFI checksum symbol, and the English and Japanese
@@ -604,13 +647,21 @@ in a Japanese locale the application locale is `ja`, the fork's strings resolve 
 Japanese in the browser window, and the UI page's first chip is “アプリの言語”. Both files
 carry `160.0.1+004`.
 
+### Upstream Firefox 160.0.1
+
+Rebased onto `FIREFOX_160_0_1_RELEASE`. Upstream’s notes:
+<https://www.mozilla.org/en-US/firefox/160.0.1/releasenotes/> (desktop),
+<https://www.mozilla.org/en-US/firefox/android/160.0.1/releasenotes/> (Android).
+
 ## 157.0+004 — 2026-10-31
+
+### 白い熊 火狐
 
 A feature build on Firefox **157.0**, mainly for Android. The desktop deb is rebuilt
 from the same commit so both products keep one version; the only change there is the
 browser marker below.
 
-### A long-press in the menu opens an extension's popup
+#### A long-press in the menu opens an extension's popup
 
 - **What changed.** In the main menu's extensions list, a tap on an extension still does
   what it always did. A **long-press** now opens the popup page the extension's manifest
@@ -629,31 +680,33 @@ browser marker below.
   needs a user gesture. Instead the long-press goes through GeckoView, android-components
   and the Fenix menu, and the page opens the same way a tap opens a popup.
 
-### Extensions can tell they run in 白い熊 火狐
+#### Extensions can tell they run in 白い熊 火狐
 
 `browser.runtime.getBrowserInfo()` now also returns `fork: "shiroikuma-kako"`, on both
 products. Stock Firefox leaves the field undefined. An extension published for stock
 Firefox too can check it, and take the tap for itself only where the long-press keeps its
 menu reachable.
 
-### Checked on the shipped files
+#### Checked on the shipped files
 
 On the signed APK: all five tracker signatures (Glean, Adjust, Sentry and both lib-crash
 upload services) count **zero** in the dex, and the packaged `libmegazord.so` does not
 link `libmozglue.so`. The new code is in the dex, and the JavaScript side and the
 `getBrowserInfo` marker are in the APK's `omni.ja`. Both files carry `157.0+004`.
 
-### Downloads
+#### Downloads
 
 - `shiroikuma-kako_157.0+004_amd64.deb` — GNU/Linux desktop (amd64).
 - `shiroikuma-kako_157.0+004_arm64-v8a.apk` — Android (arm64-v8a).
 
 ## 157.0+003 — 2026-10-19
 
+### 白い熊 火狐
+
 A fix build on Firefox **157.0**, for the desktop browser. The Android APK is rebuilt from
 the same commit so that both products keep one version; its code is unchanged.
 
-### Tabs no longer crash on WebAssembly after a crash-reporter restart
+#### Tabs no longer crash on WebAssembly after a crash-reporter restart
 
 - **The symptom.** After the desktop browser had crashed once and been brought back with
   the crash reporter's “Restart” button, map sites and other WebAssembly-heavy pages —
@@ -673,24 +726,26 @@ the same commit so that both products keep one version; its code is unchanged.
   processes kept the blocked set; under 157.0+003 the parent and all eleven child
   processes start with none.
 
-### Checked on the shipped files
+#### Checked on the shipped files
 
 On the signed APK: all five tracker signatures (Glean, Adjust, Sentry and both lib-crash
 upload services) count **zero** in the dex, and the packaged `libmegazord.so` does not
 link `libmozglue.so`. Both files carry `157.0+003`.
 
-### Downloads
+#### Downloads
 
 - `shiroikuma-kako_157.0+003_amd64.deb` — GNU/Linux desktop (amd64).
 - `shiroikuma-kako_157.0+003_arm64-v8a.apk` — Android (arm64-v8a).
 
 ## 157.0+002 — 2026-10-03
 
+### 白い熊 火狐
+
 A fix build on Firefox **157.0**, for the account button on the Android toolbar. The
 desktop deb is rebuilt from the same commit so that both products keep one version; its
 code is unchanged.
 
-### Your avatar on the toolbar, reliably
+#### Your avatar on the toolbar, reliably
 
 - **The avatar is retried until it arrives.** The button fetched your Mozilla-account
   picture exactly once, when the account appeared at start-up. If the network was not up
@@ -708,7 +763,7 @@ code is unchanged.
   just changed on your account is picked up — and reports whether it worked. The row
   wears the picture once it is in, and the toolbar button switches to it straight away.
 
-### Checked on the shipped files
+#### Checked on the shipped files
 
 On the signed APK: all five tracker signatures (Glean, Adjust, Sentry and both lib-crash
 upload services) count **zero** in the dex, and the packaged `libmegazord.so` does not
@@ -716,34 +771,15 @@ link `libmozglue.so`. The deb is built from the same commit and carries `157.0+0
 
 ## 157.0+001 — 2026-10-03
 
+### 白い熊 火狐
+
 The base moves to Firefox **157.0** (`FIREFOX_157_0_RELEASE`), a major release: 3,393
 upstream commits, Kotlin 2.4.20, a merge-day clobber and a reworked Nimbus manifest. Both
 products are rebuilt from clean object directories and carry the same version. All 127
 fork commits replay; seven needed hand resolution, and none of the fork's features had to
 give way.
 
-### What 157 brings
-
-**Desktop.** Mozilla calls it the biggest visual refresh in years: modernised toolbars,
-sidebar and menus on an updated design system, new built-in light and dark themes, and a
-**compact mode** that tightens toolbar and tab spacing for small screens and split
-layouts. The updated sidebar is now on for everyone (the old one can be restored in
-settings), and the vertical-tabs sidebar comes back in fullscreen. Dialogs and form
-controls follow the page's light or dark scheme. **Tab** from the page now lands straight
-in the address-bar text field instead of on the search-engine button. Amazon leaves the
-default search engines. The site-information panel warns when TLS keys are being
-recorded. WebRTC gains hardware AV1 decoding and stops mis-rotating video from phones and
-tablets; repeated playback-rate changes keep audio and video in sync. For the web
-platform: `at-rule()` in `@supports` and `overscroll-behavior: chain`.
-
-**Android.** Tapping the search field on the home screen offers **recent searches**.
-Download entries can be **swiped away**. History is grouped by exact date. Mozilla's free
-VPN reaches over 200 regions, and a crash when tapping its location row while the VPN was
-unavailable is fixed.
-
-Both carry Mozilla's security fixes for this cycle — see the advisory for Firefox 157.
-
-### Where 157 met the fork
+#### Where 157 met the fork
 
 - **The menu's default-browser banner moved into android-components.** Fenix's own
   `MenuBanner` became a thin wrapper around a shared composable, which would have taken
@@ -766,7 +802,7 @@ Both carry Mozilla's security fixes for this cycle — see the advisory for Fire
 - **application-services' error component** reorganised its build script; the in-tree,
   Glean-free app-services build is unchanged in effect.
 
-### Checked on the shipped files
+#### Checked on the shipped files
 
 On the signed APK: all five tracker signatures (Glean, Adjust, Sentry and both lib-crash
 upload services) count **zero** in the dex. The packaged `libmegazord.so` links NSS plus
@@ -775,38 +811,39 @@ liblog/libm/libdl/libc and **no `libmozglue.so`**, and carries the 156+-only
 rather than a stale published one. The deb is built from the same commit and reports
 Gecko 157.0.
 
+### Upstream Firefox 157.0
+
+#### What 157 brings
+
+**Desktop.** Mozilla calls it the biggest visual refresh in years: modernised toolbars,
+sidebar and menus on an updated design system, new built-in light and dark themes, and a
+**compact mode** that tightens toolbar and tab spacing for small screens and split
+layouts. The updated sidebar is now on for everyone (the old one can be restored in
+settings), and the vertical-tabs sidebar comes back in fullscreen. Dialogs and form
+controls follow the page's light or dark scheme. **Tab** from the page now lands straight
+in the address-bar text field instead of on the search-engine button. Amazon leaves the
+default search engines. The site-information panel warns when TLS keys are being
+recorded. WebRTC gains hardware AV1 decoding and stops mis-rotating video from phones and
+tablets; repeated playback-rate changes keep audio and video in sync. For the web
+platform: `at-rule()` in `@supports` and `overscroll-behavior: chain`.
+
+**Android.** Tapping the search field on the home screen offers **recent searches**.
+Download entries can be **swiped away**. History is grouped by exact date. Mozilla's free
+VPN reaches over 200 regions, and a crash when tapping its location row while the VPN was
+unavailable is fixed.
+
+Both carry Mozilla's security fixes for this cycle — see the advisory for Firefox 157.
+
 ## 156.0.1+001 — 2026-09-27
+
+### 白い熊 火狐
 
 The base moves to Firefox **156.0.1** (`FIREFOX_156_0_1_RELEASE`), a point release on the
 156 branch. Both products are rebuilt on it and carry the same version. Thirty upstream
 commits, over half of them translations; the fork's own change this cycle is the
 retirement of a build step that had quietly stopped doing anything.
 
-### What the point release brings
-
-Mostly repairs, and the kind that only show up when you hit them. **Alerts and confirms
-raised from an extension's popup or sidebar appear again** instead of being swallowed —
-the sort of bug that makes an add-on look broken rather than the browser. **Picking a
-download location no longer crashes** when the system file picker is missing.
-Onboarding's marketing card gets its link text back. A link's `:active` target is no
-longer overridden on mousedown, so pressed links highlight the element you actually
-pressed.
-
-Accessibility gets a genuine round: **XUL tables expose their table properties on
-macOS**, XUL elements with table roles go through `CachedTableAccessible`, IA2 text
-interfaces are no longer claimed for plain XUL boxes, and a crash is gone where a
-`PDocAccessible` arrived for a `WindowGlobal` that had already stopped being current.
-Underneath, the quota manager now re-validates its `OriginInfo` after reacquiring a lock,
-geolocation reuses a pending MLS fallback rather than starting a second one, and font
-fallback clears its last entry properly when a face fits and then does not. macOS 27
-gains its own feature check and stops shrinking-then-re-expanding a window on a
-title-bar double click. Sardinian gets Wikipedia search. Translations are imported from
-beta for both products.
-
-No security advisory is named in this point release's commits — it is a fix-and-
-translation roll-up, not a chemspill.
-
-### Upstream narrowed Sentry; the fork still has none
+#### Upstream narrowed Sentry; the fork still has none
 
 The one merge collision was Bug 2071475, *Disable secondary sentry data sources in
 Fenix*, which reworks the very `SentryService` block this fork deletes outright. Upstream
@@ -816,7 +853,7 @@ stale comment header, and the `crash-sentry` component is in no dependency graph
 touches — Fenix asks for `:components:lib-crash` alone. All five tracker signatures still
 count zero in the dex, and neither crash-upload service appears in the manifest.
 
-### The megazord staging step is retired
+#### The megazord staging step is retired
 
 `tools/kako/stage-megazord.sh` had been documented as a mandatory step between
 `./mach build` and the gradle assemble since the zero-trackers work in 155.0.1. It was
@@ -844,7 +881,7 @@ for an in-tree symbol name — rather than by performing a copy and trusting it.
 future upstream change puts mozglue back, the fix is to stage a published megazord of the
 *matching* version, never an older one.
 
-### Verified, not scanned
+#### Verified, not scanned
 
 The Android build was launched on the phone after 白い熊 installed it: zero crash
 notifications after startup and again after a page load, the same pid across both
@@ -854,35 +891,42 @@ logcat sweep for UniFFI, checksum, megazord, `UnsatisfiedLinkError`, `SIGSEGV`,
 `places.sqlite`, which is the path that force-closed three builds during the 155.0.1
 cycle.
 
+### Upstream Firefox 156.0.1
+
+#### What the point release brings
+
+Mostly repairs, and the kind that only show up when you hit them. **Alerts and confirms
+raised from an extension's popup or sidebar appear again** instead of being swallowed —
+the sort of bug that makes an add-on look broken rather than the browser. **Picking a
+download location no longer crashes** when the system file picker is missing.
+Onboarding's marketing card gets its link text back. A link's `:active` target is no
+longer overridden on mousedown, so pressed links highlight the element you actually
+pressed.
+
+Accessibility gets a genuine round: **XUL tables expose their table properties on
+macOS**, XUL elements with table roles go through `CachedTableAccessible`, IA2 text
+interfaces are no longer claimed for plain XUL boxes, and a crash is gone where a
+`PDocAccessible` arrived for a `WindowGlobal` that had already stopped being current.
+Underneath, the quota manager now re-validates its `OriginInfo` after reacquiring a lock,
+geolocation reuses a pending MLS fallback rather than starting a second one, and font
+fallback clears its last entry properly when a face fits and then does not. macOS 27
+gains its own feature check and stops shrinking-then-re-expanding a window on a
+title-bar double click. Sardinian gets Wikipedia search. Translations are imported from
+beta for both products.
+
+No security advisory is named in this point release's commits — it is a fix-and-
+translation roll-up, not a chemspill.
+
 ## 156.0+001 — 2026-09-16
+
+### 白い熊 火狐
 
 The base moves to Firefox **156.0** (`FIREFOX_156_0_RELEASE`), a major release on from
 155.0.1. Both products are rebuilt on it and carry the same version. The fork adds
 nothing of its own this time; what follows is what the new base brings, and what it cost
 the patches sitting on top of it.
 
-### What the major release brings
-
-On Android the headline is a **built-in VPN** — 50 GB of protected browsing a month, in
-select countries on a progressive rollout — alongside **media notifications that can
-actually seek**: skip forward and back, and scrub the timeline, without returning to the
-tab. **Media playback keeps its place from the notification shade, which is where you use
-it.** Android 14 and above also get the **native Android share menu**, carrying Firefox's
-own entries (Send tab to device, QR scanning) into the system sheet. Two fixes worth
-naming: picking a file from an Android file provider no longer crashes the browser, and
-date pickers respect a minimum date when a maximum is set too.
-
-On the desktop the **built-in PDF viewer starts up to 45% faster**, and large JPEGs scaled
-to fit a page cost less memory and CPU. The fixes land in ordinary places: dragging an
-image inside a rich-text editor no longer replaces your content with stray text, dragging
-a bookmark folder no longer scatters what was inside it, the find bar comes back after
-reversing panes in Split View, high-sample-rate FLAC inside MP4 plays (Bilibili and
-friends), and Picture-in-Picture subtitles show when switched on after the window is
-already open. Sites load again with DNS over HTTPS enabled against a resolver without
-HTTPS support, and connectivity returns for anyone running the built-in VPN. Security
-fixes on both products, as always.
-
-### The share sheet is Android 14's, and this phone is not
+#### The share sheet is Android 14's, and this phone is not
 
 Upstream's new native share menu replaced what had been a **channel** gate with a
 **platform** one: `Build.VERSION.SDK_INT >= UPSIDE_DOWN_CAKE`. This fork's defining patch
@@ -892,7 +936,7 @@ does not have. So the gate stands as upstream wrote it. In the same screen,
 `pref_key_tab_groups` is simply gone: tab groups shipped, so the flag the fork had flipped
 went with them.
 
-### An upstream reformat, not a collision
+#### An upstream reformat, not a collision
 
 156 reformatted Kotlin across Fenix and android-components — `x = Foo(` became
 `x =\n    Foo(`, trailing commas came out — which meant nearly every fork patch landed on
@@ -904,7 +948,7 @@ Worth stating plainly because it is invisible in the result — of the 546 files
 patched at 155, only two are no longer touched, both because upstream itself deleted the
 telemetry the fork was there to remove.
 
-### Zero trackers, derived again rather than replayed
+#### Zero trackers, derived again rather than replayed
 
 An upstream adoption brings all of it back, and 156 brought more than it took. The Adjust
 sources returned, lib-crash's two upload services returned, Glean's call sites returned —
@@ -928,7 +972,7 @@ itself: a source sweep looked clean, and the compiler then found eight telemetry
 still standing, because a grep only ever answers the signature it was given and these were
 sites the fork had never had reason to grep for.
 
-### One real API change
+#### One real API change
 
 `Client.bitmapForUrl` now takes `targetWidth` and `targetHeight` and decodes at that size.
 The fork's account-avatar prefetch — the toolbar's one-tap sync button — passes the icon
@@ -940,7 +984,32 @@ Also collapsed on the way through: the fork's own Glean commit had been deleting
 Compose function — with a later commit putting it back. Both halves are gone now, so the
 tab manager cannot ship broken even for a single commit.
 
+### Upstream Firefox 156.0
+
+#### What the major release brings
+
+On Android the headline is a **built-in VPN** — 50 GB of protected browsing a month, in
+select countries on a progressive rollout — alongside **media notifications that can
+actually seek**: skip forward and back, and scrub the timeline, without returning to the
+tab. **Media playback keeps its place from the notification shade, which is where you use
+it.** Android 14 and above also get the **native Android share menu**, carrying Firefox's
+own entries (Send tab to device, QR scanning) into the system sheet. Two fixes worth
+naming: picking a file from an Android file provider no longer crashes the browser, and
+date pickers respect a minimum date when a maximum is set too.
+
+On the desktop the **built-in PDF viewer starts up to 45% faster**, and large JPEGs scaled
+to fit a page cost less memory and CPU. The fixes land in ordinary places: dragging an
+image inside a rich-text editor no longer replaces your content with stray text, dragging
+a bookmark folder no longer scatters what was inside it, the find bar comes back after
+reversing panes in Split View, high-sample-rate FLAC inside MP4 plays (Bilibili and
+friends), and Picture-in-Picture subtitles show when switched on after the window is
+already open. Sites load again with DNS over HTTPS enabled against a resolver without
+HTTPS support, and connectivity returns for anyone running the built-in VPN. Security
+fixes on both products, as always.
+
 ## 155.0.1+036 — 2026-09-10
+
+### 白い熊 火狐
 
 The base stays at Firefox **155.0.1** (`FIREFOX_155_0_1_RELEASE`). One subject, taken
 apart properly this time: **a backup that actually reproduces the browser on another
@@ -950,7 +1019,7 @@ them. Archive format **3**, nineteen categories.
 The previous release's backup was 229.5 kB of a 2.78 GB profile and finished in 6.8
 seconds. Nothing about that was slow; it was empty.
 
-### Settings: the file nobody had looked in
+#### Settings: the file nobody had looked in
 
 **Fenix keeps its settings in two preference files, not one.** `Settings` reads
 `fenix_preferences`, but only one settings screen in Fenix points `preferenceManager`
@@ -977,7 +1046,7 @@ Three kinds of file are never swept, and the reasons are not cosmetic:
 - Migration stamps (`pref_search_migrated`, `logins_undecryptable_cleaned`) tell the
   new phone that work it has never done is already done.
 
-### Seven more categories
+#### Seven more categories
 
 | Category | Where it actually lives |
 | --- | --- |
@@ -995,7 +1064,7 @@ per-extension migration flags. The deny-list drops names that state a *time* or 
 *schema*, never a fragment like "cache", which would take `browser.cache.disk.enable`
 with it.
 
-### The extensions, and the 2 GB inside them
+#### The extensions, and the 2 GB inside them
 
 The archive recorded *which* add-ons were installed and left the restore to
 re-download each one from AMO — so it needed the network, needed AMO to answer,
@@ -1031,7 +1100,7 @@ An id that already has an XPI in the profile is never seeded, at any moment. On 
 phone that already has the add-ons their UUIDs stand and the storage does not travel
 — the honest outcome, and the only one that cannot break a working browser.
 
-### A restored add-on approves itself
+#### A restored add-on approves itself
 
 Restoring used to queue Fenix's own dialogs in front of the browser, one pair per
 add-on ("Add Text Reflow WE", then "Tranquility Reader was added"). Those permissions
@@ -1046,7 +1115,7 @@ result is already complete`, on the main thread, taking the browser with it.
 `WebExtensionPromptFeature` is guarded as well, because "the two can no longer
 collide" is a weaker promise than "a collision cannot crash".
 
-### The import stops holding the archive
+#### The import stops holding the archive
 
 It took a `ByteArray` and exploded every entry into a map, and the automation service
 spooled the descriptor to a cache file first — fine for a bookmark tree, an instant
@@ -1061,7 +1130,7 @@ category's size finds the data rather than the index — 応用管理 reported "
 databases — 40 bytes" over 1.89 GiB that were all present, because the only entry
 whose name mentioned that category was its 40-byte side-car.
 
-### Fixes
+#### Fixes
 
 - **A restore no longer silently loses what it just unpacked.** The staging tree was
   deleted unconditionally while each move was caught separately, so any failure to
@@ -1081,17 +1150,19 @@ whose name mentioned that category was its 40-byte side-car.
   — the import's own reader — answered `invalid block type`. The archive could not
   have been restored. Found because the 辞書 fork insisted on running both readers.
 
-### Packaging
+#### Packaging
 
 - The desktop `.deb` and the Android APK ship at this same version, as always.
 
 ## 155.0.1+020 — 2026-09-09
 
+### 白い熊 火狐
+
 The base stays at Firefox **155.0.1** (`FIREFOX_155_0_1_RELEASE`). Two things, both
 found by actually restoring a backup and watching what came back: **the app-data
 backup now covers what it always claimed to**, and **the last two trackers are gone**.
 
-### The backup covers your session at last
+#### The backup covers your session at last
 
 `KakoExim` read exactly two preference files — the fork's own and Fenix's — and four
 of the things you would most expect a browser backup to hold are in neither of them:
@@ -1129,7 +1200,7 @@ The account category carries the **refresh token**. In an unencrypted backup tha
 plain ZIP anything can read and sign in with — a deliberate choice, made knowing that,
 so encrypt where these are stored.
 
-### A restore that goes quiet now says why
+#### A restore that goes quiet now says why
 
 The same investigation started from a companion app reporting `App-supplied data
 restore failed: silent 10m · heard 0 progress, 0 replies`. The job was accepted and
@@ -1153,7 +1224,7 @@ a fast network it cost two seconds and nobody noticed.
   one timeout that cannot be taken down by the work it is timing — so a terminal answer
   goes out even when the step behind it never returns.
 
-### The last two trackers — gone (`155.0.1+019`)
+#### The last two trackers — gone (`155.0.1+019`)
 
 `155.0.1+017` was published as tracker-free. It was not. A scanner had been reading two
 components all along, both android-components crash uploaders:
@@ -1177,7 +1248,7 @@ The verification recipe in `CLAUDE.md` is corrected to match: it now checks Glea
 Adjust, Sentry and both crash services, and says to confirm against the scanner rather
 than trusting a grep.
 
-### Also in this release
+#### Also in this release
 
 - `155.0.1+018` carried the import fix on its own; `155.0.1+019` added the crash-service
   removal. `155.0.1+020` is the first to carry all of it, and is the build published here.
@@ -1188,6 +1259,8 @@ than trusting a grep.
 
 ## 155.0.1+017 — 2026-09-06
 
+### 白い熊 火狐
+
 The base stays at Firefox **155.0.1** (`FIREFOX_155_0_1_RELEASE`). This release is
 about one thing: **the APK now contains no trackers at all.**
 
@@ -1197,7 +1270,7 @@ against all **588 signatures** in the Exodus Privacy database, the list the trac
 scanners use. They are removed at source rather than disabled, and the last of them
 cost the fork its prebuilt engine.
 
-### Adjust and Sentry — deleted
+#### Adjust and Sentry — deleted
 
 **Adjust** is gone entirely: the `libs.adjust` dependency, both `ADJUST_TOKEN` build
 fields, the `com.adjust.preinstall.READ_PERMISSION` permission and the
@@ -1209,7 +1282,7 @@ that named Google, Meta, TikTok, Reddit, X and Moloco as sharing partners.
 `SENTRY_TOKEN` fields and the `SentryService` branch of the crash reporter. Crash
 reporting still works through Socorro, which is opt-in and asks first.
 
-### Glean — removed, not silenced
+#### Glean — removed, not silenced
 
 Disabling collection leaves the classes in the APK, so the code came out:
 
@@ -1232,14 +1305,14 @@ What survived `components/metrics` was never metrics — install-referrer and RT
 attribution, product detection, the crash breadcrumb recorder — and moved to
 `components/attribution`.
 
-### The Data Choices screen
+#### The Data Choices screen
 
 Three switches there fed the machinery that is now gone, so they are gone too:
 *Send technical and interaction data*, the *daily usage ping* and *marketing data*.
 **Studies** and **crash reports** remain, because they still do something. Settings
 search no longer offers the removed sections.
 
-### Android builds from source now
+#### Android builds from source now
 
 Mozilla's published application-services binaries carry Glean, and nothing on the app
 side can reach inside them: R8 pins ~6100 Glean classes through the JNA keep rules, so
@@ -1255,7 +1328,7 @@ mozjemalloc segfaults in `arena_dalloc` the moment `places.sqlite` is opened. Th
 now stages Mozilla's self-contained megazord for the native half, and refuses any
 megazord that links mozglue.
 
-### Also in this release
+#### Also in this release
 
 - Three paths from android-components into Glean removed: the ads-client telemetry sink,
   the remote-settings telemetry sink, and `RustComponentsInitializer.init()`, whose first
@@ -1264,7 +1337,7 @@ megazord that links mozglue.
 - JNA's desktop jar is excluded from packaging — without Glean pulling the JNA AAR,
   Gradle resolves the plain jar, whose AIX and Solaris native archives AGP cannot merge.
 
-### Desktop
+#### Desktop
 
 The GNU/Linux build is rebuilt on the same commit and carries the same version. **Its
 telemetry is untouched** — on desktop that is Gecko's FOG, compiled into `libxul` as C++
@@ -1272,13 +1345,54 @@ and Rust, which is a different mechanism from the Android Glean SDK and out of s
 
 ## 155.0.1+001 — 2026-09-05
 
+### 白い熊 火狐
+
 The base moves to Firefox **155.0.1** (`FIREFOX_155_0_1_RELEASE`), the first point
 release on the 155 branch. Both products are rebuilt on it and carry the same
 version. The fork gains nothing of its own this time — what follows is what
 upstream moved, what it cost the patches sitting on top of it, and the one place
 the build fought back.
 
-### What the point release brings
+#### What it cost the fork
+
+Nothing. All ninety-six fork commits replayed untouched — not one conflict.
+
+Only one file is touched by both sides, and the two changes never meet. Upstream's
+connected-devices fix edits the merge that builds the device list; the fork's
+change to that same file is the render loop sixty lines above it, where the
+account menu takes the app menu's inline branch so every device shows its open
+tabs in place instead of behind a subpanel. Upstream's fix lands underneath
+untouched, and the inline list simply stops naming the device you are holding —
+which is what the fix was for.
+
+The near miss worth naming is automation, because upstream has now built some.
+Firefox 155.0.1 adds an `automationtest` intent extra that lets WebDriver skip
+onboarding (bug 2064671), moving a hundred-odd lines out of the performance code
+to do it. That arrives in `org.mozilla.fenix.automation`; the fork's sister-app
+backup contract lives in `org.mozilla.fenix.kako` and references none of what
+moved, so the two automation paths now sit side by side without touching. In the
+same spirit, upstream moved the wordmark drawables into a density-independent
+folder (bug 2066693) — the fork names them by resource id, which does not care
+which folder they live in.
+
+The clobber marker is unchanged between the two tags, so neither build directory
+needed wiping, and the toolchain floor is the one 155.0 already set.
+
+#### The build fought back once, and not over fork code
+
+Worth recording because the error accuses the innocent. Upstream added a third
+body line to the marketing onboarding card's Nimbus manifest (bug 2065552), and
+its own mapper reads the field that manifest generates. But the Gradle task that
+generates it declared itself up to date against a manifest that had just changed,
+so the generated source kept its **previous** contents and the field never
+existed — and the Android build died on an unresolved reference inside upstream's
+own Kotlin, in a file this fork has never touched. Deleting the generated Nimbus
+sources forces the task to run and the build goes straight through. The next
+adoption whose upstream delta includes an `.fml.yaml` should expect it.
+
+### Upstream Firefox 155.0.1
+
+#### What the point release brings
 
 Twenty-two upstream commits, and it is a quiet set: of the 189 files they touch
 under `mobile/android`, 170 are translations.
@@ -1315,44 +1429,9 @@ browser changes (bug 2068547); and the Linux crash reporter goes back to
 tolerating a failure to read floating-point registers rather than abandoning the
 minidump (bug 2068333).
 
-### What it cost the fork
-
-Nothing. All ninety-six fork commits replayed untouched — not one conflict.
-
-Only one file is touched by both sides, and the two changes never meet. Upstream's
-connected-devices fix edits the merge that builds the device list; the fork's
-change to that same file is the render loop sixty lines above it, where the
-account menu takes the app menu's inline branch so every device shows its open
-tabs in place instead of behind a subpanel. Upstream's fix lands underneath
-untouched, and the inline list simply stops naming the device you are holding —
-which is what the fix was for.
-
-The near miss worth naming is automation, because upstream has now built some.
-Firefox 155.0.1 adds an `automationtest` intent extra that lets WebDriver skip
-onboarding (bug 2064671), moving a hundred-odd lines out of the performance code
-to do it. That arrives in `org.mozilla.fenix.automation`; the fork's sister-app
-backup contract lives in `org.mozilla.fenix.kako` and references none of what
-moved, so the two automation paths now sit side by side without touching. In the
-same spirit, upstream moved the wordmark drawables into a density-independent
-folder (bug 2066693) — the fork names them by resource id, which does not care
-which folder they live in.
-
-The clobber marker is unchanged between the two tags, so neither build directory
-needed wiping, and the toolchain floor is the one 155.0 already set.
-
-### The build fought back once, and not over fork code
-
-Worth recording because the error accuses the innocent. Upstream added a third
-body line to the marketing onboarding card's Nimbus manifest (bug 2065552), and
-its own mapper reads the field that manifest generates. But the Gradle task that
-generates it declared itself up to date against a manifest that had just changed,
-so the generated source kept its **previous** contents and the field never
-existed — and the Android build died on an unresolved reference inside upstream's
-own Kotlin, in a file this fork has never touched. Deleting the generated Nimbus
-sources forces the task to run and the build goes straight through. The next
-adoption whose upstream delta includes an `.fml.yaml` should expect it.
-
 ## 155.0+004 — 2026-09-04
+
+### 白い熊 火狐
 
 Still built on Firefox **155.0** (`FIREFOX_155_0_RELEASE`). Android only this
 time — nothing under `browser/` changed, so the desktop build stays at
@@ -1360,7 +1439,7 @@ time — nothing under `browser/` changed, so the desktop build stays at
 **v2**: the gate opens by default, and the browser gains a second, identified
 way of handing its backup over.
 
-### The gate opens, and the token becomes optional
+#### The gate opens, and the token becomes optional
 
 Automation is **on out of the box**, and the authorization token is **off** by
 default. The token it replaces was a secret pasted from this app's settings into
@@ -1380,7 +1459,7 @@ The Export / Import section grows a second row, 「Use authorization token?」, 
 the token row itself is hidden unless that is on — a long secret sitting under an
 off switch only invites pasting it somewhere it will do nothing.
 
-### A data door, for restoring onto a clean phone
+#### A data door, for restoring onto a clean phone
 
 New alongside the existing broadcast surface: a content provider that answers
 **describe, export, import and cancel**, and moves the archive through a **file
@@ -1411,7 +1490,7 @@ whether the browser can be backed up **without waking it** — a frozen app cann
 be asked anything, and the answer has to exist for one that is currently
 disabled.
 
-### Made to survive the way phones actually behave
+#### Made to survive the way phones actually behave
 
 The transfer runs in a foreground service rather than in the provider call or
 the broadcast receiver: a binder call would freeze the caller for minutes, and a
@@ -1436,7 +1515,7 @@ Three failures worth naming, because each is silent:
 Live progress reports the category being written by name, so a companion app's
 list highlights the right row instead of inferring one from a count.
 
-### One thing to know about what a backup contains
+#### One thing to know about what a backup contains
 
 Unchanged in this release, and stated here because a backup is only as safe as
 what you know about it: the archive carries **saved passwords, credit cards and
@@ -1448,45 +1527,14 @@ exported at all. Treat an export like the credentials it holds.
 
 ## 155.0+001 — 2026-09-03
 
+### 白い熊 火狐
+
 The base moves to Firefox **155.0** (`FIREFOX_155_0_RELEASE`) — a major release,
 5392 upstream commits on from 154.0.1. Both products are rebuilt on it and carry
 the same version. The fork adds nothing of its own this time; what follows is what
 the new base brings, and what it cost the patches sitting on top of it.
 
-### What the major release brings
-
-On Android, the headline is one the fork has a stake in: **a toolbar shortcut can
-now be long-pressed to edit its setting directly** (bug 2051292), so the button in
-the shortcut slot carries its own configuration instead of sending you to Settings
-to find it. Tab groups are easier to ungroup and to share, shake-to-summarize gains
-an adjustable sensitivity, and translation reaches Marathi and Urdu on both
-products.
-
-The Android repairs are worth naming for a browser used to run extensions. **A tab
-opened by an extension during private browsing now loads privately**, instead of
-quietly writing its site data into ordinary browsing. Autofill prompts close when
-focus leaves the field. A long press selects text inside a button at last, which is
-what makes a direct message on X or a YouTube comment copyable. And a live audio
-stream — internet radio — keeps playing when the screen goes off.
-
-On the desktop, the address bar now reports **how many trackers it has blocked**,
-containers can be reordered in Settings, and Smart Window reaches every user in the
-USA, Canada and France, with faster assistant answers carrying Exa web-search
-citations and better-named tab groupings from Organize Tabs. Two fixes land
-squarely on our own platform: text no longer disappears in Microsoft 365 Word
-Online on Linux with certain keyboards, and Linux machines are no longer kept awake
-after a browsing session. Alongside them, the toolbar and tab strip stop going
-unresponsive mid-drag, arrow-key and Page Up/Down scrolling works again on pages
-with embedded content, and the paste confirmation Google Docs did not need is gone.
-
-Four deliberate behaviour changes: CSS is capped at 75 levels of nested blocks and
-functions, captive-portal detection moves to `firefox-portal-detection.com`, a
-`mailto:` link now needs an explicit action before it will launch a mail client,
-and a PDF smaller than the paper can be enlarged past 100% when printing. For
-developers, the Rules view gains a `prefers-reduced-motion` toggle, `Ctrl+Alt+B`
-toggles every breakpoint at once, and the JSON viewer reads JSON Lines.
-
-### What it cost the fork
+#### What it cost the fork
 
 Eighty-five of the ninety-two fork commits replayed untouched. Seven needed
 resolving, all Android-side — and three of those seven are the same upstream change
@@ -1524,14 +1572,76 @@ Building 155 needs a merge-day clobber in both objdirs. The toolchain floor is
 unchanged from 154, so unlike the last major bump nothing had to be installed
 first.
 
+### Upstream Firefox 155.0
+
+#### What the major release brings
+
+On Android, the headline is one the fork has a stake in: **a toolbar shortcut can
+now be long-pressed to edit its setting directly** (bug 2051292), so the button in
+the shortcut slot carries its own configuration instead of sending you to Settings
+to find it. Tab groups are easier to ungroup and to share, shake-to-summarize gains
+an adjustable sensitivity, and translation reaches Marathi and Urdu on both
+products.
+
+The Android repairs are worth naming for a browser used to run extensions. **A tab
+opened by an extension during private browsing now loads privately**, instead of
+quietly writing its site data into ordinary browsing. Autofill prompts close when
+focus leaves the field. A long press selects text inside a button at last, which is
+what makes a direct message on X or a YouTube comment copyable. And a live audio
+stream — internet radio — keeps playing when the screen goes off.
+
+On the desktop, the address bar now reports **how many trackers it has blocked**,
+containers can be reordered in Settings, and Smart Window reaches every user in the
+USA, Canada and France, with faster assistant answers carrying Exa web-search
+citations and better-named tab groupings from Organize Tabs. Two fixes land
+squarely on our own platform: text no longer disappears in Microsoft 365 Word
+Online on Linux with certain keyboards, and Linux machines are no longer kept awake
+after a browsing session. Alongside them, the toolbar and tab strip stop going
+unresponsive mid-drag, arrow-key and Page Up/Down scrolling works again on pages
+with embedded content, and the paste confirmation Google Docs did not need is gone.
+
+Four deliberate behaviour changes: CSS is capped at 75 levels of nested blocks and
+functions, captive-portal detection moves to `firefox-portal-detection.com`, a
+`mailto:` link now needs an explicit action before it will launch a mail client,
+and a PDF smaller than the paper can be enlarged past 100% when printing. For
+developers, the Rules view gains a `prefers-reduced-motion` toggle, `Ctrl+Alt+B`
+toggles every breakpoint at once, and the JSON viewer reads JSON Lines.
+
 ## 154.0.1+001 — 2026-08-26
+
+### 白い熊 火狐
 
 The base moves to Firefox **154.0.1** (`FIREFOX_154_0_1_RELEASE`), the first point
 release on the 154 branch. Both products are rebuilt on it and carry the same
 version. The fork itself gains nothing this time — what follows is what upstream
 moved, and what that cost the patches sitting on top of it.
 
-### What the point release brings
+#### What it cost the fork
+
+Eighty-nine of the ninety fork commits replayed untouched. The single conflict is
+a collision of two additions at the same spot, and both survive it.
+
+Upstream's local-network work puts its new pending-request flag and its permission
+request at the very head of `GeckoViewStartup` — exactly where the fork adds the
+cache drop that keeps its own WebExtension API surface visible to add-ons installed
+before it, the piece that made `browser.menus` take effect on the phone last
+release. The two are independent members of one class, so both stay, and each keeps
+its own trigger: the fork's on profile startup, upstream's on the engine asking for
+the permission.
+
+One near-miss is worth naming for the same reason. Upstream debounced the IP
+Protection menu toggle a few lines above the row where the fork replaces the stock
+clip-and-fill with its own card treatment, so the two landed side by side without a
+word from git.
+
+Nothing else the fork stands on moved. The clobber marker is unchanged between the
+two tags, so neither build directory needed wiping, and the toolchain floor is the
+same one 154.0 raised — a point release, for once, costing exactly what a point
+release should.
+
+### Upstream Firefox 154.0.1
+
+#### What the point release brings
 
 Forty-three upstream commits, and the one that lands closest to home is on
 Android: the browser now asks the system for the `ACCESS_LOCAL_NETWORK`
@@ -1560,35 +1670,14 @@ refreshed (bug 2065582), tab-group colours stop applying `light-dark()` twice (b
 2057443), and deleting every active tab no longer takes the inactive ones with it
 (bug 2064507).
 
-### What it cost the fork
-
-Eighty-nine of the ninety fork commits replayed untouched. The single conflict is
-a collision of two additions at the same spot, and both survive it.
-
-Upstream's local-network work puts its new pending-request flag and its permission
-request at the very head of `GeckoViewStartup` — exactly where the fork adds the
-cache drop that keeps its own WebExtension API surface visible to add-ons installed
-before it, the piece that made `browser.menus` take effect on the phone last
-release. The two are independent members of one class, so both stay, and each keeps
-its own trigger: the fork's on profile startup, upstream's on the engine asking for
-the permission.
-
-One near-miss is worth naming for the same reason. Upstream debounced the IP
-Protection menu toggle a few lines above the row where the fork replaces the stock
-clip-and-fill with its own card treatment, so the two landed side by side without a
-word from git.
-
-Nothing else the fork stands on moved. The clobber marker is unchanged between the
-two tags, so neither build directory needed wiping, and the toolchain floor is the
-same one 154.0 raised — a point release, for once, costing exactly what a point
-release should.
-
 ## 154.0+021 — 2026-08-20
+
+### 白い熊 火狐
 
 Both products still on the Firefox **154.0** base. Android gains a WebExtension
 API it has never had, and the extension options that ride on it.
 
-### An extension's own options, on its toolbar button
+#### An extension's own options, on its toolbar button
 
 Long-pressing a pinned extension offered only the fork's own management entries
 — 左へ移動, 右へ移動, ツールバーから削除. On the PC the same button carries
@@ -1602,7 +1691,7 @@ radio entries render — a ticked one carries a checkmark — disabled entries s
 in place but do nothing, and a nested entry is indented rather than hidden
 behind a submenu the popup does not have.
 
-### …which meant implementing `browser.menus` for Android
+#### …which meant implementing `browser.menus` for Android
 
 There was nothing to merge in, because the API behind those options does not
 exist on Firefox for Android. `menus` (a.k.a. `contextMenus`) is implemented
@@ -1629,7 +1718,7 @@ fires on opening but the popup is drawn from the last published state, so an
 extension that builds its menu from that event is right from the second long
 press onwards.
 
-### `__MSG_` placeholders no longer leak into those menus
+#### `__MSG_` placeholders no longer leak into those menus
 
 The first build showed Stylus's entries as `__MSG_toggleCurrentTab__` where the
 PC reads "Toggle current tab". Stylus titles them from its own manifest, and
@@ -1649,7 +1738,7 @@ the key is described and localized while `browser.commands` stays absent exactly
 as before — an extension that feature-detects it sees no change. This fixes any
 add-on that titles its UI from its own manifest, not just Stylus.
 
-### Caches that would have hidden all of this
+#### Caches that would have hidden all of this
 
 The engine keeps a startup cache holding the parsed extension API list and every
 installed add-on's parsed manifest and permissions, and upstream drops it only
@@ -1665,11 +1754,13 @@ that were already installed rather than only on freshly installed ones.
 
 ## 154.0+019 — 2026-08-19
 
+### 白い熊 火狐
+
 Both products still on the Firefox **154.0** base. A pass over the add-ons UI on
 both of them, the fork's frame carried onto the surfaces that were still missing
 it, and two things upstream 154 had taken away put back.
 
-### The add-ons list shows what is installed, and puts your own work first
+#### The add-ons list shows what is installed, and puts your own work first
 
 Every add-on 白い熊 installs by hand is unlisted and arrives as an `.xpi`, so a
 file-installed add-on is one being worked on, while the AMO collection just
@@ -1696,7 +1787,7 @@ On Android the reordering is a stable partition, so within each group the
 previous order is untouched, and an add-on that is not installed yet shows the
 version the collection offers, which is the only one it has.
 
-### No more "could not be verified"
+#### No more "could not be verified"
 
 The desktop build turns add-on signature enforcement off, which is what lets a
 self-modified extension be installed at all. The add-on then installs — and
@@ -1711,7 +1802,7 @@ not an official Mozilla one, and this fork is not. Nothing else changes — an
 add-on that fails signature checks is still reported in `about:support` and in
 the install prompt, it just stops being announced on the manage page forever.
 
-### Install an add-on from a file, straight off the toolbar (desktop)
+#### Install an add-on from a file, straight off the toolbar (desktop)
 
 The one-click install added in 154.0+010 lives on the add-ons page, which means
 navigating to `about:addons` first. The toolbar button that manages extensions
@@ -1725,7 +1816,7 @@ upstream's, run from the chrome window — same entry points, same prompt, same
 prefs — because the add-ons page's own picker is written against that page's
 document and cannot be called from the toolbar.
 
-### The address bar is a rectangle again when you click it
+#### The address bar is a rectangle again when you click it
 
 The fork gives buttons, dropdowns and text fields a pill by setting one radius
 token for the whole chrome. The address bar is not a button, but it derives its
@@ -1738,7 +1829,7 @@ away.
 Both radii are pinned back to the design system's own medium radius, so the open
 bar is a rounded rectangle filled black to its edges. Buttons keep their pill.
 
-### Every pull-up and popup is framed (Android)
+#### Every pull-up and popup is framed (Android)
 
 On a black theme, elevation says nothing: a surface that separates itself from
 the page by a shadow arrives as text floating on nothing. Three families of
@@ -1780,7 +1871,7 @@ same shape the desktop draws around the same controls.
 Every one of these reads its colour from the theme attribute the surface's own
 text already uses, so no hard-coded colour lands in android-components.
 
-### Synced tabs are readable at a glance again (desktop)
+#### Synced tabs are readable at a glance again (desktop)
 
 Firefox 153 rendered the account panel as one flat list — a device name, then
 that device's tabs under it. Upstream 154 rewrote it to render the same panel
@@ -1796,11 +1887,13 @@ paged the overflow into yet another subpanel go with it.
 
 ## 154.0+014 — 2026-08-19
 
+### 白い熊 火狐
+
 Both products on the same Firefox **154.0** base. Extensions are let off the
 sites Mozilla fences them away from, and both products finally say which build
 of this fork you are actually running.
 
-### Extensions run on Mozilla's own sites
+#### Extensions run on Mozilla's own sites
 
 Stock Firefox blocks every extension on eleven of Mozilla's own hosts at once —
 `addons.mozilla.org`, its CDN, the discovery pane, `support.mozilla.org`, and the
@@ -1836,7 +1929,7 @@ left intact on the DEFAULT branch, so it stays upstream's to change on every
 rebase, and switching the setting off clears the user value rather than writing
 a stale duplicate back.
 
-### The full version, where you can see it
+#### The full version, where you can see it
 
 Gecko's version is the upstream base alone — `154.0` — which cannot tell two
 builds of this fork apart, and it is the build counter that identifies what is
@@ -1852,7 +1945,7 @@ script burns the counter — same script, same source of truth as
 `versionName` from the package manager rather than `BuildConfig`, whose value
 the fork's per-output override never reaches.
 
-### The About dialog stops reporting a non-existent update
+#### The About dialog stops reporting a non-existent update
 
 "白い熊 火狐 is being updated by another instance" is gone. This fork ships no
 update server, so the line said nothing about a build installed by hand — it
@@ -1860,11 +1953,13 @@ merely reported that some other process held a lock that will never be used.
 
 ## 154.0+010 — 2026-08-19
 
+### 白い熊 火狐
+
 Both products on the same Firefox **154.0** base. The desktop gets a control set
 that finally obeys the fork's own palette; both get an add-on installed from a
 file in one click.
 
-### Install an add-on from a file in one click
+#### Install an add-on from a file in one click
 
 Picking an `.xpi` cost three clicks on the desktop (cog, "Install Add-on From
 File…", picker) and three taps on Android (overflow, entry, picker). Every
@@ -1887,7 +1982,7 @@ The desktop icon set has a folder but nothing with a plus in it, so Android's
 drawable's `pathData` is SVG path syntax already and its viewport maps straight
 to a `viewBox` — and both products show the identical mark.
 
-### One grammar for every control on the desktop
+#### One grammar for every control on the desktop
 
 The chrome was black and yellow, but the controls inside it were not: they drew
 themselves through the platform theme, which ignores `background-color` and
@@ -1910,7 +2005,7 @@ by the fork, and all of them say the same two things: **at rest, a yellow ring a
 - **Toggles** wear the dim ring and dim dot when off, the filled yellow track
   with a black dot when on.
 
-### Nothing keeps a colour from outside the palette
+#### Nothing keeps a colour from outside the palette
 
 - **Message bars** — the "extension has been removed" bars on about:addons were
   solid information-blue slabs. Every severity is now black inside a yellow ring;
@@ -1940,10 +2035,12 @@ element type rather than by a bare `input` selector.
 
 ## 154.0+002 — 2026-08-18
 
+### 白い熊 火狐
+
 A desktop-only release on the same Firefox **154.0** base. The Android build is
 unchanged and stays at `154.0+001`; the APK attached here is that same one.
 
-### Unsigned extensions actually install now
+#### Unsigned extensions actually install now
 
 Unsetting `MOZ_REQUIRE_SIGNING` in the mozconfig, which 154.0+001 shipped, turns
 out to be half a change. It moves the decision from a compile-time constant to
@@ -1967,12 +2064,14 @@ common name to fall back to, and only a temporary install generates one.
 
 ## 154.0+001 — 2026-08-18
 
+### 白い熊 火狐
+
 The base moves to Firefox **154.0** (`FIREFOX_154_0_RELEASE`) — the first major
 bump since 153, where the three releases before this one were point releases on
 the same branch. Both products are rebuilt on it: the Android APK and the
 `amd64` `.deb` carry the same version, as they will from now on.
 
-### The fork announces itself in full
+#### The fork announces itself in full
 
 The branding files still carried the bare "火狐" in the two short-name slots, and
 Firefox reaches for those wherever space is tight — the about dialog, update
@@ -1980,7 +2079,7 @@ banners, the default-browser prompt. The fork was introducing itself under the
 upstream nickname in exactly the places a user looks to find out which browser
 this is. All the name slots now read 白い熊 火狐.
 
-### What the major bump moved under us
+#### What the major bump moved under us
 
 Sixty-one fork commits replayed onto the new tag; six needed re-shaping, because
 upstream's redesign work landed on the same surfaces this fork rebuilds.
@@ -2010,7 +2109,7 @@ custom-tab URL resolution, written because that used not to hold, is redundant
 and gone. The external-app entry it fed is untouched: a link followed from
 another app still offers that app in the custom tab menu.
 
-### Both products, every adoption
+#### Both products, every adoption
 
 Adopting an upstream version now means rebuilding **both** the APK and the deb,
 written into the repository's own instructions rather than left to memory. The
@@ -2023,13 +2122,21 @@ upstream raises toolchain floors between majors, 154 wanting Android
 cmdline-tools 21.0 over 20.0; and a rebase can replay without a single conflict
 and still fail to compile, where fork code calls something upstream deleted.
 
+### Upstream Firefox 154.0
+
+Rebased onto `FIREFOX_154_0_RELEASE`. Upstream’s notes:
+<https://www.mozilla.org/en-US/firefox/154.0/releasenotes/> (desktop),
+<https://www.mozilla.org/en-US/firefox/android/154.0/releasenotes/> (Android).
+
 ## 153.0.4+019 — 2026-08-18
+
+### 白い熊 火狐
 
 The fork gains a second product. The base is unchanged at Firefox **153.0.4**
 (`FIREFOX_153_0_4_RELEASE`), and this release carries both an Android APK and a
 GNU/Linux `amd64` `.deb`.
 
-### A desktop browser, built from this same tree
+#### A desktop browser, built from this same tree
 
 Firefox desktop and Fenix share one upstream, one version literal and one set of
 identity assets, so they now share this repository: `tools/kako/mozconfig-desktop`
@@ -2058,7 +2165,7 @@ The `.deb` is assembled with `dpkg-deb` from the `mach package` tarball, its
 dependencies computed by `dpkg-shlibdeps` rather than a hand-written list that
 would rot.
 
-### The desktop wears the fork palette
+#### The desktop wears the fork palette
 
 Pure black and `#FFFF00` across the chrome, popups, sidebar and New Tab page,
 from a theme that ships as a built-in add-on rather than a built-in theme —
@@ -2077,7 +2184,7 @@ the desktop's colour scheme does for every other application.
 
 Sponsored shortcuts, sponsored stories and the weather widget are off by default.
 
-### Add-ons install from a file
+#### Add-ons install from a file
 
 Fenix installs only what a configured AMO collection offers, and a collection can
 only hold add-ons published and reviewed on AMO. Personal extensions were
@@ -2096,7 +2203,7 @@ the release engine still demands a Mozilla signature, and an unlisted one
 satisfies it. Extensions can now be private and unreviewed and still run on both
 products.
 
-### A sync that never starts says so
+#### A sync that never starts says so
 
 The toolbar account button could spin for a full minute with several tabs open and
 then return to the avatar in silence, having synced nothing — which reads exactly
@@ -2112,10 +2219,12 @@ sharing a job with the flash it was supposed to outlive.
 
 ## 153.0.4+003 — 2026-08-17
 
+### 白い熊 火狐
+
 Fork work only; the base is unchanged at Firefox **153.0.4**
 (`FIREFOX_153_0_4_RELEASE`).
 
-### The account button's long press opens the account screen
+#### The account button's long press opens the account screen
 
 The toolbar account button added in `+002` ran a sync and nothing else, so the
 account itself — settings, device name, which engines sync, sign out — stayed
@@ -2132,10 +2241,12 @@ answers mid-sync and during the flash too.
 
 ## 153.0.4+002 — 2026-08-17
 
+### 白い熊 火狐
+
 Fork work only; the base is unchanged at Firefox **153.0.4**
 (`FIREFOX_153_0_4_RELEASE`).
 
-### Sync now from an account button on the toolbar
+#### Sync now from an account button on the toolbar
 
 The Mozilla-account avatar — the same picture the menu's account row wears —
 takes a seat on the second toolbar row, immediately left of the menu, and a tap
@@ -2169,11 +2280,13 @@ avatar glyph.
 
 ## 153.0.4+001 — 2026-08-11
 
+### 白い熊 火狐
+
 A pure upstream adoption: nothing on the fork side changed, so everything here
 comes from Mozilla. Base: Firefox **153.0.4** (`FIREFOX_153_0_4_RELEASE`),
 adopted from 153.0.3 — the third point release on the same 153 branch.
 
-### The address pill stops crashing on a domain span that doesn't fit
+#### The address pill stops crashing on a domain span that doesn't fit
 
 Two hardening fixes land in the toolbar's highlighted URL, both of them guards
 against an index that no longer matches the text it points into.
@@ -2199,14 +2312,23 @@ this is the second release running that upstream has touched it. It replayed
 against the two-row layout, the outlined address pill and the pinned extension
 buttons without a conflict.
 
-### Tab groups lose their placeholder labels
+#### Tab groups lose their placeholder labels
 
 The tab tray's group rows shipped with stand-in text on the overflow button and
 its menu. The four strings are real now — a content description for the three-dot
 button, and **Edit**, **Delete** and **Close** on the menu it opens — which also
 means they are translatable, where the placeholders were not.
 
-### What else upstream fixed
+#### Upstream adoption
+
+- **All 49 fork commits replayed onto the new tag without a conflict**, so every
+  patch keeps the shape it had on 153.0.3 — nothing needed re-applying against an
+  upstream refactor.
+- The build counter resets on adoption, so this is `+001` on the new base.
+
+### Upstream Firefox 153.0.4
+
+#### What else upstream fixed
 
 - **Walking session history can no longer loop forever** — when the entry list
   holds duplicates, the search for an adjacent entry could resolve back to the
@@ -2229,20 +2351,15 @@ housekeeping (a flaky DuckDuckGo search UI test disabled). Everything
 engine-side arrives as prebuilt GeckoView, so an artifact build takes it without
 compiling.
 
-### Upstream adoption
-
-- **All 49 fork commits replayed onto the new tag without a conflict**, so every
-  patch keeps the shape it had on 153.0.3 — nothing needed re-applying against an
-  upstream refactor.
-- The build counter resets on adoption, so this is `+001` on the new base.
-
 ## 153.0.3+005 — 2026-08-09
+
+### 白い熊 火狐
 
 A single fork-side feature; the upstream base is unchanged at Firefox **153.0.3**
 (`FIREFOX_153_0_3_RELEASE`). Builds `+003` and `+004` were development steps on
 the way to this one and were never released.
 
-### Local HTML files open in the browser
+#### Local HTML files open in the browser
 
 Tapping an `.html` file in a file manager never offered 白い熊 火狐 as somewhere to open
 it. Two separate things stood in the way, at opposite ends of the browser.
@@ -2283,10 +2400,12 @@ self-contained page renders whole.
 
 ## 153.0.3+002 — 2026-08-07
 
+### 白い熊 火狐
+
 A single fork-side fix; the upstream base is unchanged at Firefox **153.0.3**
 (`FIREFOX_153_0_3_RELEASE`).
 
-### Being signed in survives a failed profile fetch
+#### Being signed in survives a failed profile fetch
 
 Firefox Accounts publishes its signed-in state through `SyncStore`, and the
 observer that fills that store dispatched the state only *after* fetching the
@@ -2325,12 +2444,14 @@ profile update against an empty store — 15 tests, no failures.
 
 ## 153.0.3+001 — 2026-08-06
 
+### 白い熊 火狐
+
 A pure upstream adoption: nothing on the fork side changed, so everything here
 comes from Mozilla. Base: Firefox **153.0.3** (`FIREFOX_153_0_3_RELEASE`),
 adopted from 153.0.1 — 153.0.2 was never tagged on the release branch, so the
 jump is straight from `.1` to `.3`.
 
-### The address pill's domain highlighting stays in sync
+#### The address pill's domain highlighting stays in sync
 
 The toolbar emphasizes the domain and fades the rest of the URL, and it measured
 that text only when the field changed size. A URL whose text, text style or
@@ -2344,7 +2465,16 @@ This is the one upstream change that lands in the part of the toolbar the fork
 rewrites; it replayed against the two-row layout, the outlined address pill and
 the pinned extension buttons without a conflict.
 
-### What else upstream fixed
+#### Upstream adoption
+
+- **All 43 fork commits replayed onto the new tag without a conflict**, so every
+  patch keeps the shape it had on 153.0.1 — nothing needed re-applying against an
+  upstream refactor.
+- The build counter resets on adoption, so this is `+001` on the new base.
+
+### Upstream Firefox 153.0.3
+
+#### What else upstream fixed
 
 - **Media from a Blob plays and seeks again** — same-process blob URL data is
   fetched directly instead of being shipped over IPC, which fixes decoding and
@@ -2365,20 +2495,15 @@ assistant, Windows drag-and-drop and MAR update packaging) and never reach an
 Android build. Everything engine-side arrives as prebuilt GeckoView, so an
 artifact build takes it without compiling.
 
-### Upstream adoption
-
-- **All 43 fork commits replayed onto the new tag without a conflict**, so every
-  patch keeps the shape it had on 153.0.1 — nothing needed re-applying against an
-  upstream refactor.
-- The build counter resets on adoption, so this is `+001` on the new base.
-
 ## 153.0.1+004 — 2026-08-04
+
+### 白い熊 火狐
 
 First published build on the 153.0.1 base, and the one that fixes handing a link
 to another app. Base: Firefox **153.0.1** (`FIREFOX_153_0_1_RELEASE`), adopted
 from 153.0.
 
-### The system chooser no longer loops
+#### The system chooser no longer loops
 
 Following an `f-droid.org` link with Droid-ify installed raised the system's
 "choose an app" dialog two or three times in a row, and the page that finally
@@ -2403,7 +2528,7 @@ guarded the branch where a default app had already been set. A link with one
 external handler opens straight in it, and nothing offers the browser a page it
 is already displaying.
 
-### Open in app, from the custom tab menu
+#### Open in app, from the custom tab menu
 
 A link followed from another app lands in a custom tab, whose menu could only
 pass the page onwards to the browser itself. The app that actually claims the
@@ -2414,14 +2539,14 @@ A custom tab carries its own URL, unrelated to the browser's selected tab, so
 the menu item and the middleware behind it both resolve the app link by custom
 tab session id rather than reading whichever tab the browser had selected.
 
-### Build counter padded to three digits
+#### Build counter padded to three digits
 
 Version names, and so APK filenames, now read `153.0.1+004` rather than
 `153.0.1+4`, so builds sort in build order in `~/tmp`, in the phone's file
 manager and on the releases page. The stored property stays a plain integer, and
 releases already published keep the names they went out under.
 
-### Upstream adoption
+#### Upstream adoption
 
 - **All 38 fork commits replayed onto the new tag without a conflict**, so every
   patch keeps the shape it had on 153.0 — nothing needed re-applying against an
@@ -2432,14 +2557,22 @@ releases already published keep the names they went out under.
   broad localisation sweep through the Fenix strings. An artifact build takes
   all of that as prebuilt GeckoView rather than compiling it.
 
+### Upstream Firefox 153.0.1
+
+Rebased onto `FIREFOX_153_0_1_RELEASE`. Upstream’s notes:
+<https://www.mozilla.org/en-US/firefox/153.0.1/releasenotes/> (desktop),
+<https://www.mozilla.org/en-US/firefox/android/153.0.1/releasenotes/> (Android).
+
 ## 153.0+6 — 2026-07-31
+
+### 白い熊 火狐
 
 Two follow-ups to the automation contract: the browser now states which backup
 items start ticked instead of leaving the caller's picker to assume it, and a
 running export can be stopped from outside. Base: Firefox **153.0**
 (`FIREFOX_153_0_RELEASE`).
 
-### The picker's `on` / `off` column
+#### The picker's `on` / `off` column
 
 - **`LIST_CATEGORIES` answers a fourth field.** Each line is now
   `id⇥label⇥parent⇥on|off`, the contract's optional positional field for whether
@@ -2458,7 +2591,7 @@ running export can be stopped from outside. Base: Firefox **153.0**
   so the panel 白い熊 sees on the phone and a sister app's picker open on one
   answer rather than two independently maintained ones.
 
-### Cancelling a running export
+#### Cancelling a running export
 
 - **`shiroikuma.kako.action.CANCEL_EXPORT`** is a third action on the same
   exported receiver. It was added to the contract after a cancelled export in
@@ -2483,7 +2616,7 @@ running export can be stopped from outside. Base: Firefox **153.0**
   have stopped listening, because that reply is what proves the run ended
   rather than carrying on unseen.
 
-### The archive is now written under a `.part` name
+#### The archive is now written under a `.part` name
 
 - **Exports write `<name>.zip.part` and take the final name only once the ZIP is
   whole.** A cancel — or any failure — deletes the partial in the same `finally`
@@ -2503,11 +2636,13 @@ running export can be stopped from outside. Base: Firefox **153.0**
 
 ## 153.0+5 — 2026-07-25
 
+### 白い熊 火狐
+
 The browser joins 白い熊's cross-app backup batch: a sister automation app can
 now trigger this export headlessly and be told exactly what was written. Base:
 Firefox **153.0** (`FIREFOX_153_0_RELEASE`).
 
-### Major features
+#### Major features
 
 - **The sister-app state-export automation contract.** A new exported broadcast
   receiver answers `shiroikuma.kako.action.EXPORT_STATE` and
@@ -2552,7 +2687,7 @@ Firefox **153.0** (`FIREFOX_153_0_RELEASE`).
   backup feature, so it sits where backup already sits — identically in every
   sister app.
 
-### Export format & behavior
+#### Export format & behavior
 
 - **Backups follow the family file-name convention.** Every archive the fork
   writes — from the panel as much as from automation — is now
@@ -2573,7 +2708,7 @@ Firefox **153.0** (`FIREFOX_153_0_RELEASE`).
   order the caller happened to select them in — so two exports of the same
   selection read identically.
 
-### Packaging
+#### Packaging
 
 - **`MANAGE_EXTERNAL_STORAGE` is declared**, as in the sister apps, so the
   contract's directory override can be honoured with plain file I/O. Android
@@ -2584,10 +2719,12 @@ Firefox **153.0** (`FIREFOX_153_0_RELEASE`).
 
 ## 153.0+4 — 2026-07-25
 
+### 白い熊 火狐
+
 New upstream major and the fork's first backup feature. Base: Firefox
 **153.0** (`FIREFOX_153_0_RELEASE`), adopted from 152.0.6.
 
-### Major features
+#### Major features
 
 - **Export / Import — the whole profile, by category.** A new first section on
   the 白い熊 火狐 UI page. A SAF export directory is chosen once and kept in its
@@ -2628,7 +2765,7 @@ New upstream major and the fork's first backup feature. Base: Firefox
   only travel as plaintext inside the ZIP; each carries a red warning under its
   checkbox saying so.
 
-### UI & theming
+#### UI & theming
 
 - **The UI page adopts the kxkb look.** Section headings are 20 sp bold accent
   titles underlined exactly as wide as their own text (a `match_parent` rule
@@ -2650,7 +2787,7 @@ New upstream major and the fork's first backup feature. Base: Firefox
   Failures ("Export failed…", "No categories selected.") toast and leave the
   panel open with the selection intact.
 
-### Upstream adoption
+#### Upstream adoption
 
 - **Adopt upstream Firefox 153.0** — new major; the rebase re-applied each fork
   commit's intent onto upstream's refactors rather than forcing the old patch
@@ -2675,12 +2812,20 @@ New upstream major and the fork's first backup feature. Base: Firefox
   - `NeutralButton`: the surface/outline restyle re-applied on upstream's new
     Material 3 outlined-button parent.
 
+### Upstream Firefox 153.0
+
+Rebased onto `FIREFOX_153_0_RELEASE`. Upstream’s notes:
+<https://www.mozilla.org/en-US/firefox/153.0/releasenotes/> (desktop),
+<https://www.mozilla.org/en-US/firefox/android/153.0/releasenotes/> (Android).
+
 ## 152.0.6+1 — 2026-07-16
+
+### 白い熊 火狐
 
 Upstream-base update; the fork feature set is unchanged from 152.0.4+1. Base:
 Firefox **152.0.6** (`FIREFOX_152_0_6_RELEASE`), adopted via 152.0.5.
 
-### Upstream adoptions
+#### Upstream adoptions
 
 - **Adopt upstream Firefox 152.0.5** — point release; one rebase conflict
   (upstream added an import next to the kako-border import in
@@ -2689,11 +2834,19 @@ Firefox **152.0.6** (`FIREFOX_152_0_6_RELEASE`), adopted via 152.0.5.
 - Both carry upstream's security and stability fixes on the 152 branch; the
   `release` mirror stays byte-identical to upstream.
 
+### Upstream Firefox 152.0.6
+
+Rebased onto `FIREFOX_152_0_6_RELEASE`. Upstream’s notes:
+<https://www.mozilla.org/en-US/firefox/152.0.6/releasenotes/> (desktop),
+<https://www.mozilla.org/en-US/firefox/android/152.0.6/releasenotes/> (Android).
+
 ## 152.0.4+1 — 2026-07-03
+
+### 白い熊 火狐
 
 First published release. Base: Firefox **152.0.4** (`FIREFOX_152_0_4_RELEASE`).
 
-### Major features
+#### Major features
 
 - **Custom AMO extension collections on the release channel** — the fork's
   defining patch. `customExtensionCollectionFeature` is forced on, so the
@@ -2737,7 +2890,7 @@ First published release. Base: Firefox **152.0.4** (`FIREFOX_152_0_4_RELEASE`).
   edge padding and the back/forward/reload targets overlap 8 dp into one
   tight cluster.
 
-### UI & theming
+#### UI & theming
 
 - **Traced chrome instead of grey fills** (Nightly-style separation, drawn
   as yellow line art on black): outlined address pill, a settable rule along
@@ -2770,7 +2923,7 @@ First published release. Base: Firefox **152.0.4** (`FIREFOX_152_0_4_RELEASE`).
 - Add-on install/permission dialogs keep the KakoButton style instead of a
   yellow-on-yellow confirm pill; toolbar menu icons tinted with textPrimary.
 
-### Identity & packaging
+#### Identity & packaging
 
 - `applicationId shiroikuma.kako`, display label **白い熊 火狐** — installs
   side-by-side with stock Firefox/Beta/Nightly. Upstream's shared user id is
@@ -2788,7 +2941,7 @@ First published release. Base: Firefox **152.0.4** (`FIREFOX_152_0_4_RELEASE`).
   `customBuildNumber` increments per build and resets on each upstream
   adoption.
 
-### Fixes & behavior
+#### Fixes & behavior
 
 - **Fixed an intermittent background crash** (IllegalStateException:
   “Fragment BrowserFragment not attached to a context”) when closing all
@@ -2808,15 +2961,21 @@ First published release. Base: Firefox **152.0.4** (`FIREFOX_152_0_4_RELEASE`).
   and reflows the file on write; the fork reads it case-sensitively and skips
   rewriting when nothing changed.
 
-### Upstream adoptions
+#### Upstream adoptions
 
 - 151.0.4 → 152.0 → 152.0.1 → **152.0.4**, rebased tag-to-tag with the
   `release` branch kept a byte-identical upstream mirror.
 
-### Tooling (repo-side, not in the APK)
+#### Tooling (repo-side, not in the APK)
 
 - `tools/kako/`: mozconfig (artifact mode, aarch64), build-number bump
   script, icon masters.
 - Claude Code skills: the build+sign+deliver pipeline (`kako-build`), the
   upstream adoption procedure (`upstream-new-version`), and auto-delivery of
   fresh builds to the connected phone or the `skhw` host (`/after-build`).
+
+### Upstream Firefox 152.0.4
+
+Rebased onto `FIREFOX_152_0_4_RELEASE`. Upstream’s notes:
+<https://www.mozilla.org/en-US/firefox/152.0.4/releasenotes/> (desktop),
+<https://www.mozilla.org/en-US/firefox/android/152.0.4/releasenotes/> (Android).
