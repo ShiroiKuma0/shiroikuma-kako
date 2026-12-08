@@ -7,6 +7,75 @@ adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top
 release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
 version, what upstream brings under “Upstream Firefox”.
 
+## 162.0+000 — 2026-12-09
+
+### 白い熊 火狐
+
+The fork moves to Firefox 162.0. Upstream replaced the whole main menu, so the fork's
+menu was carried over into the new one; everything else of the fork travels unchanged.
+Both products are built from one commit and carry the same number.
+
+**Downloads:** `shiroikuma-kako_162.0+000_arm64-v8a.apk` for Android (arm64),
+`shiroikuma-kako_162.0+000_amd64.deb` for GNU/Linux desktop (amd64).
+
+- **The main menu, rebuilt on upstream's new menu.** Every row is again a full-width
+  outlined pill with its icon coloured by what it does and a › where it opens something;
+  switch rows stay plain with the outlined switch; the library entries (History,
+  Bookmarks, Downloads, Passwords) are rows, not a grid; the default-browser card is
+  traced like the rows.
+- **The "WireGuard tunnel" row is back in the main menu**, under "Desktop site": it names
+  the tab's tunnel and opens the choice of another one, or of none.
+- **A long press on an extension's row in the menu opens the popup its manifest
+  declares**, as before.
+- **The full version is the menu's last line** again.
+- **The custom-tab menu offers the external app** that can open the page, when there is
+  one.
+- **Three more secret settings are shown on the release channel**: the credit-card
+  security code, tab groups in the menu, and the menu customisation screen.
+- **The telemetry upstream added in 162 is removed** like the rest (Glean's new metrics
+  index, the Listen to Page, menu customisation, PDF signature, VPN, Play Integrity and
+  sync-pairing records).
+- **The app-data backup carries a card's security code** now that the browser keeps one;
+  older archives restore without it.
+- **Malayalam leaves the short list of the "App language" picker**: upstream's
+  translation fell to 78 %, under the four-fifths line.
+
+### Upstream Firefox 162.0
+
+Firefox 162.0, released 2026-12-08 (`FIREFOX_161_0_1_RELEASE..FIREFOX_162_0_RELEASE`,
+4 900 commits). Mozilla's notes:
+<https://www.firefox.com/en-US/firefox/android/162.0/releasenotes/> and
+<https://www.firefox.com/en-US/firefox/162.0/releasenotes/>.
+
+Android:
+
+- Stronger fingerprinting protection in Standard Enhanced Tracking Protection.
+- Links can be saved straight into a tab group: long-press a link, "Open in tab group".
+- The credit-card security code (CVV) is saved and filled in, and an update of it is offered.
+- Picture-in-picture: a video in a window of its own (secret setting).
+- A customisable main menu: sections can be reordered, hidden and previewed (secret setting).
+- The Trust Panel shows certificate details, and the EU trust mark for QWAC sites.
+- An OLED ("Darkest") theme across the app.
+- Mozilla's VPN behaves better while connecting and after an error.
+- Fixed: the app did not follow the device's light or dark setting while open; the
+  description of an image inside a link was not shown on a long press; several crashes
+  (lone surrogates in tabs, history and logins; the download service; image loading).
+- Built with JDK 25; R8 obfuscation is on.
+
+Desktop:
+
+- Import from the Arc browser; the `--start-maximized` command-line option; copying the
+  page's address can strip tracking parameters; windows restored to their places on
+  GNOME 51 and later.
+- The old Privacy, Search, Sync and Applications settings panes are gone; only the
+  redesigned ones remain.
+
+Both:
+
+- Web platform: streaming fetch uploads, declarative push, several import maps per page,
+  `background-clip: border-area`, the regex escapes `\A`, `\z`, `\Z`.
+- Security fixes (mfsa2026-136).
+
 ## 161.0.1+026 — 2026-12-08
 
 ### 白い熊 火狐
