@@ -151,7 +151,6 @@ class SettingsFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFragment 
             )
 
         requirePreference<SignInPromoPreference>(R.string.pref_key_sign_in_promo).onClick = {
-            SettingsMetrics.signIntoSync.add()
             navigateFromSettings(
                 SettingsFragmentDirections.actionSettingsFragmentToTurnOnSyncFragment(
                     entrypoint = FenixFxAEntryPoint.SettingsMenu

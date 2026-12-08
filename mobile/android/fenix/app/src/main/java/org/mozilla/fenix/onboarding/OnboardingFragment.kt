@@ -238,10 +238,6 @@ class OnboardingFragment : Fragment() {
             onSkipSignInClick = {
             },
             onSyncPairingScanClick = {
-                telemetryRecorder.onSyncPairingScanClick(
-                    pagesToDisplay.telemetrySequenceId(),
-                    pagesToDisplay.sequencePosition(OnboardingPageUiData.Type.SYNC_PAIRING),
-                )
                 findNavController()
                     .nav(
                         id = R.id.onboardingFragment,
@@ -252,10 +248,6 @@ class OnboardingFragment : Fragment() {
                     )
             },
             onSyncPairingEmailClick = {
-                telemetryRecorder.onSyncPairingEmailClick(
-                    pagesToDisplay.telemetrySequenceId(),
-                    pagesToDisplay.sequencePosition(OnboardingPageUiData.Type.SYNC_PAIRING),
-                )
                 requireComponents.services.accountsAuthFeature.beginAuthentication(
                     context = requireContext(),
                     entrypoint = FenixFxAEntryPoint.OnboardingPairing,
@@ -264,10 +256,6 @@ class OnboardingFragment : Fragment() {
                 )
             },
             onSyncPairingSkipClick = {
-                telemetryRecorder.onSyncPairingSkipClick(
-                    pagesToDisplay.telemetrySequenceId(),
-                    pagesToDisplay.sequencePosition(OnboardingPageUiData.Type.SYNC_PAIRING),
-                )
             },
             onFinish = {
                 onFinish(it)

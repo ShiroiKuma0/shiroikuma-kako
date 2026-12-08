@@ -23,7 +23,6 @@ import kotlinx.coroutines.withContext
 import mozilla.components.concept.base.crash.Breadcrumb
 import mozilla.components.concept.engine.prompt.ShareData
 import mozilla.components.support.utils.BuildManufacturerChecker
-import org.mozilla.fenix.GleanMetrics.TabsTray
 import org.mozilla.fenix.NavGraphDirections
 import org.mozilla.fenix.components.share.CacheHelper
 import org.mozilla.fenix.components.share.ShareSheetChooserAction
@@ -139,7 +138,6 @@ internal fun shareTabGroup(
     group: TabsTrayItem.TabGroup,
     @ColorInt dotColor: Int,
 ) {
-    TabsTray.shareTabGroup.record(TabsTray.ShareTabGroupExtra(tabCount = group.tabs.size))
 
     val data = group.tabs.map { ShareData(url = it.url, title = it.title, private = it.private) }
     val share = { thumbnailUri: Uri? ->

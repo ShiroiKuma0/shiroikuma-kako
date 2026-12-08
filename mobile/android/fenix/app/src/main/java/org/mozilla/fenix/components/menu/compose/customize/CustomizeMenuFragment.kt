@@ -30,7 +30,6 @@ import org.mozilla.fenix.components.menu.MenuTarget
 import org.mozilla.fenix.components.menu.configuration.BrowserMenuConfiguration
 import org.mozilla.fenix.components.menu.middleware.CustomizeMenuMiddleware
 import org.mozilla.fenix.components.menu.middleware.CustomizeMenuNavigationMiddleware
-import org.mozilla.fenix.components.menu.middleware.CustomizeMenuTelemetryMiddleware
 import org.mozilla.fenix.e2e.SystemInsetsPaddedFragment
 import org.mozilla.fenix.ext.isToolbarAtBottom
 import org.mozilla.fenix.ext.openSetDefaultBrowserOption
@@ -70,7 +69,6 @@ class CustomizeMenuFragment : Fragment(), UserInteractionHandler, SystemInsetsPa
                                 cannotHideSectionMessage = getString(R.string.customize_menu_cannot_hide_section),
                             ),
                             CustomizeMenuNavigationMiddleware(findNavController()),
-                            CustomizeMenuTelemetryMiddleware(),
                         ),
                 )
             }
