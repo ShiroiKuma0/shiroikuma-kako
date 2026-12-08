@@ -729,6 +729,8 @@ object KakoExim {
                     put("expiryMonth", card.expiryMonth)
                     put("expiryYear", card.expiryYear)
                     put("cardType", card.cardType)
+                    // From 162 the storage keeps the security code too (decrypted, like the number).
+                    card.cardCvv?.takeIf { it.isNotEmpty() }?.let { put("cardCvv", it) }
                 },
             )
         }
@@ -750,6 +752,7 @@ object KakoExim {
                         expiryMonth = obj.optLong("expiryMonth"),
                         expiryYear = obj.optLong("expiryYear"),
                         cardType = obj.optString("cardType"),
+                        cardCvv = obj.optStringOrNull("cardCvv"),
                     ),
                 )
                 applied++
