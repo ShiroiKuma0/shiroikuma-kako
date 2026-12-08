@@ -61,7 +61,6 @@ internal object KakoLanguageTable {
             Entry("kk", "KZ", R.drawable.kako_flag_kz),
             Entry("kmr", "TR", R.drawable.kako_flag_tr),
             Entry("ko", "KR", R.drawable.kako_flag_kr),
-            Entry("ml", "IN", R.drawable.kako_flag_in),
             Entry("nb-NO", "NO", R.drawable.kako_flag_no),
             Entry("nl", "NL", R.drawable.kako_flag_nl),
             Entry("nn-NO", "NO", R.drawable.kako_flag_no),
