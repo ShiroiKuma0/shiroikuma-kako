@@ -26,6 +26,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
 import mozilla.components.compose.base.text.Text
+import mozilla.components.compose.base.theme.AcornForkOverrides
 import mozilla.components.compose.base.theme.AcornTheme
 import mozilla.components.compose.menu.data.MenuAttribution
 import mozilla.components.compose.menu.data.MenuItemsGroup
@@ -167,6 +168,12 @@ private fun MenuGroupContent(
     backgroundColor: Color = Color.Transparent,
 ) {
     when (group) {
+        // Fork: 白い熊 火狐 -- in the black-yellow UI the library entries are rows like every other:
+        // full-width pills, one icon column, one label edge. The sticky navigation stays a grid.
+        is MenuItemsGroup.Grid if AcornForkOverrides.menus != null && !isSticky -> {
+            ListMenuItemsGroup(group.items, onInteraction, modifier)
+        }
+
         is MenuItemsGroup.Grid -> {
             MenuGridContainer(
                 items = group.items,

@@ -61,20 +61,30 @@ class OpenInAppMenuItemProvider(
             MutableStateFlow(listOf(DEFAULT_MENU_ITEM.copy(onClickEvent = MenuAction.OpenInApp)))
         } else {
             combine(browserStore.currentUrl(target), appStore.isOpenInAppHighlighted()) { url, isHighlighted ->
-                    listOf(openInAppItem(url = url, isHighlighted = isHighlighted))
+                    openInAppItems(url = url, isHighlighted = isHighlighted)
                 }
                 .stateIn(
                     scope = scope,
                     started = SharingStarted.Eagerly,
                     initialValue =
-                        listOf(
-                            openInAppItem(
-                                url = target.browserSessionFrom(browserStore.state)?.content?.url,
-                                isHighlighted = appStore.state.isOpenInAppHighlighted(),
-                            )
+                        openInAppItems(
+                            url = target.browserSessionFrom(browserStore.state)?.content?.url,
+                            isHighlighted = appStore.state.isOpenInAppHighlighted(),
                         ),
                 )
         }
+
+    /**
+     * Fork: 白い熊 火狐. The custom tab menu offers the external app as well, but only when something can
+     * actually take the link -- a permanently greyed out row would be noise in a menu this short.
+     */
+    private fun openInAppItems(url: String?, isHighlighted: Boolean): List<MenuItem> {
+        val item = openInAppItem(url = url, isHighlighted = isHighlighted)
+        return when {
+            target is MenuTarget.CustomTab && item.state == MenuItemState.DISABLED -> emptyList()
+            else -> listOf(item)
+        }
+    }
 
     /**
      * The item to show, usable only if an external app can open [url].
@@ -84,7 +94,7 @@ class OpenInAppMenuItemProvider(
     private fun openInAppItem(
         url: String?,
         isHighlighted: Boolean,
-    ): MenuItem {
+    ): StandardMenuItem {
         val externalApp = url?.let { appLinksUseCases.appLinkRedirect(it) }?.takeIf { it.hasExternalApp() }
 
         return DEFAULT_MENU_ITEM.copy(

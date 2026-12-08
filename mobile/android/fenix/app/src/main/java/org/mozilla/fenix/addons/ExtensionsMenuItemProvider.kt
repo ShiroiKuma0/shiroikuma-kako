@@ -183,6 +183,7 @@ class ExtensionsMenuItemProvider(
                 is MenuAction.Navigate.InstalledAddonDetails,
                 MenuAction.Navigate.ManageExtensions,
                 is MenuAction.WebExtensionActionClicked,
+                is KakoWebExtensionActionLongClicked,
                 MenuAction.Navigate.DiscoverMoreExtensions -> true
                 else -> false
             }
@@ -202,6 +203,8 @@ class ExtensionsMenuItemProvider(
                 menu.navigate(NavGraphDirections.actionGlobalAddonsManagementFragment())
 
             is MenuAction.WebExtensionActionClicked -> clickExtensionAction(event, menu)
+
+            is KakoWebExtensionActionLongClicked -> longClickExtensionAction(event, menu)
 
             MenuAction.Navigate.DiscoverMoreExtensions -> {
                 menu.dismiss()
@@ -250,6 +253,25 @@ class ExtensionsMenuItemProvider(
 
         menu.dismiss()
         extensionAction.onClick()
+    }
+
+    /**
+     * Fork: 白い熊 火狐. A long press opens the popup the extension's manifest declares. Offered only when
+     * the action has one, and resolved again when pressed, exactly as the tap is.
+     */
+    private fun longClickExtensionAction(event: KakoWebExtensionActionLongClicked, menu: MenuHost) {
+        if (isCustomTab) return
+
+        val onLongClick =
+            browserStore.state.findWebExtensionMenuAction(
+                extensionId = event.extensionId,
+                isPageAction = event.isPageAction,
+            ) {
+                target.browserSessionFrom(this)
+            }?.onLongClick ?: return
+
+        menu.dismiss()
+        onLongClick()
     }
 
     private fun ExtensionsStatus.toExtensionsManagerMenuItem(context: Context) =
@@ -392,6 +414,20 @@ class ExtensionsMenuItemProvider(
                 when (menuTarget) {
                     is MenuTarget.CustomTab -> null
                     else -> MenuAction.WebExtensionActionClicked(extensionId = extensionId, isPageAction = isPageAction)
+                },
+            // Fork: 白い熊 火狐 -- a long press opens the extension's manifest popup, where it has one.
+            onLongClickEvent =
+                when (menuTarget) {
+                    is MenuTarget.CustomTab -> null
+                    else ->
+                        KakoWebExtensionActionLongClicked(extensionId = extensionId, isPageAction = isPageAction)
+                            .takeIf {
+                                browserStore.state
+                                    .findWebExtensionMenuAction(extensionId, isPageAction) {
+                                        menuTarget.browserSessionFrom(this)
+                                    }
+                                    ?.onLongClick != null
+                            }
                 },
             state =
                 when (enabled) {
@@ -558,3 +594,14 @@ private val Addon.menuIcon: MenuItemIcon
             null -> MenuItemIconRes(iconsR.drawable.mozac_ic_extension_24)
             else -> MenuItemIconBitmap(icon)
         }
+
+/**
+ * Fork: 白い熊 火狐. The event of a long press on what an extension offers in the menu.
+ *
+ * @property extensionId The id of the extension owning the action.
+ * @property isPageAction Whether the action is a page action, as opposed to a browser action.
+ */
+data class KakoWebExtensionActionLongClicked(
+    val extensionId: String,
+    val isPageAction: Boolean,
+) : MenuEvent

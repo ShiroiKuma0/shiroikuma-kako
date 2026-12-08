@@ -47,7 +47,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import mozilla.components.compose.base.R as composeBaseR
+import mozilla.components.compose.base.fork.ForkMenuPillRow
 import mozilla.components.compose.base.text.Text
+import mozilla.components.compose.base.theme.AcornForkOverrides
 import mozilla.components.compose.base.text.value
 import mozilla.components.compose.base.theme.AcornTheme
 import mozilla.components.compose.menu.R
@@ -103,7 +105,26 @@ fun ExpandableHeaderItem(
     val collapsedDescription = stringResource(composeBaseR.string.mozac_compose_base_a11y_state_label_collapsed)
     var headerHeight by remember { mutableIntStateOf(0) }
 
-    if (!hideOnExpand || !isExpanded) {
+    // Fork: 白い熊 火狐 -- the header is a pill like every row; it opens its sub-items.
+    val fork = AcornForkOverrides.menus
+    if (fork != null && (!hideOnExpand || !isExpanded)) {
+        ForkMenuPillRow(
+            label = title.text.value,
+            onClick = {
+                isExpanded = !isExpanded
+                onClickEvent?.let { onInteraction(it) }
+            },
+            style = fork,
+            modifier = modifier.onSizeChanged { headerHeight = it.height },
+            icon = icon?.painter,
+            role = forkRoleOf((icon as? MenuItemIconRes)?.iconRes),
+            opens = true,
+            enabled = state != MenuItemState.DISABLED,
+            supportingText = summary?.text?.value,
+            highlighted = showNewIndicator || icon?.isHighlighted == true,
+            trailing = actionButtonText?.value?.let { { androidx.compose.material3.Text(it) } },
+        )
+    } else if (!hideOnExpand || !isExpanded) {
         Row(
             modifier =
                 modifier
@@ -170,6 +191,7 @@ fun ExpandableHeaderItem(
                 onClickEvent = it.onClickEvent,
                 onShownEvent = it.onShownEvent,
                 onInteraction = onInteraction,
+                onLongClickEvent = it.onLongClickEvent, // Fork: an extension's popup.
             )
         }
     }

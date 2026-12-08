@@ -14,6 +14,7 @@ import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Bookmark
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Bookmarks
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.CustomizeReaderView
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.DesktopSite
+import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.KakoWireGuard
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Downloads
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Extensions
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.FindInPage
@@ -169,6 +170,7 @@ object BrowserMenuConfiguration {
                             Bookmark,
                             FindInPage,
                             DesktopSite,
+                            KakoWireGuard, // Fork: the WireGuard tunnel of this tab.
                             Extensions,
                             More(
                                 listOf(

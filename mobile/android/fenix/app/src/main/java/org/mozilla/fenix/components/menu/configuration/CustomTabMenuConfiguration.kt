@@ -12,6 +12,7 @@ import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.DesktopSite
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Extensions
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.FindInPage
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Forward
+import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.OpenInApp
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.OpenInFirefox
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Refresh
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Share
@@ -46,6 +47,7 @@ object CustomTabMenuConfiguration {
                     items =
                         listOfNotNull(
                             OpenInFirefox,
+                            OpenInApp, // Fork: the external app, when there is one.
                             Bookmark,
                             FindInPage,
                             DesktopSite,

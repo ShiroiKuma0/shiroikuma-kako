@@ -34,6 +34,9 @@ sealed interface FenixMenuItem {
     /** A menu item allowing to switch the current page between the desktop and the mobile version. */
     data object DesktopSite : FenixMenuItem
 
+    /** Fork: 白い熊 火狐. The WireGuard tunnel of the current tab, and the choice of another. */
+    data object KakoWireGuard : FenixMenuItem
+
     /**
      * A menu item expanding to show more general menu items related to the current webpage. *
      *

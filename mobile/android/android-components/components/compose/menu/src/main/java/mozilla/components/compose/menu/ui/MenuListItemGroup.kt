@@ -4,14 +4,17 @@
 
 package mozilla.components.compose.menu.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import mozilla.components.compose.base.theme.AcornForkOverrides
 import mozilla.components.compose.base.theme.AcornTheme
 import mozilla.components.compose.menu.data.BannerMenuItem
 import mozilla.components.compose.menu.data.ExpandableMenuItem
@@ -57,6 +60,8 @@ internal fun ListMenuItemsGroup(
                         state = it.state,
                         onClickEvent = it.onClickEvent,
                         onInteraction = onClick,
+                        onShownEvent = it.onShownEvent,
+                        onLongClickEvent = it.onLongClickEvent, // Fork: an extension's popup.
                     )
 
                 is ExpandableMenuItem ->
@@ -85,6 +90,8 @@ internal fun ListMenuItemsGroup(
                         onDismiss = { onClick(it.onDismissEvent) },
                         onClick = { onClick(it.onClickEvent) },
                         modifier = itemModifier,
+                        // Fork: 白い熊 火狐 -- a card in the menu is traced like its rows.
+                        border = AcornForkOverrides.menus?.let { style -> BorderStroke(1.25.dp, style.rowFrame) },
                     )
             }
         }

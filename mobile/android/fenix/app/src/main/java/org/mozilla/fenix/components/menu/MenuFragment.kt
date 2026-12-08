@@ -188,7 +188,7 @@ class MenuFragment : BottomSheetDialogFragment() {
                                 showAtTop = context.isToolbarAtBottom(),
                             )
                         } else {
-                            null
+                            kakoVersionAttribution(context)
                         },
                 )
             ) {
@@ -265,7 +265,6 @@ class MenuFragment : BottomSheetDialogFragment() {
                     onDismiss = { showCustomizeMenuPopup = false },
                     onCustomizeMenuClick = {
                         showCustomizeMenuPopup = false
-                        CustomizeMenu.launched.record(CustomizeMenu.LaunchedExtra(source = "menu"))
                         openCustomizeMenu()
                     },
                 )
@@ -517,4 +516,21 @@ private class MenuBottomSheetDialog(
         }
         return super.onKeyDown(keyCode, event)
     }
+}
+
+/**
+ * Fork: 白い熊 火狐. The full version on the last line of the menu -- the desktop product shows the
+ * same string at the bottom of its app menu.
+ *
+ * Read from the package manager, not BuildConfig: app/build.gradle sets the versionName per output
+ * (customBaseVersionName + BUILD_NUMBER), which reaches the manifest but leaves
+ * BuildConfig.VERSION_NAME on the generated string.
+ */
+private fun kakoVersionAttribution(context: android.content.Context): MenuAttribution? {
+    val version =
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+            .getOrNull()
+            .orEmpty()
+    if (version.isEmpty()) return null
+    return MenuAttribution(title = Text.String(version), icon = null, showAtTop = false)
 }
