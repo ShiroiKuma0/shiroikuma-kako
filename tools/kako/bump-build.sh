@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# Bump customBuildNumber in the repo-root gradle.properties by 1.
-# Print the new full version "X.Y.Z+NNN" (counter zero-padded to three digits,
-# so that build lists sort in build order; the stored property stays a plain int).
+# Raise the build numbers in the repo-root gradle.properties and print the new full
+# version "X.Y.Z+NNN" (counter zero-padded to three digits, so that build lists sort
+# in build order; the stored property stays a plain int).
 #
-# Family convention (same as the other shiroikuma-* forks): every dev build
-# gets a fresh build number, surfaced in the APK filename and app version
-# (versionName "<base>+<n>"). Within one upstream version the counter
-# increments per build (gaps from aborted builds are fine); it RESETS to 0 on
-# each upstream adoption, so the first build of a new version is "<base>+1".
-# customBaseVersionName mirrors the upstream base tag; both it and the reset to
-# 0 are applied by hand when adopting a new upstream version. (Android upgrade
-# ordering is by versionCode, which is upstream-derived, not by this counter.)
+# 白い熊's fork rules (~/.claude/skills/up/RULES.md, section 3):
+# - BUILD_NUMBER is the counter. It starts again at 0 on every new base: when
+#   customBaseVersionName (set by "up" to the adopted upstream version) differs from
+#   BUILD_NUMBER_BASE, the counter becomes 0 and BUILD_NUMBER_BASE takes the new
+#   base, so the first build of a new version is "<base>+000". Otherwise it rises by 1.
+# - FORK_VERSION_CODE is the Android versionCode. It rises by 1 with every build,
+#   is never reset and is not computed from anything.
+# Run it once per build, and hand the printed version to the deb script, so both
+# products carry one number.
 
 set -euo pipefail
 
@@ -22,14 +23,25 @@ GP="$REPO_ROOT/gradle.properties"
 
 [[ -f "$GP" ]] || die "gradle.properties not found: $GP"
 
-current=$(grep -oP '^customBuildNumber=\K\d+' "$GP" || true)
-[[ -n "$current" ]] || die "customBuildNumber=<int> line not found in $GP"
+prop() { grep -oP "^$1=\\K.+" "$GP" || die "$1=<value> line not found in $GP"; }
+setprop() { sed -i "s|^$1=.*\$|$1=$2|" "$GP"; }
 
-new=$((current + 1))
-sed -i "s/^customBuildNumber=${current}\$/customBuildNumber=${new}/" "$GP"
+base=$(prop customBaseVersionName)
+counted=$(prop BUILD_NUMBER_BASE)
+current=$(prop BUILD_NUMBER)
+code=$(prop FORK_VERSION_CODE)
+[[ "$current" =~ ^[0-9]+$ ]] || die "BUILD_NUMBER is not a number: $current"
+[[ "$code" =~ ^[0-9]+$ ]] || die "FORK_VERSION_CODE is not a number: $code"
 
-base=$(grep -oP '^customBaseVersionName=\K.+' "$GP" || true)
-[[ -n "$base" ]] || die "customBaseVersionName=<string> line not found in $GP"
+if [[ "$base" != "$counted" ]]; then
+    new=0
+    setprop BUILD_NUMBER_BASE "$base"
+else
+    new=$((current + 1))
+fi
+(( new <= 999 )) || die "BUILD_NUMBER would pass 999 on base $base"
+setprop BUILD_NUMBER "$new"
+setprop FORK_VERSION_CODE "$((code + 1))"
 
 full=$(printf '%s+%03d' "$base" "$new")
 

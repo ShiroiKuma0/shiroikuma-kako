@@ -366,7 +366,7 @@ fun MainMenu(
  * product shows the same string at the bottom of its app menu.
  *
  * Read from the package manager, not BuildConfig: app/build.gradle overrides the
- * versionName per output (customBaseVersionName + customBuildNumber), which reaches
+ * versionName per output (customBaseVersionName + BUILD_NUMBER), which reaches
  * the manifest but leaves BuildConfig.VERSION_NAME on the generated debug string.
  */
 @Composable
