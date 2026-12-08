@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import mozilla.components.compose.base.text.Text
 import mozilla.components.compose.base.text.value
+import mozilla.components.compose.base.theme.AcornForkOverrides
 import mozilla.components.compose.base.theme.AcornTheme
 import mozilla.components.compose.menu.data.MenuAttribution
 import mozilla.components.ui.icons.R as iconsR
@@ -48,7 +49,8 @@ internal fun MenuAttribution(attribution: MenuAttribution) {
 
         Text(
             text = attribution.title.value,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // Fork: 白い熊 火狐 -- the menu's header colour, which the version line wears.
+            color = AcornForkOverrides.menus?.header ?: MaterialTheme.colorScheme.onSurfaceVariant,
             style = AcornTheme.typography.caption,
         )
     }

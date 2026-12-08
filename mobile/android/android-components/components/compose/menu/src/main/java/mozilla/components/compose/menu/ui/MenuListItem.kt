@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import mozilla.components.compose.base.button.IconButton
 import mozilla.components.compose.base.text.Text
+import mozilla.components.compose.base.theme.AcornForkOverrides
 import mozilla.components.compose.base.text.value
 import mozilla.components.compose.base.theme.AcornTheme
 import mozilla.components.compose.menu.R
@@ -68,6 +69,7 @@ import mozilla.components.ui.icons.R as iconsR
  * @param actionButton An optional action button to show.
  * @param trailingIcon An optional icon to show at the end of the menu item, as a hint of what clicking it does.
  * @param state The state of this menu item.
+ * @param onLongClickEvent An optional [MenuEvent] to dispatch when the menu item is long-clicked.
  */
 @Composable
 internal fun MenuListItem(
@@ -86,7 +88,31 @@ internal fun MenuListItem(
     actionButton: MenuItemActionButton? = null,
     @DrawableRes trailingIcon: Int? = null,
     state: MenuItemState = DEFAULT,
+    onLongClickEvent: MenuEvent? = null,
 ) {
+    // Fork: 白い熊 火狐 -- in the black-yellow UI every row is a full-width pill.
+    val fork = AcornForkOverrides.menus
+    if (fork != null) {
+        ForkMenuListItem(
+            style = fork,
+            title = title,
+            onClickEvent = onClickEvent,
+            onInteraction = onInteraction,
+            modifier = modifier,
+            onShownEvent = onShownEvent,
+            onLongClickEvent = onLongClickEvent,
+            role = role,
+            summary = summary,
+            icon = icon,
+            badge = badge,
+            actionButton = actionButton,
+            trailingIcon = trailingIcon,
+            state = state,
+            showNewIndicator = showNewIndicator,
+        )
+        return
+    }
+
     LaunchedEffect(onShownEvent) {
         onShownEvent?.let {
             onInteraction(onShownEvent)
@@ -127,7 +153,7 @@ internal fun MenuListItem(
                         state = state,
                         role = role,
                         onClickEvent = onClickEvent,
-                        onLongClickEvent = null,
+                        onLongClickEvent = onLongClickEvent,
                         onInteraction = onInteraction,
                     )
                     .padding(
