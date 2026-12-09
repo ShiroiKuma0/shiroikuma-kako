@@ -7,6 +7,33 @@ adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top
 release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
 version, what upstream brings under “Upstream Firefox”.
 
+## 162.0+002 — 2026-12-09
+
+### 白い熊 火狐
+
+Android only. Upstream Firefox 162.0, unchanged: see Mozilla's release notes.
+
+**Download:** `shiroikuma-kako_162.0+002_arm64-v8a.apk` for Android (arm64).
+
+- **Closing the last private tab no longer closes the browser.** 162.0+001 crashed there:
+  the page was told to make room for the vanished second line of the tab strip after its
+  screen had already been left.
+
+## 162.0+001 — 2026-12-09
+
+### 白い熊 火狐
+
+Android only. Upstream Firefox 162.0, unchanged: see Mozilla's release notes.
+
+**Download:** `shiroikuma-kako_162.0+001_arm64-v8a.apk` for Android (arm64).
+
+- **The tab strip has two lines.** The ordinary tabs are always the first line; the private
+  tabs are a second line under it, marked with the mask, for as long as there are any.
+  Before, the strip showed only the kind of the selected tab. The "+" of each line opens the
+  home page with that line's kind of tab chosen.
+- **Closing the last private tab opens the ordinary home page**, not upstream's private
+  home page: the browser returns to normal browsing when no private tab is left.
+
 ## 162.0+000 — 2026-12-09
 
 ### 白い熊 火狐

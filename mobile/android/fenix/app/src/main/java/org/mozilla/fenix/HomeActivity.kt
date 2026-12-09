@@ -52,6 +52,7 @@ import kotlinx.coroutines.Dispatchers.Main
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import mozilla.appservices.places.BookmarkRoot
@@ -77,6 +78,7 @@ import mozilla.components.feature.privatemode.notification.PrivateNotificationFe
 import mozilla.components.feature.search.BrowserStoreSearchAdapter
 import mozilla.components.lib.crash.Crash
 import mozilla.components.lib.crash.store.CrashAction
+import mozilla.components.lib.state.ext.flowScoped
 import mozilla.components.service.fxa.sync.SyncReason
 import mozilla.components.support.base.feature.ActivityResultHandler
 import mozilla.components.support.base.feature.UserInteractionHandler
@@ -553,6 +555,22 @@ open class HomeActivity : LocaleAwareAppCompatActivity(), NavHostActivity, Crash
                 },
             )
             .showSplashScreen()
+
+        // Fork: when the last private tab is closed the browser returns to normal browsing (白い熊, 2026-12-09),
+        // so that the home page shown next is the ordinary one and not upstream's private home page. Only the
+        // closing counts: private browsing entered with no private tab open stays.
+        components.core.store.flowScoped(this, Main) { flow ->
+            var hadPrivateTabs = false
+            flow
+                .map { state -> state.getNormalOrPrivateTabs(private = true).isNotEmpty() }
+                .distinctUntilChanged()
+                .collect { hasPrivateTabs ->
+                    if (hadPrivateTabs && !hasPrivateTabs && browsingModeManager.mode.isPrivate) {
+                        browsingModeManager.mode = BrowsingMode.Normal
+                    }
+                    hadPrivateTabs = hasPrivateTabs
+                }
+        }
 
         lifecycleScope.launch {
             val debugSettingsRepository =

@@ -57,7 +57,7 @@ internal fun BaseBrowserFragment.getBottomToolbarHeight(
 
     val tabstripHeight =
         when (shouldShowTabStrip) {
-            true -> pixelSizeFor(R.dimen.tab_strip_height)
+            true -> org.mozilla.fenix.browser.tabstrip.tabStripHeightPx(requireContext())
             else -> 0
         }
 
@@ -96,7 +96,7 @@ internal fun BaseBrowserFragment.getTopToolbarHeight(includeTabStripIfAvailable:
 
     val tabStripHeight =
         when (shouldShowTabStrip) {
-            true -> pixelSizeFor(R.dimen.tab_strip_height)
+            true -> org.mozilla.fenix.browser.tabstrip.tabStripHeightPx(requireContext())
             else -> 0
         }
 

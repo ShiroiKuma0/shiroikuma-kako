@@ -71,6 +71,8 @@
     <dimen name="browser_navbar_height">60dp</dimen>
     <dimen name="browser_navbar_height_small">48dp</dimen>
     <dimen name="tab_strip_height">56dp</dimen>
+    <!-- Fork: the second line of the tab strip, the private tabs. -->
+    <dimen name="kako_tab_strip_private_line_height">48dp</dimen>
     <dimen name="browser_microsurvey_height">131dp</dimen>
     <dimen name="tab_groups_strip_height">48dp</dimen>
 
