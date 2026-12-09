@@ -4,11 +4,14 @@
 
 package org.mozilla.fenix.browser.tabstrip
 
+import android.content.Context
 import android.graphics.Bitmap
 import mozilla.components.browser.state.selector.getNormalOrPrivateTabs
 import mozilla.components.browser.state.selector.selectedTab
 import mozilla.components.browser.state.state.BrowserState
 import mozilla.components.browser.state.state.TabSessionState
+import org.mozilla.fenix.R
+import org.mozilla.fenix.ext.components
 
 private const val MAX_TABS_WITH_CLOSE_BUTTON_VISIBLE = 7
 
@@ -18,11 +21,14 @@ private const val MAX_TABS_WITH_CLOSE_BUTTON_VISIBLE = 7
  * @property tabs The list of [TabStripItem].
  * @property isPrivateMode Whether or not the browser is in private mode.
  * @property tabCounterMenuItems The list of [TabCounterMenuItem]s to be displayed in the tab counter menu.
+ * @property privateTabs Fork: the private tabs, the strip's second line. [tabs] holds the ordinary tabs only,
+ *   whatever the browsing mode.
  */
 data class TabStripState(
     val tabs: List<TabStripItem>,
     val isPrivateMode: Boolean,
     val tabCounterMenuItems: List<TabCounterMenuItem>,
+    val privateTabs: List<TabStripItem> = emptyList(),
 ) {
 
     val menuItems
@@ -84,17 +90,23 @@ internal fun BrowserState.toTabStripState(
             selectedTab?.content?.private == true
         }
 
-    val tabs = getNormalOrPrivateTabs(private = isPrivateMode)
+    // Fork: both kinds are always shown (白い熊, 2026-12-09) — the ordinary tabs as the first line, the private
+    // ones as a second line under it. Upstream showed the kind of the selected tab only.
+    val normalTabs = getNormalOrPrivateTabs(private = false)
+    val privateTabs = getNormalOrPrivateTabs(private = true)
+    val tabs = if (isPrivateMode) privateTabs else normalTabs
+
+    fun List<TabSessionState>.toItems() = map {
+        it.toTabStripItem(
+            isSelectDisabled = isSelectDisabled,
+            selectedTabId = selectedTabId,
+            showCloseButtonOnUnselectedTabs = size <= MAX_TABS_WITH_CLOSE_BUTTON_VISIBLE,
+        )
+    }
 
     return TabStripState(
-        tabs =
-            tabs.map {
-                it.toTabStripItem(
-                    isSelectDisabled = isSelectDisabled,
-                    selectedTabId = selectedTabId,
-                    showCloseButtonOnUnselectedTabs = tabs.size <= MAX_TABS_WITH_CLOSE_BUTTON_VISIBLE,
-                )
-            },
+        tabs = normalTabs.toItems(),
+        privateTabs = privateTabs.toItems(),
         isPrivateMode = isPrivateMode,
         tabCounterMenuItems =
             mapToMenuItems(
@@ -140,4 +152,15 @@ private fun TabSessionState.toTabStripItem(
         isCloseButtonVisible = showCloseButtonOnUnselectedTabs || isSelected,
         isWireGuard = org.mozilla.fenix.kako.KakoWgTabs.isWg(contextId),
     )
+}
+
+/**
+ * Fork: the height of the tab strip in pixels — one line, and a second one while private tabs exist. Whoever
+ * makes room for the strip asks here, not the dimension.
+ */
+internal fun tabStripHeightPx(context: Context): Int {
+    val resources = context.resources
+    val hasPrivateTabs = context.components.core.store.state.getNormalOrPrivateTabs(private = true).isNotEmpty()
+    return resources.getDimensionPixelSize(R.dimen.tab_strip_height) +
+        if (hasPrivateTabs) resources.getDimensionPixelSize(R.dimen.kako_tab_strip_private_line_height) else 0
 }

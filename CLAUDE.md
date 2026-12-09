@@ -829,6 +829,30 @@ codes saw no update. From 161.0.1+002 to +025 the code was computed from the ver
   otherwise put the choice back to an ordinary tab. With "homepage as a new tab" on, the
   earlier ways stay.
 
+## The tab strip has two lines (Android, 162.0+001, 2026-12-09)
+
+- **Ordinary tabs are the first line, private tabs a second line under it**, shown while there
+  are private tabs (白い熊, 2026-12-09). Upstream showed the kind of the selected tab only.
+  `TabStripState.tabs` holds the ordinary tabs whatever the browsing mode, `privateTabs` the
+  private ones; `TabStripLine` in `TabStrip.kt` draws one line, the private one behind a mask.
+- **The strip's height is asked of `tabStripHeightPx(context)`**, never of
+  `R.dimen.tab_strip_height`: it adds the second line while private tabs exist.
+  `BaseBrowserFragment` runs `reinitializeEngineView()` when that line comes or goes — only
+  while the fragment is attached: closing the last private tab leaves the screen too, and
+  162.0+001 crashed on `requireContext` there. A new
+  upstream place that makes room for the strip must ask the function too.
+- **The "+" of a line opens the home page with that line's kind chosen**
+  (`KakoHomeTargets.showFor`), as the "+" of a page of the tab manager does.
+- **The last tab of a line is "the last tab" only when it is the selected one** (or none is
+  shown as selected, on the home page); otherwise the other line's tab stays in view and it is
+  an ordinary close.
+- **Closing the last private tab returns the browser to normal browsing** — an observer of the
+  browser store in `HomeActivity.onCreate` — so the home page shown next is the ordinary one,
+  not upstream's private home page. Only the closing counts: private browsing entered with no
+  private tab open (upstream's mask button on the home page) stays.
+- `TabStripStateTest` still states upstream's one line; it is not run by the build and was not
+  rewritten.
+
 ## The held press (Android, 161.0.1+023, 2026-12-08)
 
 A page can cancel the long press of a finger (`contextmenu`), and the browser's menu with

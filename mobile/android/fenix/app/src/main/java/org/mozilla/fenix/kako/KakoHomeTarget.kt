@@ -128,6 +128,17 @@ internal object KakoHomeTargets {
     }
 
     /**
+     * Chooses an ordinary or a private tab for the home page that the "+" of a line of the tab strip is about to
+     * open. The home page is the ordinary one, in the normal browsing mode, as for the tab manager's "+". Where
+     * the home page is a tab of its own, upstream's way stays.
+     */
+    fun showFor(context: Context, private: Boolean) {
+        if (context.components.settings.enableHomepageAsNewTab) return
+        show(KakoHomeTarget(private = private))
+        context.homeActivity()?.browsingModeManager?.mode = BrowsingMode.Normal
+    }
+
+    /**
      * Called when the home page is put together: back to an ordinary tab, unless a kind was chosen for this very
      * showing. The page may be put together more than once on its way (a change of the browsing mode builds the
      * screen again), which is why the choice holds for a moment and not for one call.

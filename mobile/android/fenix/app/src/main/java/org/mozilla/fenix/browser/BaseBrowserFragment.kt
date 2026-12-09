@@ -1466,6 +1466,24 @@ abstract class BaseBrowserFragment :
 
         closeFindInPageBarOnNavigation(store)
 
+        // Fork: the tab strip has a second line while private tabs exist; the page makes room for it anew
+        // when that line comes or goes.
+        if (customTabSessionId == null) {
+            store.flowScoped(viewLifecycleOwner, Dispatchers.Main) { flow ->
+                var known: Boolean? = null
+                flow
+                    .map { state -> state.getNormalOrPrivateTabs(private = true).isNotEmpty() }
+                    .distinctUntilChanged()
+                    .collect { hasPrivateTabs ->
+                        // Closing the last private tab also leaves this screen, and the store's word
+                        // arrives after the fragment is detached: 162.0+001 crashed here on requireContext.
+                        val attached = isAdded && this@BaseBrowserFragment.view != null
+                        if (known != null && attached) reinitializeEngineView()
+                        known = hasPrivateTabs
+                    }
+            }
+        }
+
         store.flowScoped(viewLifecycleOwner, Dispatchers.Main) { flow ->
             flow
                 .mapNotNull { state -> state.findTabOrCustomTabOrSelectedTab(customTabSessionId) }

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -185,14 +186,20 @@ fun TabStrip(
                 animationSpec = tween(durationMillis = TAB_STRIP_VISIBILITY_ANIMATION_MS),
             ),
     ) {
+        val context = androidx.compose.ui.platform.LocalContext.current
         TabStripContent(
             state = state,
             showTabCounterButton = showTabCounterButton,
             colors = tabStripColors,
-            onAddTabClick = createAddTabClickHandler(onAddTabClick),
+            onAddTabClick = { isPrivate ->
+                // Fork: the "+" of a line opens the home page with that line's kind of tab chosen, as the "+"
+                // of a page of the tab manager does.
+                org.mozilla.fenix.kako.KakoHomeTargets.showFor(context, isPrivate)
+                onAddTabClick()
+            },
             onCloseTabClick =
                 createCloseTabClickHandler(
-                    numberOfTabs = state.tabs.size,
+                    state = state,
                     tabsUseCases = tabsUseCases,
                     onLastTabClose = onLastTabClose,
                     onCloseTabClick = onCloseTabClick,
@@ -204,18 +211,20 @@ fun TabStrip(
     }
 }
 
-private fun createAddTabClickHandler(onAddTabClick: () -> Unit): () -> Unit = {
-    onAddTabClick()
-}
-
 private fun createCloseTabClickHandler(
-    numberOfTabs: Int,
+    state: TabStripState,
     tabsUseCases: TabsUseCases,
     onCloseTabClick: (isPrivate: Boolean) -> Unit,
     onLastTabClose: (isPrivate: Boolean) -> Unit,
 ): (tabId: String, isPrivate: Boolean) -> Unit = { tabId, isPrivate ->
+    // Fork: with two lines, the last tab of a line is "the last tab" only when the screen loses its tab with
+    // it — it is the selected one, or no tab is shown as selected (the home page). Otherwise the other line's
+    // tab stays in view and this is an ordinary close.
+    val line = if (isPrivate) state.privateTabs else state.tabs
+    val anySelected = state.tabs.any { it.isSelected } || state.privateTabs.any { it.isSelected }
+    val leavesNoTab = line.size == 1 && (!anySelected || line.first().isSelected)
     closeTab(
-        numberOfTabs = numberOfTabs,
+        numberOfTabs = if (leavesNoTab) 1 else 2,
         isPrivate = isPrivate,
         tabsUseCases = tabsUseCases,
         tabId = tabId,
@@ -245,18 +254,70 @@ private fun TabStripContent(
     state: TabStripState,
     colors: TabStripColors,
     showTabCounterButton: Boolean = true,
-    onAddTabClick: () -> Unit,
+    onAddTabClick: (isPrivate: Boolean) -> Unit,
     onCloseTabClick: (id: String, isPrivate: Boolean) -> Unit,
     onSelectedTabClick: (tabId: String, url: String) -> Unit,
     onMove: (tabId: String, targetId: String, placeAfter: Boolean) -> Unit,
     onTabCounterClick: () -> Unit,
 ) {
-    Row(
+    // Fork: two lines (白い熊, 2026-12-09) — the ordinary tabs always, the private tabs under them while there
+    // are any. [tabStripHeightPx] states the same height to whoever makes room for the strip.
+    Column(
         modifier =
             Modifier.fillMaxWidth()
-                .height(dimensionResource(R.dimen.tab_strip_height))
                 .background(brush = colors.backgroundBrush)
                 .systemGestureExclusion(),
+    ) {
+        TabStripLine(
+            tabs = state.tabs,
+            isPrivate = false,
+            height = dimensionResource(R.dimen.tab_strip_height),
+            colors = colors,
+            onAddTabClick = onAddTabClick,
+            onCloseTabClick = onCloseTabClick,
+            onSelectedTabClick = onSelectedTabClick,
+            onMove = onMove,
+        ) {
+            if (showTabCounterButton) {
+                TabStripTabCounterButton(
+                    tabCount = (if (state.isPrivateMode) state.privateTabs else state.tabs).size,
+                    size = dimensionResource(R.dimen.tab_strip_height),
+                    menuItems = state.menuItems,
+                    privacyBadgeVisible = state.isPrivateMode,
+                    onClick = onTabCounterClick,
+                )
+            }
+        }
+        if (state.privateTabs.isNotEmpty()) {
+            TabStripLine(
+                tabs = state.privateTabs,
+                isPrivate = true,
+                height = dimensionResource(R.dimen.kako_tab_strip_private_line_height),
+                colors = colors,
+                onAddTabClick = onAddTabClick,
+                onCloseTabClick = onCloseTabClick,
+                onSelectedTabClick = onSelectedTabClick,
+                onMove = onMove,
+            )
+        }
+    }
+}
+
+/** Fork: one line of the strip — the tabs of one kind, their "+", and what [trailing] adds at the end. */
+@Composable
+private fun TabStripLine(
+    tabs: List<TabStripItem>,
+    isPrivate: Boolean,
+    height: Dp,
+    colors: TabStripColors,
+    onAddTabClick: (isPrivate: Boolean) -> Unit,
+    onCloseTabClick: (id: String, isPrivate: Boolean) -> Unit,
+    onSelectedTabClick: (tabId: String, url: String) -> Unit,
+    onMove: (tabId: String, targetId: String, placeAfter: Boolean) -> Unit,
+    trailing: @Composable () -> Unit = {},
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(height),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -264,8 +325,18 @@ private fun TabStripContent(
             modifier = Modifier.weight(1f, fill = false),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (isPrivate) {
+                // The mask says which line this is; the tabs themselves look alike in both.
+                Icon(
+                    painter = painterResource(iconsR.drawable.mozac_ic_private_mode_24),
+                    tint = colors.addTabButtonColor,
+                    contentDescription = stringResource(R.string.content_description_private_browsing),
+                    modifier = Modifier.padding(start = 8.dp).size(20.dp),
+                )
+            }
+
             TabsList(
-                state = state,
+                tabs = tabs,
                 modifier = Modifier.weight(1f, fill = false),
                 colors = colors,
                 onCloseTabClick = onCloseTabClick,
@@ -273,7 +344,10 @@ private fun TabStripContent(
                 onMove = onMove,
             )
 
-            IconButton(onClick = onAddTabClick, contentDescription = stringResource(R.string.add_tab)) {
+            IconButton(
+                onClick = { onAddTabClick(isPrivate) },
+                contentDescription = stringResource(R.string.add_tab),
+            ) {
                 Icon(
                     painter = painterResource(iconsR.drawable.mozac_ic_plus_24),
                     tint = colors.addTabButtonColor,
@@ -282,15 +356,7 @@ private fun TabStripContent(
             }
         }
 
-        if (showTabCounterButton) {
-            TabStripTabCounterButton(
-                tabCount = state.tabs.size,
-                size = dimensionResource(R.dimen.tab_strip_height),
-                menuItems = state.menuItems,
-                privacyBadgeVisible = state.isPrivateMode,
-                onClick = onTabCounterClick,
-            )
-        }
+        trailing()
     }
 }
 
@@ -298,7 +364,7 @@ private fun TabStripContent(
 // even though it's being used implicitly below via the `maxWidth` property of `BoxWithConstraintsScope`.
 @Composable
 private fun TabsList(
-    state: TabStripState,
+    tabs: List<TabStripItem>,
     colors: TabStripColors,
     modifier: Modifier = Modifier,
     onCloseTabClick: (id: String, isPrivate: Boolean) -> Unit,
@@ -307,7 +373,7 @@ private fun TabsList(
 ) {
     BoxWithConstraints(modifier = modifier) {
         val listState = rememberLazyListState()
-        val tabWidth = calculateTabWidth(state.tabs.size)
+        val tabWidth = calculateTabWidth(tabs.size)
 
         val reorderState =
             createListReorderState(
@@ -334,7 +400,7 @@ private fun TabsList(
             contentPadding = PaddingValues(start = tabStripListContentStartPadding),
         ) {
             itemsIndexed(
-                items = state.tabs,
+                items = tabs,
                 key = { _, item -> item.id },
             ) { index, itemState ->
                 ReorderableDragItemContainer(
@@ -350,9 +416,9 @@ private fun TabsList(
                         modifier =
                             Modifier.kakoInactiveTabLines(
                                     isSelected = itemState.isSelected,
-                                    closeStart = index == 0 || state.tabs[index - 1].isSelected,
+                                    closeStart = index == 0 || tabs[index - 1].isSelected,
                                     joinNext =
-                                        index < state.tabs.lastIndex && !state.tabs[index + 1].isSelected,
+                                        index < tabs.lastIndex && !tabs[index + 1].isSelected,
                                     gap = spaceBetweenTabs,
                                 )
                                 .padding(end = spaceBetweenTabs)
@@ -367,25 +433,25 @@ private fun TabsList(
             }
         }
 
-        if (state.tabs.isNotEmpty()) {
+        if (tabs.isNotEmpty()) {
             // When a new tab is added, scroll to the end of the list. This is done here instead of
             // in onCloseTabClick so this acts on state change which can occur from any other
             // place e.g. tabs tray.
-            LaunchedEffect(state.tabs.last().id) {
-                listState.scrollToItem(state.tabs.size)
+            LaunchedEffect(tabs.last().id) {
+                listState.scrollToItem(tabs.size)
             }
 
             // When a tab is selected, scroll to the selected tab. This is done here instead of
             // in onSelectedTabClick so this acts on state change which can occur from any other
             // place e.g. tabs tray.
-            val selectedTab = state.tabs.firstOrNull { it.isSelected }
+            val selectedTab = tabs.firstOrNull { it.isSelected }
             LaunchedEffect(selectedTab?.id) {
                 if (selectedTab != null) {
                     val selectedItemInfo =
                         listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == selectedTab.id }
 
                     if (selectedItemInfo == null || listState.isItemPartiallyVisible(selectedItemInfo)) {
-                        listState.animateScrollToItem(state.tabs.indexOf(selectedTab))
+                        listState.animateScrollToItem(tabs.indexOf(selectedTab))
                     }
                 }
             }
