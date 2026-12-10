@@ -191,6 +191,9 @@ data class ContextMenuCandidate(
                             textDirectiveUserActivation = true,
                             parentId = parent.id,
                             private = true,
+                            // Fork: the new tab stays in its opener's session context — a
+                            // WireGuard tab's tunnel — as "Open link in new tab" does.
+                            contextId = parent.contextId,
                         )
 
                     snackbarDelegate.show(
