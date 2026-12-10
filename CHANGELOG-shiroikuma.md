@@ -7,6 +7,19 @@ adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top
 release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
 version, what upstream brings under “Upstream Firefox”.
 
+## 162.0+003 — 2026-12-10
+
+### 白い熊 火狐
+
+Android only. Upstream Firefox 162.0, unchanged: see Mozilla's release notes.
+
+**Download:** `shiroikuma-kako_162.0+003_arm64-v8a.apk` for Android (arm64).
+
+- **"Open link in private tab" keeps the WireGuard tunnel.** From a WireGuard tab, private
+  or not, the new private tab is bound to the same profile. Before, it was an ordinary
+  private tab outside every tunnel — and in a private tab that entry is the only way to
+  open a link in a new tab.
+
 ## 162.0+002 — 2026-12-09
 
 ### 白い熊 火狐
