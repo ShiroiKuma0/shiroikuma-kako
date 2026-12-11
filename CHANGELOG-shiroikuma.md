@@ -7,6 +7,39 @@ adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top
 release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
 version, what upstream brings under “Upstream Firefox”.
 
+## 162.0+005 — 2026-12-11
+
+### 白い熊 火狐
+
+Android only. Upstream Firefox 162.0, unchanged: see Mozilla's release notes.
+
+**Download:** `shiroikuma-kako_162.0+005_arm64-v8a.apk` for Android (arm64).
+
+- **A change of the browsing mode no longer leaves the earlier screen in memory.** The
+  screen is built again when the browser goes from normal to private browsing or back,
+  and the new one takes over the old one's window. The fork's watcher of long-press hints
+  was added to that window once more each time, each copy holding the screen it came
+  from — and after every layout pass the views were walked once per copy. The window is
+  now watched once.
+- Contains the change of 162.0+004, which was not released by itself: closed bottom
+  sheets no longer stay in memory.
+
+## 162.0+004 — 2026-12-11
+
+### 白い熊 火狐
+
+Android only. Upstream Firefox 162.0, unchanged: see Mozilla's release notes.
+
+**Download:** `shiroikuma-kako_162.0+004_arm64-v8a.apk` for Android (arm64).
+
+- **Closed bottom sheets no longer stay in memory.** On EMUI every bottom sheet ever
+  opened — the main menu above all — stayed registered with the system after it closed
+  and kept the screen it was opened on alive; a process monitor showed the browser as
+  "leaking screens" (six where one was open, after a day). EMUI's dialog registers an
+  observer of the system settings when its window is attached and removes it when the
+  window is detached, and Material's bottom-sheet dialog never passed the detaching on.
+  The missing call is added to that class when the app is packaged.
+
 ## 162.0+003 — 2026-12-10
 
 ### 白い熊 火狐
