@@ -345,6 +345,98 @@ androidComponents {
     }
 }
 
+// -------------------------------------------------------------------------------------------------
+// Fork: Material's BottomSheetDialog overrides onDetachedFromWindow without calling the method it
+// overrides. On stock Android that method is empty. EMUI's own Dialog registers an observer of
+// the system settings in onAttachedToWindow and removes it in onDetachedFromWindow, so on the
+// Mate XT every bottom sheet ever shown — the main menu above all — stayed registered with the
+// system after it closed, and kept its activity in memory (白い熊, 2026-12-11: five dead
+// HomeActivity after a day). The missing call is added to the class when it is packaged.
+// The build fails when the method is no longer found, so that an adoption notices.
+// -------------------------------------------------------------------------------------------------
+class KakoSuperCallMethodVisitor extends org.objectweb.asm.MethodVisitor {
+    private final String owner
+    private final String name
+    private final String descriptor
+
+    KakoSuperCallMethodVisitor(org.objectweb.asm.MethodVisitor next, String owner, String name, String descriptor) {
+        super(org.objectweb.asm.Opcodes.ASM9, next)
+        this.owner = owner
+        this.name = name
+        this.descriptor = descriptor
+    }
+
+    @Override
+    void visitCode() {
+        super.visitCode()
+        super.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0)
+        super.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, owner, name, descriptor, false)
+    }
+}
+
+class KakoBottomSheetDetachVisitor extends org.objectweb.asm.ClassVisitor {
+    private static final String METHOD = 'onDetachedFromWindow'
+    private static final String DESCRIPTOR = '()V'
+    private String superName
+    private boolean patched = false
+
+    KakoBottomSheetDetachVisitor(org.objectweb.asm.ClassVisitor next) {
+        super(org.objectweb.asm.Opcodes.ASM9, next)
+    }
+
+    @Override
+    void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
+        this.superName = superName
+        super.visit(version, access, name, signature, superName, interfaces)
+    }
+
+    @Override
+    org.objectweb.asm.MethodVisitor visitMethod(
+            int access, String name, String descriptor, String signature, String[] exceptions) {
+        def next = super.visitMethod(access, name, descriptor, signature, exceptions)
+        if (name == METHOD && descriptor == DESCRIPTOR && next != null) {
+            patched = true
+            return new KakoSuperCallMethodVisitor(next, superName, METHOD, DESCRIPTOR)
+        }
+        return next
+    }
+
+    @Override
+    void visitEnd() {
+        if (!patched) {
+            throw new GradleException(
+                "BottomSheetDialog.onDetachedFromWindow was not found; see the fork's note above KakoBottomSheetDetachFix")
+        }
+        super.visitEnd()
+    }
+}
+
+abstract class KakoBottomSheetDetachFix implements
+        com.android.build.api.instrumentation.AsmClassVisitorFactory<
+                com.android.build.api.instrumentation.InstrumentationParameters.None> {
+    @Override
+    org.objectweb.asm.ClassVisitor createClassVisitor(
+            com.android.build.api.instrumentation.ClassContext classContext,
+            org.objectweb.asm.ClassVisitor nextClassVisitor) {
+        return new KakoBottomSheetDetachVisitor(nextClassVisitor)
+    }
+
+    @Override
+    boolean isInstrumentable(com.android.build.api.instrumentation.ClassData classData) {
+        return classData.className == 'com.google.android.material.bottomsheet.BottomSheetDialog'
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.instrumentation.transformClassesWith(
+            KakoBottomSheetDetachFix,
+            com.android.build.api.instrumentation.InstrumentationScope.ALL) {}
+        variant.instrumentation.setAsmFramesComputationMode(
+            com.android.build.api.instrumentation.FramesComputationMode.COPY_FRAMES)
+    }
+}
+
 androidComponents {
     onVariants(selector().all()) { variant ->
         tasks.register("writeRuntimeDependencies${variant.name.capitalize()}", WriteRuntimeDependencies) {
