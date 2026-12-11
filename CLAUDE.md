@@ -893,6 +893,35 @@ picture only when the referrer is the site itself:
 - **One log file per process**: `MOZ_LOG_FILE` ends in `-%PID`. With one name every new
   content process truncates the file the others write.
 
+## Bottom sheets and EMUI's dialog observer (Android, 162.0+004, 2026-12-11)
+
+- **EMUI's `android.app.Dialog` is not stock**: it registers a `ContentObserver` of
+  `Settings.Global` in `onAttachedToWindow` and removes it in `onDetachedFromWindow`. Material's
+  `BottomSheetDialog` overrides `onDetachedFromWindow` without calling the method it overrides,
+  so every bottom sheet stayed registered after it closed and kept its activity in memory
+  (白い熊, 2026-12-11: six `HomeActivity` where one was open, three of them held by the main menu).
+- **The call is added to the class when the app is packaged**: `KakoBottomSheetDetachFix` in
+  `mobile/android/fenix/app/build.gradle`, a class-visitor on Material's class. The build fails
+  when the method is no longer there. Check on a built APK: the dialog's `onDetachedFromWindow`
+  (find the obfuscated name in `mapping.txt`) must contain an `invoke-super`. A dialog class of
+  our own that overrides `onDetachedFromWindow` must call super for the same reason.
+- **A heap graph of the release build needs no debuggable build.** The app is profileable, so
+  the phone's tracing service takes one: `adb shell perfetto --txt -c - -o
+  /data/misc/perfetto-traces/<name>.pftrace` with the data source `android.java_hprof` and
+  `process_cmdline: "shiroikuma.kako"`; read it with `trace_processor` (tables
+  `heap_graph_object`, `heap_graph_reference`), following references from the roots and
+  leaving out `Reference.referent`. `am dumpheap` is refused. The trace holds page addresses:
+  remove it from the phone afterwards.
+- **A recreated activity keeps its window and its decor view** (a change of the browsing mode
+  recreates `HomeActivity`). Whatever is hung on the decor view per activity — a listener on its
+  `ViewTreeObserver` above all — piles up, one per recreation, and must hold no activity.
+  `KakoHints.watch` did both until 162.0+005: it now watches a decor view once and holds the
+  application context.
+- **One earlier activity stays held by EMUI itself** and is not ours to free: the decor view's
+  `PressGestureDetector.mContextActivity` names the activity the window was first made for.
+  So "Activities: 2" after a change of the browsing mode is expected; a number that grows is not.
+- "Activities" in `dumpsys meminfo` above the number of activity records is the sign.
+
 ## Git conventions
 
 - All fork work on `custom`; `release` stays a byte-identical upstream mirror.
