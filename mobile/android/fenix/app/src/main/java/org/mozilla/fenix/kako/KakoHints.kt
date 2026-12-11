@@ -58,10 +58,20 @@ object KakoHints {
     fun watch(activity: Activity) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         val decor = activity.window?.decorView ?: return
+        // An activity that is recreated hands its window, and with it this very view, to its
+        // successor. So the view is watched once, and the listener holds no activity: one
+        // listener per activity kept every earlier activity in memory, and walked the views
+        // once per earlier activity after each layout pass (白い熊, 2026-12-11).
+        synchronized(watched) {
+            if (watched.put(decor, true) != null) return
+        }
+        val app = activity.applicationContext
         decor.viewTreeObserver.addOnGlobalLayoutListener {
-            if (KakoTheme.isEnabled(activity)) takeHints(decor)
+            if (KakoTheme.isEnabled(app)) takeHints(decor)
         }
     }
+
+    private val watched = java.util.WeakHashMap<View, Boolean>()
 
     private fun takeHints(view: View) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
