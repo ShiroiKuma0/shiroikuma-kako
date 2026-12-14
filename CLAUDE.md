@@ -828,6 +828,13 @@ codes saw no update. From 161.0.1+002 to +025 the code was computed from the ver
   because a change of the browsing mode builds the screen again and each building would
   otherwise put the choice back to an ordinary tab. With "homepage as a new tab" on, the
   earlier ways stay.
+- **The ordinary home page begins with the pills (162.0+006; 白い熊, 2026-12-12).**
+  `HomepageHeader` draws nothing there: no wordmark and no private-browsing button (the private
+  home page keeps its button, its way back). The gaps between the sections are 8 dp. While a
+  typed text filters the page, a row of shortcuts or bookmarks with no match is not there at
+  all — header and "show all" included — the two "add" tiles are hidden, and so is the
+  trackers card. A new section of the page must leave itself out the same way when it has no
+  match.
 
 ## The tab strip has two lines (Android, 162.0+001, 2026-12-09)
 
