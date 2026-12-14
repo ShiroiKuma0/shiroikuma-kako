@@ -7,6 +7,36 @@ adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top
 release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
 version, what upstream brings under “Upstream Firefox”.
 
+## 162.0+007 — 2026-12-14
+
+### 白い熊 火狐
+
+Android only. Upstream Firefox 162.0, unchanged: see Mozilla's release notes.
+
+**Download:** `shiroikuma-kako_162.0+007_arm64-v8a.apk` for Android (arm64).
+
+- **The pill of a snackbar is a low one.** The action of a message at the bottom of the
+  screen — "Undo" after a tab is closed — was as tall as a pill elsewhere and reached from
+  the upper edge of the message's frame to the lower one. It now stands clear of the frame.
+  The area that takes the touch is as large as before.
+
+## 162.0+006 — 2026-12-12
+
+### 白い熊 火狐
+
+Android only. Upstream Firefox 162.0, unchanged: see Mozilla's release notes.
+
+**Download:** `shiroikuma-kako_162.0+006_arm64-v8a.apk` for Android (arm64).
+
+- **The home page begins with the pills that choose the kind of tab.** The line with the
+  app's name and the private-browsing button at the top right are gone from the ordinary
+  home page, and so is the wide space above and below the pills and between the sections.
+- **While an address is typed, a row with no match is not shown at all.** The shortcuts
+  row and the bookmarks row disappear together with their header and "Show all" when
+  nothing in them matches the text; the two "add" tiles and the count of blocked trackers
+  are hidden while typing. The matching history is therefore right under the pills, above
+  the keyboard.
+
 ## 162.0+005 — 2026-12-11
 
 ### 白い熊 火狐
