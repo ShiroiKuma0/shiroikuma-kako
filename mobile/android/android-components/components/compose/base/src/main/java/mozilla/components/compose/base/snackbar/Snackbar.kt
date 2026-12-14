@@ -6,6 +6,8 @@ package mozilla.components.compose.base.snackbar
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import mozilla.components.compose.base.R
 import mozilla.components.compose.base.button.IconButton
 import mozilla.components.compose.base.button.TextButton
+import mozilla.components.compose.base.fork.ForkPillButton
 import mozilla.components.compose.base.theme.AcornForkOverrides
 import mozilla.components.compose.base.theme.AcornTheme
 import mozilla.components.compose.base.theme.acornPrivateColorScheme
@@ -42,6 +45,12 @@ import mozilla.components.compose.base.theme.privateColorPalette
 import mozilla.components.ui.icons.R as iconsR
 
 private val SnackbarPadding = 12.dp
+
+/** Fork: the least height of a snackbar's pill, under Material's 40 dp for a button. */
+private val ForkSnackbarPillHeight = 30.dp
+
+/** Fork: the padding inside a snackbar's pill. */
+private val ForkSnackbarPillPadding = PaddingValues(horizontal = 14.dp, vertical = 3.dp)
 const val SNACKBAR_TEST_TAG = "snackbar"
 const val SNACKBAR_BUTTON_TEST_TAG = "snackbar_button"
 
@@ -132,6 +141,20 @@ fun Snackbar(
 
 @Composable
 private fun SnackbarAction(actionLabel: String, onClick: () -> Unit) {
+    // Fork: the pill of a snackbar is a low one. As tall as a pill elsewhere it filled the
+    // one-line snackbar from frame to frame. The touch target keeps its 48 dp.
+    val pills = AcornForkOverrides.pills
+    if (pills != null) {
+        ForkPillButton(
+            onClick = onClick,
+            style = pills,
+            modifier = Modifier.heightIn(min = ForkSnackbarPillHeight).testTag(SNACKBAR_BUTTON_TEST_TAG),
+            contentPadding = ForkSnackbarPillPadding,
+        ) {
+            Text(text = actionLabel, style = AcornTheme.typography.button, maxLines = 1)
+        }
+        return
+    }
     TextButton(
         text = actionLabel,
         onClick = onClick,
