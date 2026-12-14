@@ -31,7 +31,6 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import mozilla.components.compose.base.button.IconButton
-import mozilla.components.compose.base.modifier.thenConditional
 import mozilla.components.compose.base.theme.PreviewThemeProvider
 import mozilla.components.compose.base.theme.Theme
 import mozilla.components.ui.icons.R as iconsR
@@ -58,34 +57,20 @@ fun HomepageHeader(
     browsingModeChanged: (BrowsingMode) -> Unit,
     onStoriesTapped: () -> Unit,
 ) {
-    // In normal mode the wordmark and private-browsing button follow the wallpaper text color; in
-    // private mode there is no wallpaper, so the wordmark is untinted and the button uses its
-    // dedicated private-mode icon color.
-    val wordmarkTextColor =
-        if (browsingMode.isPrivate) {
-            null
-        } else {
-            WallpaperTheme.onWallpaper
-        }
-    val privateBrowsingButtonColor =
-        if (browsingMode.isPrivate) {
-            colorResource(getAttr(iconsR.attr.mozac_ic_private_mode_circle_fill_icon_color))
-        } else {
-            WallpaperTheme.onWallpaper
-        }
+    // Fork: the ordinary home page has no header of its own — no wordmark and no private-browsing button, as the
+    // kind of tab is chosen by the pills under it — so that the page begins at the top of the screen. The private
+    // home page keeps its button, which is its way back.
+    val privateBrowsingButtonColor = colorResource(getAttr(iconsR.attr.mozac_ic_private_mode_circle_fill_icon_color))
 
     Column(
         modifier =
             Modifier.fillMaxWidth()
                 .wrapContentHeight()
                 .padding(top = FirefoxTheme.layout.space.static100)
-                .thenConditional(Modifier.padding(bottom = FirefoxTheme.layout.space.static500)) {
-                    !browsingMode.isPrivate
-                }
                 .padding(horizontal = FirefoxTheme.layout.space.static100),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (showButtons) {
+        if (showButtons && (browsingMode.isPrivate || showStoriesButton)) {
             Row(
                 modifier = Modifier.fillMaxWidth().wrapContentHeight(),
                 verticalAlignment = Alignment.Top,
@@ -96,16 +81,14 @@ fun HomepageHeader(
 
                 Spacer(modifier = Modifier.weight(1f))
 
-                PrivateBrowsingButton(
-                    color = privateBrowsingButtonColor,
-                    browsingMode = browsingMode,
-                    browsingModeChanged = browsingModeChanged,
-                )
+                if (browsingMode.isPrivate) {
+                    PrivateBrowsingButton(
+                        color = privateBrowsingButtonColor,
+                        browsingMode = browsingMode,
+                        browsingModeChanged = browsingModeChanged,
+                    )
+                }
             }
-        }
-
-        if (!browsingMode.isPrivate) {
-            WordmarkAndLogo(wordmarkTextColor = wordmarkTextColor)
         }
     }
 }

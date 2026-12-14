@@ -54,7 +54,7 @@ internal fun KakoHomeSearches(onOpen: (title: String?, url: String) -> Unit) {
     val terms by produceState(emptyList<String>(), query) { value = latestSearches(context, query) }
     if (terms.isEmpty()) return
 
-    Spacer(modifier = Modifier.height(24.dp))
+    Spacer(modifier = Modifier.height(8.dp))
 
     HomeSectionHeader(
         headerText = stringResource(R.string.recent_searches_header),

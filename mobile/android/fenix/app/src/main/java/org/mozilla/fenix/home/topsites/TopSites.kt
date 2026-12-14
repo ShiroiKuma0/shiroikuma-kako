@@ -204,7 +204,8 @@ fun TopSites(
             ShortcutsRow(
                 topSites = if (isExpanded) topSites else topSites.take(collapsedCount),
                 topSiteColors = topSiteColors,
-                showAddShortcut = isExpanded || topSites.size < collapsedCount,
+                // Fork: the tile that adds a shortcut is no match of a typed text.
+                showAddShortcut = KakoHomeSearch.query.isBlank(),
                 menuItems = { topSite ->
                     getMenuItems(
                         topSite = topSite,

@@ -106,6 +106,7 @@ import org.mozilla.fenix.home.topsites.ui.AddShortcutDialog
 import org.mozilla.fenix.home.ui.HomepageTestTag.HOMEPAGE
 import org.mozilla.fenix.kako.KakoHomeBookmarks
 import org.mozilla.fenix.kako.KakoHomeHistory
+import org.mozilla.fenix.kako.KakoHomeSearch
 import org.mozilla.fenix.kako.KakoHomeSearches
 import org.mozilla.fenix.kako.KakoHomeTarget
 import org.mozilla.fenix.kako.KakoHomeTargetBar
@@ -299,7 +300,8 @@ internal fun Homepage(
                                 )
                             }
 
-                            if (showPrivacyReport) {
+                            // Fork: not while the address bar is edited — what matches the text comes first.
+                            if (showPrivacyReport && !state.isSearchInProgress) {
                                 TrackersBlockedCard(
                                     trackersBlockedCount = trackersBlockedCount,
                                     onPrivacyReportTapped = interactor::onPrivacyReportTapped,
@@ -478,6 +480,12 @@ internal fun TopSitesSection(
     onTopSitesItemBound: () -> Unit,
     onAddShortcutClicked: () -> Unit,
 ) {
+    // Fork: while a typed text filters the page, a row of shortcuts with no match is not there at all.
+    val kakoQuery = KakoHomeSearch.query
+    if (kakoQuery.isNotBlank() && state.topSites.none { KakoHomeSearch.matches(kakoQuery, it.title, it.url) }) {
+        return
+    }
+
     if (showHeader) {
         HomeSectionHeader(
             headerText = stringResource(R.string.homepage_shortcuts_title),

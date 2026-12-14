@@ -101,7 +101,7 @@ internal fun KakoHomeHistory(
         produceState(emptyList<VisitInfo>(), rows, resumes, query) { value = latestVisits(context, rows, query) }
     if (visits.isEmpty() && query.isBlank()) return
 
-    Spacer(modifier = Modifier.height(40.dp))
+    Spacer(modifier = Modifier.height(8.dp))
 
     HomeSectionHeader(
         headerText = stringResource(R.string.library_history),
@@ -109,8 +109,6 @@ internal fun KakoHomeHistory(
         description = stringResource(R.string.past_explorations_show_all_content_description_2),
         onButtonClick = onShowAll,
     )
-
-    Spacer(modifier = Modifier.height(8.dp))
 
     Column(modifier = Modifier.fillMaxWidth()) {
         visits.forEach { visit ->

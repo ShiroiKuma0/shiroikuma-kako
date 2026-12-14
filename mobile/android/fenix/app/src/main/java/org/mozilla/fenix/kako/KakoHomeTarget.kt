@@ -203,7 +203,7 @@ internal fun KakoHomeTargetBar(
     val context = LocalContext.current
     val default = remember { KakoWgTabs.profile(context) }
 
-    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
         PillRow {
             val kinds =
                 listOf(

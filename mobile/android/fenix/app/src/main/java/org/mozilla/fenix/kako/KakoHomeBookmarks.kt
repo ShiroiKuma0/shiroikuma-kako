@@ -136,7 +136,10 @@ internal fun KakoHomeBookmarks(
         }
     }
 
-    Spacer(modifier = Modifier.height(24.dp))
+    // With a typed text and no match, the row is not there at all — its header and "show all" neither.
+    if (query.isNotBlank() && bookmarks.isEmpty()) return
+
+    Spacer(modifier = Modifier.height(8.dp))
 
     HomeSectionHeader(
         headerText = stringResource(R.string.home_bookmarks_title),
@@ -144,8 +147,6 @@ internal fun KakoHomeBookmarks(
         description = stringResource(R.string.home_bookmarks_show_all_content_description),
         onButtonClick = onShowAll,
     )
-
-    Spacer(modifier = Modifier.height(8.dp))
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalMargin)) {
         val layout = remember(maxWidth) { calculateTopSitesRowLayout(maxWidth) }
@@ -171,18 +172,21 @@ internal fun KakoHomeBookmarks(
                 }
             }
 
-            Tile(
-                title = stringResource(R.string.kako_home_bookmarks_add),
-                layout = layout,
-                topSiteColors = topSiteColors,
-                onClick = { scope.launch { offer(context, storage, change) } },
-                onLongClick = null,
-            ) {
-                Icon(
-                    painter = painterResource(iconsR.drawable.mozac_ic_plus_24),
-                    contentDescription = null,
-                    tint = topSiteColors.titleTextColor,
-                )
+            // The tile that adds a bookmark is no match of a typed text.
+            if (query.isBlank()) {
+                Tile(
+                    title = stringResource(R.string.kako_home_bookmarks_add),
+                    layout = layout,
+                    topSiteColors = topSiteColors,
+                    onClick = { scope.launch { offer(context, storage, change) } },
+                    onLongClick = null,
+                ) {
+                    Icon(
+                        painter = painterResource(iconsR.drawable.mozac_ic_plus_24),
+                        contentDescription = null,
+                        tint = topSiteColors.titleTextColor,
+                    )
+                }
             }
         }
     }
