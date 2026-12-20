@@ -836,6 +836,76 @@ codes saw no update. From 161.0.1+002 to +025 the code was computed from the ver
   trackers card. A new section of the page must leave itself out the same way when it has no
   match.
 
+## The filter look (Android, 162.0+008, 2026-12-19)
+
+The black-yellow skill's "Filters — one look for every list that is narrowed", on Downloads,
+Bookmarks and Saved passwords (白い熊, 2026-12-19, after a picture of each).
+
+- **One component, `fenix/kako/KakoFilters.kt`**: `KakoFilterHead` (search field with the
+  count, share bar, filter row) goes under a screen's top bar; `KakoFilterFoldUnder` is the
+  first item of the screen's list, so it scrolls away with it. It filters nothing: a screen
+  hands over its groups (`KakoFilterGroup`, one chosen chip each) and is told what was chosen.
+  Each screen's groups are in a file of its own beside the screen (`KakoDownloadFilters.kt`,
+  `KakoBookmarksFilters.kt`, `KakoLoginsFilters.kt`).
+- **A part without a meaning is not handed over**: no 族 (no screen lists apps); a share bar
+  on Downloads only (the type of file is the one exclusive state); Bookmarks and passwords
+  show the found count alone and have the one group "Sort by".
+- **Upstream's own controls are taken out, not restyled**: the round search buttons, the
+  search bars that replaced a top bar, the sort buttons, the row of filled chips on
+  Downloads. Their sort menus stay in the code, never opened, so that an adoption conflicts
+  as little as possible. A new upstream control that searches, filters or sorts one of these
+  lists must go the same way.
+- **Bookmarks search** begins when the field gets its first character (`SearchClicked`, then
+  `SearchQueryChanged`) and ends when it is emptied (`SearchDismissed`).
+- **Downloads "Sort by" is the fork's** (`KakoDownloadSort`, `DownloadUIState.kakoSort`,
+  `FileItem.createdTime` / `sizeBytes`): newest keeps upstream's time headings, the other
+  orders have none.
+- **What the look remembers** — fold state, size, order, pins, the downloads' order — is in
+  the theme's preferences file under `kako_filters_<screen>_…` (`KakoFilterStore`), so it
+  travels in the export. The roles and widths are the section "Filters" of `gen_roles.py`
+  and `KakoDimen`.
+- **A chip's click comes before its drag listener in the modifier chain** (`touch` in
+  `ChipBody`): the other way round a held press that is let go also counts as a tap. The
+  glow is drawn before the clip of the touch area, or the clip cuts it off.
+- Not done: reordering the group lines (no screen has two movable groups), and reordering
+  chips while the panel is in its large size. The directory picker of the bookmarks
+  (`SelectFolderScreen`) keeps upstream's sort menu.
+
+## The filter look (desktop, 162.0+009, 2026-12-20)
+
+The same rule on Passwords (`about:logins`), the history sidebar, History in Firefox View and
+`about:config` (白い熊, 2026-12-20, after one picture; not the Library window).
+
+- **One element, `<kako-filters>`** (`browser/components/kako/content/kako-filters.mjs` and
+  `.css`, at `chrome://browser/content/kako/`). It filters nothing: a screen hands over
+  `found`, `total`, its groups and the group the share bar is drawn from, and listens to
+  `kako-filter-query` and `kako-filter-choose`. A button of the screen's own goes into its
+  slot `beside`.
+- **Upstream's controls stay in the document, not shown, and the element drives them**: the
+  passwords' `<login-filter>` and sort menu (`login-list.css` hides them), Firefox View's
+  radio buttons, the sort rows of the sidebar's "…" menu (hidden in `connectedCallback`).
+  In `about:config` the element's field becomes `gSearchInput`; "State" and "Type" are
+  `gKakoState` / `gKakoType`, read by `PrefRow.matchesModifiedFilter`.
+- **`about:config` is toolkit's page, the element is the browser's.** The page therefore asks
+  `customElements.get("kako-filters")` and keeps upstream's field and checkbox where the
+  element is not defined. Android is not touched by any of this: its `about:config` is a page
+  of its own (`mobile/android`), and toolkit's is not in the APK (checked in 162.0+009).
+- **The fork's own USER sheet wins over the element's sheet** (`!important` in a user sheet
+  beats the author's). So a chip is a `<button>` coloured through `--kako-pill-frame`,
+  `--kako-pill-ink`, `--kako-pill-width` and `--kako-pill-weight`; the share bar's segments
+  and the clearing ✕ are `<span role="button">`, because a button is always drawn as a pill;
+  and the field's `<input>` has no `type` attribute, because every input that names one gets
+  a frame.
+- **What it remembers** is a preference `kako.filters.<screen>.<open|wide|pins|order.<group>>`;
+  in `about:logins`, which may not read preferences, the page's own storage. Not in the UI
+  page's export, and there is no "Reset filter order" on the desktop yet.
+- **A content page sees the element through Xray wrappers**: a test of `about:logins` reads
+  its shadow root, never its JavaScript properties.
+- The test is `tools/kako/tests/test_kako_filters.py` (four screens, with sample entries in
+  the test's own profile); `KAKO_SHOTS=<directory>` makes it save a screenshot of each.
+- Not done: the panel does not scroll away with the list; dragging was not tested (the test
+  clicks); `about:config` does not recount when a preference changes under an unchanged filter.
+
 ## The tab strip has two lines (Android, 162.0+001, 2026-12-09)
 
 - **Ordinary tabs are the first line, private tabs a second line under it**, shown while there
