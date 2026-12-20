@@ -104,6 +104,9 @@ import mozilla.components.compose.base.utils.BackInvokedHandler
 import mozilla.components.compose.browser.toolbar.concept.BrowserToolbarTestTags.ADDRESSBAR_SEARCH_BOX
 import mozilla.components.support.ktx.util.URLStringUtils
 import mozilla.components.ui.icons.R as iconsR
+import org.mozilla.fenix.kako.KakoFilterFoldUnder
+import org.mozilla.fenix.kako.KakoFilterHead
+import org.mozilla.fenix.kako.rememberKakoFilterState
 import org.mozilla.fenix.R
 import org.mozilla.fenix.bookmarks.BookmarksTestTag.BOOKMARK_PLACEHOLDER
 import org.mozilla.fenix.bookmarks.BookmarksTestTag.BOOKMARK_SEARCH_ITEM
@@ -200,9 +203,11 @@ private fun BookmarksList(store: BookmarksStore) {
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val saveableStateHolder = rememberSaveableStateHolder()
-
-    val focusManager = LocalFocusManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
+    // 白い熊 火狐: the filter look — the search field always in view, the orders in a fold-under.
+    val filterState = rememberKakoFilterState(screen = KAKO_BOOKMARKS_SCREEN, defaultPins = kakoBookmarksDefaultPins)
+    val filterGroups = kakoBookmarksFilterGroups(sortOrder = state.sortOrder, dispatch = store::dispatch)
+    var filterQuery by remember { mutableStateOf(state.searchState?.searchQuery.orEmpty()) }
+    LaunchedEffect(state.isSearching) { if (!state.isSearching) filterQuery = "" }
 
     val snackbarMessage =
         when (state.bookmarksSnackbarState) {
@@ -274,9 +279,6 @@ private fun BookmarksList(store: BookmarksStore) {
         )
     }
 
-    var searchBarExpanded by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() }
-
     Scaffold(
         snackbarHost = {
             Box(modifier = Modifier.fillMaxWidth()) {
@@ -288,29 +290,28 @@ private fun BookmarksList(store: BookmarksStore) {
                 }
             }
         },
-        floatingActionButton = {
-            if (state.canEnterSearch) {
-                FloatingActionButton(
-                    modifier = Modifier.onPlaced { fabHeight.intValue = it.size.height },
-                    icon = painterResource(iconsR.drawable.mozac_ic_search_24),
-                    contentDescription = stringResource(R.string.bookmark_search_button_content_description),
-                    onClick = { store.dispatch(SearchAction.SearchClicked) },
-                )
-            }
-        },
         topBar = {
-            if (state.isSearching) {
-                BookmarksSearchTopBar(
-                    searchQuery = state.searchState?.searchQuery ?: "",
-                    searchBarExpanded = searchBarExpanded,
-                    dispatcher = store::dispatch,
-                    onExpandedChange = { searchBarExpanded = it },
-                    focusRequester = focusRequester,
-                    focusManager = focusManager,
-                    keyboardController = keyboardController,
-                )
-            } else {
+            // Upstream's round search button and its search bar in place of the top bar are
+            // gone: typing into the field begins a search, emptying it ends one.
+            Column {
                 BookmarksListTopBar(store = store)
+                KakoFilterHead(
+                    state = filterState,
+                    query = filterQuery,
+                    onQuery = { text ->
+                        filterQuery = text
+                        if (text.isEmpty()) {
+                            if (state.isSearching) store.dispatch(SearchAction.SearchDismissed)
+                        } else {
+                            if (!state.isSearching) store.dispatch(SearchAction.SearchClicked)
+                            store.dispatch(SearchAction.SearchQueryChanged(text))
+                        }
+                    },
+                    hint = stringResource(R.string.bookmark_search_hint),
+                    found = state.bookmarkItems.size,
+                    total = null,
+                    groups = filterGroups,
+                )
             }
         },
     ) { paddingValues ->
@@ -331,6 +332,7 @@ private fun BookmarksList(store: BookmarksStore) {
                 BookmarksSearchListContent(
                     bookmarkItems = state.bookmarkItems.bookmarks(),
                     paddingValues = paddingValues,
+                    foldUnder = { KakoFilterFoldUnder(state = filterState, groups = filterGroups) },
                     onBookmarkClicked = { item -> store.dispatch(BookmarkClicked(item)) },
                 )
             }
@@ -340,6 +342,7 @@ private fun BookmarksList(store: BookmarksStore) {
                     saveableStateHolder = saveableStateHolder,
                     paddingValues = paddingValues,
                     fabHeight = fabHeight.intValue,
+                    foldUnder = { KakoFilterFoldUnder(state = filterState, groups = filterGroups) },
                     dispatcher = store::dispatch,
                 )
             }
@@ -351,9 +354,11 @@ private fun BookmarksList(store: BookmarksStore) {
 private fun BookmarksSearchListContent(
     bookmarkItems: List<BookmarkItem.Bookmark>,
     paddingValues: PaddingValues,
+    foldUnder: @Composable () -> Unit,
     onBookmarkClicked: (BookmarkItem.Bookmark) -> Unit,
 ) {
     LazyColumn(modifier = Modifier.padding(paddingValues)) {
+        item(key = KAKO_BOOKMARKS_FOLD_UNDER_KEY) { foldUnder() }
         items(
             items = bookmarkItems,
             key = { it.guid },
@@ -376,6 +381,7 @@ private fun BookmarksListContent(
     saveableStateHolder: SaveableStateHolder,
     paddingValues: PaddingValues,
     fabHeight: Int,
+    foldUnder: @Composable () -> Unit,
     dispatcher: (BookmarksAction) -> Unit,
 ) {
     val inSelectionMode = state.selectedItems.isNotEmpty()
@@ -391,6 +397,7 @@ private fun BookmarksListContent(
                     .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            item(key = KAKO_BOOKMARKS_FOLD_UNDER_KEY) { foldUnder() }
             val folders = state.bookmarkItems.folders()
             itemsIndexed(
                 items = folders,
@@ -852,19 +859,8 @@ private fun BookmarksListTopBarActionsNoSelection(
     isCurrentFolderMobileRoot: Boolean,
 ) {
     Box {
-        IconButton(
-            onClick = {
-                store.dispatch(BookmarksListMenuAction.SortMenu.SortMenuButtonClicked)
-            },
-            contentDescription = stringResource(R.string.bookmark_sort_menu_content_desc),
-        ) {
-            Icon(
-                painter = painterResource(iconsR.drawable.mozac_ic_sort_24),
-                contentDescription = null,
-                tint = iconColor,
-            )
-        }
-
+        // 白い熊 火狐: the sort button is gone — the orders are chips of the filter head's
+        // fold-under. The menu stays for upstream's sake and is never opened.
         BookmarkSortOverflowMenu(
             showMenu = showSortMenu,
             onDismissRequest = {

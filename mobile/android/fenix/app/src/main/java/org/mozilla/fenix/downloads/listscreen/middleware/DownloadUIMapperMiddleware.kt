@@ -98,6 +98,8 @@ class DownloadUIMapperMiddleware(
                     status = status,
                 ),
             description = fileItemDescriptionProvider.getDescription(downloadState = this),
+            createdTime = createdTime,
+            sizeBytes = contentLength ?: 0L,
         )
 
     private fun DownloadState.Status.toFileItemStatus(

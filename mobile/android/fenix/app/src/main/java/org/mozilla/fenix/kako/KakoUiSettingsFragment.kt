@@ -391,6 +391,11 @@ class KakoUiSettingsFragment : Fragment() {
                 addRoleRows(section, level = 2)
                 addDimenRows(section)
             }
+            KakoPageSection.FILTERS -> {
+                addSubgroupHeader(getString(R.string.kako_subgroup_colors))
+                addRoleRows(section, level = 2)
+                addDimenRows(section)
+            }
             KakoPageSection.MAINTENANCE -> fillMaintenance()
             KakoPageSection.PAGES -> {
                 addRoleRows(section) { !it.name.startsWith(SECTION_ICON_PREFIX) }
@@ -588,6 +593,15 @@ class KakoUiSettingsFragment : Fragment() {
         ) {
             KakoPageState.resetOrder(context)
             rebuild()
+        }
+        addActionRow(
+            label = getString(R.string.kako_reset_filter_order),
+            description = getString(R.string.kako_reset_filter_order_desc),
+            iconRes = iconsR.drawable.mozac_ic_sort_24,
+            role = ForkIconRole.CONNECT,
+        ) {
+            KakoFilterStore.resetOrder(context)
+            KakoHints.toast(context, getString(R.string.kako_reset_filter_order_done))
         }
         addActionRow(
             label = getString(R.string.kako_reset_colors),

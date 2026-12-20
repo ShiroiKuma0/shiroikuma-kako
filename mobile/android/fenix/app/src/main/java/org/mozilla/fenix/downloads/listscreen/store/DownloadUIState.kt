@@ -23,6 +23,7 @@ import mozilla.components.lib.state.State
  * @property deletionSnackbarState A one-time event containing items deleted, used to trigger the Undo snackbar.
  * @param isSearchFieldRequested Indicates whether the search field is requested to be shown.
  * @param userSelectedContentTypeFilter The user selected [FileItem.ContentTypeFilter].
+ * @property kakoSort 白い熊 火狐: the order of the list.
  */
 data class DownloadUIState(
     val items: List<FileItem>,
@@ -38,6 +39,7 @@ data class DownloadUIState(
     val deletionSnackbarState: SnackbarState = SnackbarState.None,
     private val isSearchFieldRequested: Boolean = false,
     private val userSelectedContentTypeFilter: FileItem.ContentTypeFilter = FileItem.ContentTypeFilter.All,
+    val kakoSort: KakoDownloadSort = KakoDownloadSort.NEWEST,
 ) : State {
 
     /** Items that are neither pending deletion nor swiped away. */
@@ -79,14 +81,33 @@ data class DownloadUIState(
             .filter { selectedContentTypeFilter.predicate(it.contentType) }
             .filter { it.stringToMatchForSearchQuery.contains(searchQuery, ignoreCase = true) }
 
-    /** The list of items to display grouped by the created time of the item. */
+    /** 白い熊 火狐: how many downloads there are, whatever is filtered. */
+    val kakoTotal: Int = visibleItems.size
+
+    /** 白い熊 火狐: how many finished downloads of each type match the search. */
+    val kakoTypeCounts: Map<FileItem.ContentTypeFilter, Int> =
+        visibleItems
+            .filter { it.status == FileItem.Status.Completed }
+            .filter { it.stringToMatchForSearchQuery.contains(searchQuery, ignoreCase = true) }
+            .groupingBy { it.matchingContentTypeFilter }
+            .eachCount()
+
+    /**
+     * The list of items to display grouped by the created time of the item. In an order of the
+     * fork's other than the newest first the time headers would say nothing, and are left out.
+     */
     private val itemsToDisplay: List<DownloadListItem> =
-        itemsMatchingFilters
-            .groupBy { it.timeCategory }
-            .toSortedMap()
-            .flatMap { (createdTime, fileItems) ->
-                listOf(HeaderItem(createdTime)) + fileItems
-            }
+        when (kakoSort) {
+            KakoDownloadSort.NEWEST ->
+                itemsMatchingFilters
+                    .groupBy { it.timeCategory }
+                    .toSortedMap()
+                    .flatMap { (createdTime, fileItems) ->
+                        listOf(HeaderItem(createdTime)) + fileItems
+                    }
+            KakoDownloadSort.NAME -> itemsMatchingFilters.sortedBy { it.fileName.orEmpty().lowercase() }
+            KakoDownloadSort.SIZE -> itemsMatchingFilters.sortedByDescending { it.sizeBytes }
+        }
 
     /** The list of content type filters that have at least one item that matches the filter. */
     private val matchingFilters: List<FileItem.ContentTypeFilter> =

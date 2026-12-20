@@ -81,7 +81,9 @@ import org.mozilla.fenix.downloads.listscreen.store.HeaderItem
 import org.mozilla.fenix.downloads.listscreen.store.TimeCategory
 import org.mozilla.fenix.downloads.listscreen.ui.DownloadSearchField
 import org.mozilla.fenix.downloads.listscreen.ui.FileListItem
-import org.mozilla.fenix.downloads.listscreen.ui.Filters
+import org.mozilla.fenix.kako.KakoFilterFoldUnder
+import org.mozilla.fenix.kako.KakoFilterHead
+import org.mozilla.fenix.kako.rememberKakoFilterState
 import org.mozilla.fenix.downloads.listscreen.ui.ToolbarConfig
 import org.mozilla.fenix.theme.FirefoxTheme
 
@@ -103,6 +105,12 @@ fun DownloadsScreen(
     val listState = rememberLazyListState()
     val context = LocalContext.current
     val toolbarConfig = getToolbarConfig(mode = uiState.mode)
+    // 白い熊 火狐: the filter look — search field, share bar, filter row, fold-under.
+    val filterState = rememberKakoFilterState(screen = KAKO_FILTER_SCREEN, defaultPins = kakoDownloadDefaultPins)
+    val filterGroups =
+        kakoDownloadFilterGroups(uiState = uiState, store = downloadsStore) {
+            coroutineScope.launch { listState.scrollToItem(0) }
+        }
 
     BackHandler(uiState.isBackHandlerEnabled) {
         if (uiState.mode is Mode.Editing) {
@@ -155,6 +163,7 @@ fun DownloadsScreen(
 
     Scaffold(
         topBar = {
+          Column {
             DownloadsTopAppBar(
                 modifier = Modifier.fillMaxWidth(),
                 backgroundColor = toolbarConfig.backgroundColor,
@@ -221,15 +230,19 @@ fun DownloadsScreen(
                     }
                 },
             )
-        },
-        floatingActionButton = {
-            if (uiState.isSearchIconVisible) {
-                FloatingActionButton(
-                    icon = painterResource(iconsR.drawable.mozac_ic_search_24),
-                    contentDescription = stringResource(R.string.download_search_placeholder),
-                    onClick = { downloadsStore.dispatch(DownloadUIAction.SearchBarVisibilityRequest) },
+            // The search field is always in view: upstream's round search button is gone.
+            if (uiState.kakoTotal > 0) {
+                KakoFilterHead(
+                    state = filterState,
+                    query = uiState.searchQuery,
+                    onQuery = { downloadsStore.dispatch(DownloadUIAction.SearchQueryEntered(it)) },
+                    hint = stringResource(R.string.download_search_placeholder),
+                    found = uiState.itemsMatchingFilters.size,
+                    total = uiState.kakoTotal,
+                    groups = filterGroups,
                 )
             }
+          }
         },
         snackbarHost = {
             SnackbarHost(
@@ -244,11 +257,8 @@ fun DownloadsScreen(
             uiState = uiState,
             paddingValues = paddingValues,
             listState = listState,
-            onContentTypeSelected = {
-                downloadsStore.dispatch(DownloadUIAction.ContentTypeSelected(it))
-                coroutineScope.launch {
-                    listState.scrollToItem(0)
-                }
+            foldUnder = {
+                if (uiState.kakoTotal > 0) KakoFilterFoldUnder(state = filterState, groups = filterGroups)
             },
             onItemClick = onItemClick,
             onSelectionChange = { item, isSelected ->
@@ -365,7 +375,7 @@ private fun DownloadsScreenContent(
     uiState: DownloadUIState,
     paddingValues: PaddingValues,
     listState: LazyListState,
-    onContentTypeSelected: (FileItem.ContentTypeFilter) -> Unit,
+    foldUnder: @Composable () -> Unit,
     onItemClick: (FileItem) -> Unit,
     onSelectionChange: (FileItem, Boolean) -> Unit,
     onPauseClick: (id: String) -> Unit,
@@ -385,16 +395,9 @@ private fun DownloadsScreenContent(
         modifier = Modifier.padding(paddingValues).imePadding(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (uiState.filtersToDisplay.isNotEmpty()) {
-            Filters(
-                selectedContentTypeFilter = uiState.selectedContentTypeFilter,
-                contentTypeFilters = uiState.filtersToDisplay,
-                modifier =
-                    Modifier.width(FirefoxTheme.layout.size.containerMaxWidth)
-                        .padding(vertical = FirefoxTheme.layout.space.static200),
-                onContentTypeSelected = onContentTypeSelected,
-            )
-        }
+        // 白い熊 火狐: upstream's row of filled chips is replaced by the filter head. With a list
+        // the fold-under is the list's first item and scrolls away with it.
+        if (uiState.itemsState !is DownloadUIState.ItemsState.Items) foldUnder()
 
         DownloadRenameFlow(
             fileToRename = uiState.fileToRename,
@@ -416,6 +419,7 @@ private fun DownloadsScreenContent(
                     items = uiState.itemsState.items,
                     mode = uiState.mode,
                     listState = listState,
+                    foldUnder = foldUnder,
                     onDeleteClick = onDeleteClick,
                     onClick = onItemClick,
                     onSelectionChange = onSelectionChange,
@@ -437,6 +441,7 @@ private fun DownloadsContent(
     items: List<DownloadListItem>,
     mode: Mode,
     listState: LazyListState,
+    foldUnder: @Composable () -> Unit,
     onDeleteClick: (FileItem, Boolean) -> Unit,
     modifier: Modifier = Modifier,
     onClick: (FileItem) -> Unit,
@@ -455,6 +460,7 @@ private fun DownloadsContent(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        item(key = KAKO_FOLD_UNDER_KEY, contentType = KAKO_FOLD_UNDER_KEY) { foldUnder() }
         itemsIndexed(
             items = items,
             contentType = { _, item -> item::class },

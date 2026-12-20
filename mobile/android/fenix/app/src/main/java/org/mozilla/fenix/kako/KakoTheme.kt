@@ -76,6 +76,9 @@ enum class KakoDimen(
     MENU_BORDER_WIDTH("kako_dimen_menu_border", KakoSection.MENU, R.string.kako_dimen_menu_border, 1),
     TAB_BORDER_WIDTH("kako_dimen_tab_border", KakoSection.TABS, R.string.kako_dimen_tab_border, 1),
     TAB_ACTIVE_BORDER_WIDTH("kako_dimen_tab_active_border", KakoSection.TABS, R.string.kako_dimen_tab_active_border, 2),
+    FILTER_ON_FRAME_WIDTH("kako_dimen_filter_on_frame", KakoSection.FILTERS, R.string.kako_dimen_filter_on_frame, 3),
+    FILTER_BAR_HEIGHT("kako_dimen_filter_bar", KakoSection.FILTERS, R.string.kako_dimen_filter_bar, 5),
+    FILTER_GLOW("kako_dimen_filter_glow", KakoSection.FILTERS, R.string.kako_dimen_filter_glow, 4),
 }
 
 /**
