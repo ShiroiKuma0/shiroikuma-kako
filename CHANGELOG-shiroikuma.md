@@ -7,6 +7,48 @@ adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top
 release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
 version, what upstream brings under “Upstream Firefox”.
 
+## Unreleased
+
+### 白い熊 火狐
+
+Both products, rebased onto Firefox 162.0.1; every change of 162.0+009 carried over unchanged.
+
+- **Malayalam is back in the short list of "App language"**: upstream's new translations bring
+  it to 81 %, over the four-fifths line it fell under at 162.0.
+- **Secret settings: "Enable QWAC UI" is shown on release** (Android), like the other
+  channel-gated switches, so the certificate details upstream now turns on through Nimbus can
+  be switched off.
+
+### Upstream Firefox 162.0.1 (`FIREFOX_162_0_RELEASE`..`FIREFOX_162_0_1_RELEASE`, 47 commits)
+
+See also Mozilla's notes: <https://www.mozilla.org/en-US/firefox/162.0.1/releasenotes/> and
+<https://www.mozilla.org/en-US/firefox/android/162.0.1/releasenotes/>.
+
+- **Screen sharing** (desktop): browser tabs are offered to a page's `getDisplayMedia` only
+  when tab sharing is on (bug 2081915).
+- **GeckoView's fetch client** reads a large response with flow control instead of all at
+  once (bug 2086339).
+- **Certificate details in the trust panel** (Android): a "Secure connection" link opens the
+  site's certificate, with the EU trust mark for a qualified certificate (QWAC); now on by
+  default (bugs 2095532, 2082528, 2082529).
+- **Sync pairing card** in onboarding (Android) enabled in every build (bug 2102408).
+- **Onboarding** no longer crashes when a page is added to the pager (bug 2101198).
+- **Listen to page** (Android): its media service no longer comes back after the app was
+  killed (bug 2086186).
+- **Security keys**: CTAP1 fallback on CTAP2 `GetInfo` errors, which fixes MitID (bug 2093140).
+- **Media sessions** fall back to a guessed position when a page clears its position state
+  (bug 2099154).
+- **Startup** (desktop): the startup cache is no longer written as low-priority I/O
+  (bug 2095840).
+- **WebRTC**: webrtc-sdp is the main SDP parser; the old `setParameters` behaviour is
+  unshipped (bugs 2103028, 2099965).
+- **Containers**: a callback is released when the store is made during shutdown (bug 2103812).
+- **New Tab** (desktop): the search bar follows the Recent Searches setting (bug 2100613).
+- **AI window / Smart Page** (desktop): images in tables, timelines and text blocks; a spinner
+  for the Auto model.
+- Translations imported from beta, localisation and remote-settings data refreshed; build and
+  test tooling (mach without orjson, WPT and Marionette screenshots).
+
 ## 162.0+009 — 2026-12-20
 
 ### 白い熊 火狐
