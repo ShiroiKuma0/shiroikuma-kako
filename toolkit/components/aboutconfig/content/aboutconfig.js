@@ -70,6 +70,16 @@ let gFilterPatterns = null;
  */
 let gFilterShowAll = false;
 
+/**
+ * 白い熊: the filter look (kako-filters.mjs) in place of the search field and
+ * the "only modified" checkbox, where the browser carries it -- GeckoView
+ * does not, and keeps upstream's controls. "State" narrows to the modified
+ * preferences, "Type" to one type; "all" is the default of both.
+ */
+let gKakoFilters = null;
+let gKakoState = "all";
+let gKakoType = "all";
+
 class PrefRow {
   constructor(name, opts) {
     this.name = name;
@@ -143,6 +153,10 @@ class PrefRow {
       return false;
     }
 
+    return this.matchesNameFilter;
+  }
+
+  get matchesNameFilter() {
     return (
       gFilterShowAll ||
       (gFilterPatterns && gFilterPatterns.every(p => p.test(this.name))) ||
@@ -151,6 +165,12 @@ class PrefRow {
   }
 
   get matchesModifiedFilter() {
+    if (gKakoFilters) {
+      return (
+        (gKakoState == "all" || this.hasUserValue) &&
+        (gKakoType == "all" || this.type == gKakoType)
+      );
+    }
     const onlyShowModified = gShowOnlyModifiedCheckbox.checked;
     return !onlyShowModified || this.hasUserValue;
   }
@@ -452,7 +472,7 @@ if (!Preferences.get("browser.aboutConfig.showWarning")) {
   window.addEventListener(
     "load",
     () => {
-      if (document.getElementById("about-config-search").value) {
+      if (gSearchInput?.value) {
         filterPrefs();
       }
     },
@@ -487,12 +507,39 @@ function loadPrefs() {
   gShowOnlyModifiedCheckbox = document.getElementById(
     "about-config-show-only-modified"
   );
+  if (customElements.get("kako-filters")) {
+    gKakoFilters = document.createElement("kako-filters");
+    gKakoFilters.screen = "config";
+    gKakoFilters.hintL10nId = "about-config-search-input1";
+    gKakoFilters.defaultPins = ["state:modified"];
+    let toolbar = search.parentNode;
+    toolbar.style.display = "block";
+    toolbar.style.paddingBottom = "6px";
+    search.hidden = true;
+    gShowOnlyModifiedCheckbox.parentNode.hidden = true;
+    toolbar.appendChild(gKakoFilters);
+    // Upstream's code reads and listens to the field through this name.
+    search = gSearchInput = gKakoFilters.input;
+    gKakoFilters.addEventListener("kako-filter-choose", event => {
+      if (event.detail.group == "state") {
+        gKakoState = event.detail.chip;
+      } else {
+        gKakoType = event.detail.chip;
+      }
+      // As upstream's checkbox: a filter chosen on the empty page lists
+      // everything it lets through.
+      let tableHidden = !document.body.classList.contains("table-shown");
+      let narrowed = gKakoState != "all" || gKakoType != "all";
+      filterPrefs({ showAll: gFilterShowAll || (narrowed && tableHidden) });
+    });
+  }
   search.focus();
   gShowOnlyModifiedCheckbox.checked = false;
 
   for (let name of Services.prefs.getChildList("")) {
     new PrefRow(name);
   }
+  kakoUpdateFilters(false);
 
   search.addEventListener("keypress", event => {
     if (event.key == "Escape") {
@@ -591,9 +638,103 @@ function loadPrefs() {
   });
 
   window.addEventListener("keypress", event => {
-    if (event.target != search && event.key == "Escape" && gPrefInEdit) {
+    if (
+      event.composedTarget != search &&
+      event.key == "Escape" &&
+      gPrefInEdit
+    ) {
       gPrefInEdit.endEdit();
     }
+  });
+}
+
+/**
+ * 白い熊: hands the counts and the chosen chips to the filter look. A chip's
+ * count is what choosing it would list, the other group left as it is; on the
+ * empty page the counts are those of every preference.
+ *
+ * @param {boolean} showResults whether the table lists anything
+ */
+function kakoUpdateFilters(showResults) {
+  if (!gKakoFilters) {
+    return;
+  }
+  let states = { all: 0, modified: 0 };
+  let types = { all: 0, Boolean: 0, Number: 0, String: 0 };
+  let found = 0;
+  for (let pref of gExistingPrefs.values()) {
+    if (showResults && !pref.matchesNameFilter) {
+      continue;
+    }
+    let stateFits = gKakoState == "all" || pref.hasUserValue;
+    let typeFits = gKakoType == "all" || pref.type == gKakoType;
+    if (typeFits) {
+      states.all++;
+      if (pref.hasUserValue) {
+        states.modified++;
+      }
+    }
+    if (stateFits) {
+      types.all++;
+      if (pref.type in types) {
+        types[pref.type]++;
+      }
+    }
+    if (stateFits && typeFits) {
+      found++;
+    }
+  }
+  let total = gExistingPrefs.size;
+  gKakoFilters.setState({
+    found,
+    total: found == total ? null : total,
+    share: "type",
+    groups: [
+      {
+        id: "state",
+        l10nId: "kako-filter-group-state",
+        icon: "state",
+        chosen: gKakoState,
+        def: "all",
+        chips: [
+          { id: "all", l10nId: "kako-filter-state-all", count: states.all },
+          {
+            id: "modified",
+            l10nId: "kako-filter-state-modified",
+            role: "filter_modified",
+            count: states.modified,
+          },
+        ],
+      },
+      {
+        id: "type",
+        l10nId: "kako-filter-group-type",
+        icon: "type",
+        chosen: gKakoType,
+        def: "all",
+        chips: [
+          { id: "all", l10nId: "kako-filter-type-all", count: types.all },
+          {
+            id: "Boolean",
+            l10nId: "kako-filter-type-boolean",
+            role: "filter_boolean",
+            count: types.Boolean,
+          },
+          {
+            id: "Number",
+            l10nId: "kako-filter-type-number",
+            role: "filter_number",
+            count: types.Number,
+          },
+          {
+            id: "String",
+            l10nId: "kako-filter-type-string",
+            role: "filter_string",
+            count: types.String,
+          },
+        ],
+      },
+    ],
   });
 }
 
@@ -710,6 +851,7 @@ function filterPrefs(options = {}) {
   }
 
   gPrefsTable.toggleAttribute("has-visible-prefs", hasVisiblePrefs);
+  kakoUpdateFilters(showResults);
 
   if (searchName && !gExistingPrefs.has(searchName)) {
     let addPrefRow = new PrefRow(searchName, { isAddRow: true });

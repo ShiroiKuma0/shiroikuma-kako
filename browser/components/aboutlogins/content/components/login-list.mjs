@@ -125,6 +125,7 @@ export default class LoginList extends HTMLElement {
     this._list = shadowRoot.querySelector("ol");
     this._list.appendChild(this._blankLoginListItem);
     this._sortSelect = shadowRoot.querySelector("#login-sort");
+    this.#kakoSetUpFilters(shadowRoot);
 
     this.render();
 
@@ -173,6 +174,10 @@ export default class LoginList extends HTMLElement {
       this._filter && !visibleLoginGuids.size
     );
     this._sortSelect.disabled = !visibleLoginGuids.size;
+    this.#kakoUpdateFilters(
+      visibleLoginGuids.size,
+      this._loginGuidsSortedOrder.length
+    );
 
     // Add all of the logins that are not in the DOM yet.
     let fragment = document.createDocumentFragment();
@@ -721,6 +726,61 @@ export default class LoginList extends HTMLElement {
     this._applySort();
     this.render();
     this._list.scrollTop = 0;
+  }
+
+  /*
+   * 白い熊: the filter look (kako-filters.mjs). The field sends what the
+   * hidden <login-filter> would send, and a chosen order is set on the hidden
+   * sort menu, so that everything behind them stays upstream's.
+   */
+  #kakoSetUpFilters(shadowRoot) {
+    let filters = (this._kakoFilters = shadowRoot.querySelector("kako-filters"));
+    filters.screen = "logins";
+    filters.hintL10nId = "about-logins-login-filter2";
+    filters.defaultPins = ["sort:last-used", "sort:username"];
+    filters.addEventListener("kako-filter-query", event => {
+      window.dispatchEvent(
+        new CustomEvent("AboutLoginsFilterLogins", { detail: event.detail })
+      );
+    });
+    filters.addEventListener("kako-filter-choose", event => {
+      this._sortSelect.value = event.detail.chip;
+      this._sortSelect.dispatchEvent(new Event("change"));
+    });
+    // The orders are named by the menu's own, translated options.
+    document.l10n
+      .translateFragment(shadowRoot)
+      .then(() => this.render())
+      .catch(console.error);
+  }
+
+  #kakoUpdateFilters(found, total) {
+    let filters = this._kakoFilters;
+    if (!filters) {
+      return;
+    }
+    filters.value = this._filter && filters.value.toLocaleLowerCase() == this._filter
+      ? filters.value
+      : this._filter;
+    filters.setState({
+      found,
+      total: found == total ? null : total,
+      groups: [
+        {
+          id: "sort",
+          l10nId: "kako-filter-group-sort",
+          icon: "sort",
+          chosen: this._sortSelect.value,
+          def: "name",
+          chips: [...this._sortSelect.options]
+            .filter(option => !option.hidden)
+            .map(option => ({
+              id: option.value,
+              label: option.textContent.trim() || option.value,
+            })),
+        },
+      ],
+    });
   }
 
   #updateVisibleLoginCount(count, total) {

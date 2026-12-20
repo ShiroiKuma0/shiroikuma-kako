@@ -15,6 +15,8 @@ import "chrome://browser/content/migration/migration-wizard.mjs";
 import "chrome://global/content/elements/moz-button.mjs";
 // eslint-disable-next-line import-x/no-unassigned-import
 import "chrome://global/content/elements/moz-label.mjs";
+// eslint-disable-next-line import-x/no-unassigned-import
+import "chrome://browser/content/kako/kako-filters.mjs";
 
 const lazy = {};
 
@@ -84,7 +86,7 @@ class HistoryInView extends ViewPage {
     emptyState: "fxview-empty-state",
     lists: { all: "fxview-tab-list" },
     showAllHistoryBtn: ".show-all-history-button",
-    searchTextbox: "moz-input-search",
+    searchTextbox: "kako-filters",
     sortInputs: { all: "input[name=history-sort-option]" },
     panelList: "panel-list",
   };
@@ -150,6 +152,29 @@ class HistoryInView extends ViewPage {
     this.cumulativeSearches = this.controller.searchQuery
       ? this.cumulativeSearches + 1
       : 0;
+  }
+
+  // 白い熊: what the filter look shows -- the found count and the one group.
+  get kakoFilterState() {
+    return {
+      found: this.controller.isHistoryPending
+        ? ""
+        : (this.controller.searchResults?.length ??
+          this.controller.totalVisitsCount),
+      groups: [
+        {
+          id: "sort",
+          l10nId: "kako-filter-group-sort",
+          icon: "sort",
+          chosen: this.controller.sortOption,
+          def: "date",
+          chips: ["date", "site"].map(id => ({
+            id,
+            l10nId: "kako-filter-sort-" + id,
+          })),
+        },
+      ],
+    };
   }
 
   showAllHistory() {
@@ -397,14 +422,19 @@ class HistoryInView extends ViewPage {
       <div class="sticky-container bottom-fade">
         <h2 class="page-header" data-l10n-id="firefoxview-history-header"></h2>
         <div class="history-sort-options">
-          <div class="history-sort-option">
-            <moz-input-search
-              data-l10n-id="firefoxview-search-text-box-history"
-              data-l10n-attrs="placeholder"
-              @MozInputSearch:search=${this.onSearchQuery}
-            ></moz-input-search>
+          <div class="history-sort-option kako-filters-holder">
+            <kako-filters
+              .screen=${"history-view"}
+              .hintL10nId=${"firefoxview-search-text-box-history"}
+              .defaultPins=${["sort:site"]}
+              .state=${this.kakoFilterState}
+              @kako-filter-query=${e =>
+                this.onSearchQuery({ detail: { query: e.detail } })}
+              @kako-filter-choose=${e =>
+                this.onChangeSortOption({ target: { value: e.detail.chip } })}
+            ></kako-filters>
           </div>
-          <div class="history-sort-option">
+          <div class="history-sort-option" hidden>
             <input
               type="radio"
               id="sort-by-date"
@@ -419,7 +449,7 @@ class HistoryInView extends ViewPage {
               data-l10n-id="firefoxview-sort-history-by-date-label"
             ></label>
           </div>
-          <div class="history-sort-option">
+          <div class="history-sort-option" hidden>
             <input
               type="radio"
               id="sort-by-site"

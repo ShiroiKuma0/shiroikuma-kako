@@ -27,7 +27,9 @@ export default class LoginFilter extends HTMLElement {
   }
 
   focus() {
-    this._input.focus();
+    // 白い熊: where the filter look stands in for this element, the field is
+    // there.
+    (this.getRootNode().querySelector?.("kako-filters") ?? this._input).focus();
   }
 
   handleEvent(event) {

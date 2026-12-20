@@ -110,6 +110,7 @@ const SECTIONS = Object.freeze(
     ["dialogs", "chrome://global/skin/icons/info.svg", "section_reach"],
     ["marks", "chrome://global/skin/icons/check.svg", "section_controls"],
     ["lists", "chrome://browser/skin/library.svg", "section_frame"],
+    ["filters", "chrome://browser/skin/sort.svg", "section_controls"],
     ["fields", "chrome://global/skin/icons/edit.svg", "section_words"],
     ["window", "chrome://browser/skin/window.svg", "section_frame"],
     ["pages", "chrome://global/skin/icons/settings.svg", "section_base"],
@@ -240,6 +241,24 @@ const ROLE_TABLE = [
   ["list_hover", "lists", "mix(background,accent,0.2)"],
   ["card_background", "lists", "menu_background"],
   ["card_border", "lists", "menu_border"],
+
+  // Filters -- the head and the fold-under of a list that is narrowed
+  // (kako-filters.mjs).
+  ["filter_field_frame", "filters", "border"],
+  ["filter_field_text", "filters", "text"],
+  ["filter_field_hint", "filters", "text_secondary"],
+  ["filter_count", "filters", "accent"],
+  ["filter_total", "filters", "text_secondary"],
+  ["filter_base", "filters", "accent"],
+  ["filter_modified", "filters", "#00A550"],
+  ["filter_boolean", "filters", "#00B0FF"],
+  ["filter_number", "filters", "#FF8000"],
+  ["filter_string", "filters", "#B388FF"],
+  ["filter_panel_ground", "filters", "background"],
+  ["filter_panel_frame", "filters", "border"],
+  ["filter_help", "filters", "note"],
+  ["filter_badge", "filters", "accent"],
+  ["filter_badge_text", "filters", "text_on_accent"],
 
   // Text fields and dropdowns.
   ["field_text", "fields", "text"],

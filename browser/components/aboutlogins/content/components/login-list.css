@@ -163,3 +163,15 @@ ol {
   font-size: 0.85em;
   color: var(--text-color-deemphasized);
 }
+
+/* 白い熊: the filter look stands in for the search element and the sort menu;
+   both stay in the document for the code behind them. */
+.listHeader,
+.meta {
+  display: none;
+}
+
+.kako-filters {
+  padding: 16px 16px 10px;
+  border-block-end: 1px solid var(--border-color);
+}

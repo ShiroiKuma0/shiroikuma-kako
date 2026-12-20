@@ -35,3 +35,9 @@ moz-input-search {
     padding-block: var(--space-xsmall);
   }
 }
+
+/* 白い熊: the filter look in place of the search field. */
+kako-filters {
+  flex: 1;
+  min-width: 0;
+}

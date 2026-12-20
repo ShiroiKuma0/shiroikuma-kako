@@ -300,3 +300,45 @@ kako-role-devtools-syntax-pink = 構文：桃色
 kako-role-devtools-syntax-purple = 構文：紫
 kako-role-devtools-syntax-yellow = 構文：黄
 kako-role-devtools-syntax-comment = 構文：コメント
+
+## Filters -- the head and the fold-under of a list that is narrowed, and a
+## section of the UI page
+
+kako-section-filters = フィルター
+kako-role-filter-field-frame = 検索欄の枠
+kako-role-filter-field-text = 検索欄の文字
+kako-role-filter-field-hint = 検索欄のヒント
+kako-role-filter-count = 件数：該当
+kako-role-filter-total = 件数：全体
+kako-role-filter-base = チップ：すべて・並べ替え
+kako-role-filter-modified = チップ：変更済み
+kako-role-filter-boolean = チップ：真偽値
+kako-role-filter-number = チップ：数値
+kako-role-filter-string = チップ：文字列
+kako-role-filter-panel-ground = 折りたたみ部の背景
+kako-role-filter-panel-frame = 折りたたみ部の枠
+kako-role-filter-help = 折りたたみ部の説明
+kako-role-filter-badge = 折りたたみボタンのバッジ
+kako-role-filter-badge-text = バッジの数字
+kako-filter-clear =
+    .title = すべてのフィルターを解除
+kako-filter-fold =
+    .title = フィルター
+kako-filter-all = すべて表示
+kako-filter-less = たたむ
+kako-filter-clear-all = クリア
+kako-filter-help = チップをドラッグすると並べ替え、上の行へ運ぶと固定できます。
+kako-filter-group-sort = 並べ替え
+kako-filter-group-state = 状態
+kako-filter-group-type = 種類
+kako-filter-sort-date = 日付
+kako-filter-sort-site = サイト
+kako-filter-sort-datesite = 日付とサイト
+kako-filter-sort-lastvisited = 最終訪問日時
+kako-filter-sort-mostvisited = 訪問回数
+kako-filter-state-all = すべて
+kako-filter-state-modified = 変更済み
+kako-filter-type-all = すべて
+kako-filter-type-boolean = 真偽値
+kako-filter-type-number = 数値
+kako-filter-type-string = 文字列
