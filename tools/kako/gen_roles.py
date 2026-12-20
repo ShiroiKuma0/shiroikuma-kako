@@ -37,6 +37,7 @@ SECTIONS = [
     ('DIALOGS', 'Dialogs and sheets', 'ダイアログとシート'),
     ('MARKS', 'Check boxes, radio buttons and sliders', 'チェックボックス・ラジオボタン・スライダー'),
     ('LISTS', 'Lists and cards', 'リストとカード'),
+    ('FILTERS', 'Filters', 'フィルター'),
     ('FIELDS', 'Text fields', 'テキスト入力欄'),
     ('BARS', 'Bars', 'バー'),
     ('PAGES', 'Settings pages', '設定ページ'),
@@ -160,6 +161,24 @@ ROLES = [
     ('LIST_SELECTED', 'LISTS', 'Selected row ground', '選択中の行の背景', 'mix(BACKGROUND,ACCENT,0.25)'),
     ('CARD_BACKGROUND', 'LISTS', 'Card ground', 'カードの背景', 'MENU_BACKGROUND'),
     ('CARD_BORDER', 'LISTS', 'Card frame', 'カードの枠', 'MENU_BORDER'),
+
+    # Filters — the head of every list that is narrowed: search field, share bar, filter row,
+    # fold-under. A chip takes its colour from what its filter means.
+    ('FILTER_FIELD_FRAME', 'FILTERS', 'Search field frame', '検索欄の枠', 'BORDER'),
+    ('FILTER_FIELD_TEXT', 'FILTERS', 'Search field text', '検索欄の文字', 'TEXT'),
+    ('FILTER_FIELD_HINT', 'FILTERS', 'Search field hint', '検索欄のヒント', 'TEXT_SECONDARY'),
+    ('FILTER_COUNT', 'FILTERS', 'Count: found', '件数：該当', 'TEXT'),
+    ('FILTER_TOTAL', 'FILTERS', 'Count: total', '件数：全体', 'alpha(TEXT,0.6)'),
+    ('FILTER_BASE', 'FILTERS', 'Chip: all, sort order', 'チップ：すべて・並べ替え', 'ACCENT'),
+    ('FILTER_IMAGE', 'FILTERS', 'Chip: images', 'チップ：画像', '#00A550'),
+    ('FILTER_VIDEO', 'FILTERS', 'Chip: videos', 'チップ：動画', '#FF8000'),
+    ('FILTER_DOCUMENT', 'FILTERS', 'Chip: documents', 'チップ：ドキュメント', '#00B0FF'),
+    ('FILTER_OTHER', 'FILTERS', 'Chip: other files', 'チップ：その他', '#B388FF'),
+    ('FILTER_PANEL_GROUND', 'FILTERS', 'Fold-under ground', '折りたたみ部の背景', 'BACKGROUND'),
+    ('FILTER_PANEL_FRAME', 'FILTERS', 'Fold-under frame', '折りたたみ部の枠', 'BORDER'),
+    ('FILTER_HELP', 'FILTERS', 'Fold-under help line', '折りたたみ部の説明', 'NOTE'),
+    ('FILTER_BADGE', 'FILTERS', 'Fold button badge', '折りたたみボタンのバッジ', 'ACCENT'),
+    ('FILTER_BADGE_TEXT', 'FILTERS', 'Fold button badge number', 'バッジの数字', 'TEXT_ON_ACCENT'),
 
     # Text fields.
     ('FIELD_TEXT', 'FIELDS', 'Entered text', '入力した文字', 'TEXT'),

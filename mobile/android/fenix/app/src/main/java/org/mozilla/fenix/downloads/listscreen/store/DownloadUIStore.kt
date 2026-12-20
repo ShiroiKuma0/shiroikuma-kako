@@ -75,6 +75,8 @@ private fun downloadStateReducer(
 
         is DownloadUIAction.ContentTypeSelected -> state.copy(userSelectedContentTypeFilter = action.contentTypeFilter)
 
+        is DownloadUIAction.KakoSortSelected -> state.copy(kakoSort = action.sort)
+
         is DownloadUIAction.FileItemDeletedSuccessfully ->
             state.copy(deletionSnackbarState = DownloadUIState.SnackbarState.None)
 

@@ -116,6 +116,13 @@ enum class KakoPageSection(
         KakoSlot.SECTION_FRAME,
         KakoSection.LISTS,
     ),
+    FILTERS(
+        "filters",
+        R.string.kako_section_filters,
+        iconsR.drawable.mozac_ic_sort_24,
+        KakoSlot.SECTION_CONTROLS,
+        KakoSection.FILTERS,
+    ),
     FIELDS("fields", R.string.kako_section_fields, iconsR.drawable.mozac_ic_edit_24, KakoSlot.SECTION_WORDS, KakoSection.FIELDS),
     BARS(
         "bars",

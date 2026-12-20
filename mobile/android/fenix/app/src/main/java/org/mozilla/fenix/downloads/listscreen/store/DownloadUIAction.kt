@@ -49,6 +49,9 @@ sealed interface DownloadUIAction : Action {
     /** [DownloadUIAction] to select a content type filter. */
     data class ContentTypeSelected(val contentTypeFilter: FileItem.ContentTypeFilter) : DownloadUIAction
 
+    /** 白い熊 火狐: [DownloadUIAction] to choose the order of the list. */
+    data class KakoSortSelected(val sort: KakoDownloadSort) : DownloadUIAction
+
     /** [DownloadUIAction] to share the URL of a [FileItem]. */
     data class ShareUrlClicked(val url: String) : DownloadUIAction
 

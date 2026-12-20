@@ -25,6 +25,8 @@ sealed interface DownloadListItem
  * @property status The download status of the item
  * @property timeCategory The time period the file was downloaded in
  * @property description The description of the file item on the downloads screen
+ * @property createdTime When the download was started, in milliseconds; the fork's "Sort by" reads it.
+ * @property sizeBytes The size of the file, 0 where it is not known; the fork's "Sort by" reads it.
  */
 data class FileItem(
     val id: String,
@@ -37,6 +39,8 @@ data class FileItem(
     val status: Status,
     val timeCategory: TimeCategory,
     val description: String,
+    val createdTime: Long = 0L,
+    val sizeBytes: Long = 0L,
 ) : DownloadListItem {
 
     /** The icon resource ID associated with this [FileItem]. */
@@ -136,6 +140,13 @@ data class FileItem(
         /** Indicates that the [Downloading] download has been completed. */
         data object Completed : Status
     }
+}
+
+/** 白い熊 火狐: the orders of the downloads list. [NEWEST] is upstream's, grouped by time. */
+enum class KakoDownloadSort {
+    NEWEST,
+    NAME,
+    SIZE,
 }
 
 /**

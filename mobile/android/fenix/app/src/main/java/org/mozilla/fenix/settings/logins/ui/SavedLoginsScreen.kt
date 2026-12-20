@@ -64,6 +64,9 @@ import mozilla.components.compose.base.theme.PreviewThemeProvider
 import mozilla.components.compose.base.theme.Theme
 import mozilla.components.support.ktx.kotlin.trimmed
 import mozilla.components.ui.icons.R as iconsR
+import org.mozilla.fenix.kako.KakoFilterFoldUnder
+import org.mozilla.fenix.kako.KakoFilterHead
+import org.mozilla.fenix.kako.rememberKakoFilterState
 import org.mozilla.fenix.R
 import org.mozilla.fenix.compose.list.IconListItem
 import org.mozilla.fenix.compose.list.SelectableFaviconListItem
@@ -131,12 +134,30 @@ private fun LoginsList(store: LoginsStore) {
         store.dispatch(LoginsListAppeared)
     }
 
+    // 白い熊 火狐: the filter look — the search field always in view, the orders in a fold-under.
+    val filterState = rememberKakoFilterState(screen = KAKO_LOGINS_SCREEN, defaultPins = kakoLoginsDefaultPins)
+    val filterGroups = kakoLoginsFilterGroups(sortOrder = state.sortOrder, dispatch = store::dispatch)
+    val hasList = !(state.searchText.isNullOrEmpty() && state.loginItems.isEmpty())
+
     Scaffold(
         topBar = {
-            LoginsListTopBar(
-                store = store,
-                text = state.searchText ?: "",
-            )
+            Column {
+                LoginsListTopBar(
+                    store = store,
+                    text = state.searchText ?: "",
+                )
+                if (hasList) {
+                    KakoFilterHead(
+                        state = filterState,
+                        query = state.searchText ?: "",
+                        onQuery = { store.dispatch(SearchLogins(searchText = it, loginItems = store.state.loginItems)) },
+                        hint = stringResource(R.string.preferences_passwords_saved_logins_search_2),
+                        found = state.loginItems.size,
+                        total = null,
+                        groups = filterGroups,
+                    )
+                }
+            }
         },
         contentWindowInsets = WindowInsets(0.dp),
         modifier = Modifier.semantics { testTagsAsResourceId = true },
@@ -160,6 +181,7 @@ private fun LoginsList(store: LoginsStore) {
                             collectionInfo = CollectionInfo(rowCount = state.loginItems.size, columnCount = 1)
                         }
             ) {
+                item { KakoFilterFoldUnder(state = filterState, groups = filterGroups) }
                 itemsIndexed(state.loginItems) { _, item ->
                     if (state.isGuidToDelete(item.guid)) {
                         return@itemsIndexed
@@ -296,30 +318,9 @@ private fun LoginsListTopBar(
         actions = {
             if (searchActive) return@TopAppBar
 
-            IconButton(
-                onClick = { searchActive = true },
-                contentDescription = stringResource(R.string.preferences_passwords_saved_logins_search_2),
-            ) {
-                Icon(
-                    painter = painterResource(iconsR.drawable.mozac_ic_search_24),
-                    contentDescription = null,
-                )
-            }
-
+            // 白い熊 火狐: the search and sort buttons are gone — the filter head under this bar
+            // has the field and the orders. The menu stays for upstream's sake and is never opened.
             Box {
-                IconButton(
-                    onClick = {
-                        showMenu = true
-                    },
-                    contentDescription =
-                        stringResource(R.string.saved_logins_menu_dropdown_chevron_icon_content_description_2),
-                ) {
-                    Icon(
-                        painter = painterResource(iconsR.drawable.mozac_ic_sort_24),
-                        contentDescription = null,
-                    )
-                }
-
                 LoginListSortMenu(
                     showMenu = showMenu,
                     onDismissRequest = {
