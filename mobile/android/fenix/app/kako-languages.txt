@@ -38,6 +38,7 @@ ka
 kk
 kmr
 ko
+ml
 nb-NO
 nl
 nn-NO
