@@ -12,6 +12,8 @@ import {
   nothing,
 } from "chrome://global/content/vendor/lit.all.mjs";
 import { SidebarPage } from "./sidebar-page.mjs";
+// eslint-disable-next-line import-x/no-unassigned-import
+import "chrome://browser/content/kako/kako-filters.mjs";
 
 ChromeUtils.defineESModuleGetters(lazy, {
   HistoryController: "resource:///modules/HistoryController.sys.mjs",
@@ -29,6 +31,19 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 const NEVER_REMEMBER_HISTORY_PREF = "browser.privatebrowsing.autostart";
 const SORT_OPTION_PREF = "sidebar.history.sortOption";
+
+// 白い熊: the orders of the filter look, in the order of upstream's menu.
+const KAKO_SORTS = ["date", "site", "datesite", "lastvisited", "mostvisited"];
+
+// The visits in a list of cards, of cards within cards ("date and site"), or
+// of plain visits.
+function kakoCountVisits(items) {
+  return items.reduce(
+    (count, item) =>
+      count + (Array.isArray(item.items) ? kakoCountVisits(item.items) : 1),
+    0
+  );
+}
 const DAYS_EXPANDED_INITIALLY = 2;
 
 export class SidebarHistory extends SidebarPage {
@@ -37,7 +52,7 @@ export class SidebarHistory extends SidebarPage {
     emptyState: "fxview-empty-state",
     lists: { all: "sidebar-tab-list" },
     menuButton: ".menu-button",
-    searchTextbox: "moz-input-search",
+    searchTextbox: "kako-filters",
   };
 
   constructor() {
@@ -71,6 +86,21 @@ export class SidebarHistory extends SidebarPage {
     );
     this._menu.addEventListener("command", this);
     this._menu.addEventListener("popuphidden", this.handlePopupEvent);
+    // 白い熊: the orders are chips of the filter look; the menu keeps its
+    // other rows.
+    for (let item of [
+      doc.getElementById("sidebar-history-sort-by-heading"),
+      this._menuSortByDate,
+      this._menuSortBySite,
+      this._menuSortByDateSite,
+      this._menuSortByLastVisited,
+      this._menuSortByMostVisited,
+      this._menu.querySelector("menuseparator"),
+    ]) {
+      if (item) {
+        item.hidden = true;
+      }
+    }
     this._contextMenu.addEventListener("popupshowing", this);
     this.addContextMenuListeners();
     this.addSidebarFocusedListeners();
@@ -734,6 +764,30 @@ export class SidebarHistory extends SidebarPage {
     this.treeView.resetActiveNode();
   }
 
+  // 白い熊: what the filter look shows -- the found count and the one group.
+  get kakoFilterState() {
+    return {
+      found: this.controller.isHistoryPending
+        ? ""
+        : kakoCountVisits(
+            this.controller.searchResults ?? this.controller.historyVisits
+          ),
+      groups: [
+        {
+          id: "sort",
+          l10nId: "kako-filter-group-sort",
+          icon: "sort",
+          chosen: this.controller.sortOption,
+          def: "date",
+          chips: KAKO_SORTS.map(id => ({
+            id,
+            l10nId: "kako-filter-sort-" + id,
+          })),
+        },
+      ],
+    };
+  }
+
   getTabItems(items) {
     return items.map(item => ({
       ...item,
@@ -797,22 +851,29 @@ export class SidebarHistory extends SidebarPage {
       />
       <div class="sidebar-panel">
         <div class="options-container">
-          <moz-input-search
-            data-l10n-id="firefoxview-search-text-box-history"
-            data-l10n-attrs="placeholder"
-            @MozInputSearch:search=${this.onSearchQuery}
-          ></moz-input-search>
-          <moz-button
-            class="menu-button"
-            @click=${this.openMenu}
-            data-l10n-id="sidebar-options-menu-button"
-            aria-haspopup="menu"
-            aria-expanded="false"
-            view=${this.view}
-            type="icon ghost"
-            iconsrc="chrome://global/skin/icons/more.svg"
+          <kako-filters
+            .screen=${"history-sidebar"}
+            .hintL10nId=${"firefoxview-search-text-box-history"}
+            .defaultPins=${["sort:site", "sort:lastvisited"]}
+            .state=${this.kakoFilterState}
+            @kako-filter-query=${e =>
+              this.onSearchQuery({ detail: { query: e.detail } })}
+            @kako-filter-choose=${e =>
+              this.#changeSortOption(e, e.detail.chip)}
           >
-          </moz-button>
+            <moz-button
+              slot="beside"
+              class="menu-button"
+              @click=${this.openMenu}
+              data-l10n-id="sidebar-options-menu-button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              view=${this.view}
+              type="icon ghost"
+              iconsrc="chrome://global/skin/icons/more.svg"
+            >
+            </moz-button>
+          </kako-filters>
         </div>
         <div
           class="sidebar-panel-scrollable-content"

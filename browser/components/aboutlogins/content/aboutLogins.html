@@ -19,6 +19,7 @@
     <script type="module" src="chrome://browser/content/aboutlogins/components/generic-dialog.mjs"></script>
     <script type="module" src="chrome://browser/content/aboutlogins/components/fxaccounts-button.mjs"></script>
     <script type="module" src="chrome://browser/content/aboutlogins/components/login-filter.mjs"></script>
+    <script type="module" src="chrome://browser/content/kako/kako-filters.mjs"></script>
     <script type="module" src="chrome://browser/content/aboutlogins/components/login-intro.mjs"></script>
     <script type="module" src="chrome://browser/content/aboutlogins/components/login-item.mjs"></script>
     <script type="module" src="chrome://browser/content/aboutlogins/components/login-list.mjs"></script>
@@ -183,10 +184,15 @@
       <script type="module" src="chrome://browser/content/aboutlogins/components/login-command-button.mjs"></script>
       <div class="listHeader">
         <login-filter></login-filter>
-        <div class="create-login-button-container">
+      </div>
+      <!-- 白い熊: the filter look. It drives the search element above and
+           the sort menu below, which stay in the document, not shown
+           (login-list.css). -->
+      <kako-filters class="kako-filters">
+        <div slot="beside" class="create-login-button-container">
           <create-login-button></create-login-button>
         </div>
-      </div>
+      </kako-filters>
       <div class="meta text-deemphasized">
         <label for="login-sort">
           <span data-l10n-id="login-list-sort-label-text"></span>

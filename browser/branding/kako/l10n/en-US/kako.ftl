@@ -300,3 +300,45 @@ kako-role-devtools-syntax-pink = Syntax: pink
 kako-role-devtools-syntax-purple = Syntax: purple
 kako-role-devtools-syntax-yellow = Syntax: yellow
 kako-role-devtools-syntax-comment = Syntax: comments
+
+## Filters -- the head and the fold-under of a list that is narrowed, and a
+## section of the UI page
+
+kako-section-filters = Filters
+kako-role-filter-field-frame = Search field frame
+kako-role-filter-field-text = Search field text
+kako-role-filter-field-hint = Search field hint
+kako-role-filter-count = Count: found
+kako-role-filter-total = Count: total
+kako-role-filter-base = Chip: all, sort orders
+kako-role-filter-modified = Chip: modified
+kako-role-filter-boolean = Chip: Boolean
+kako-role-filter-number = Chip: number
+kako-role-filter-string = Chip: string
+kako-role-filter-panel-ground = Fold-under ground
+kako-role-filter-panel-frame = Fold-under frame
+kako-role-filter-help = Fold-under help line
+kako-role-filter-badge = Fold button badge
+kako-role-filter-badge-text = Badge number
+kako-filter-clear =
+    .title = Clear every filter
+kako-filter-fold =
+    .title = Filters
+kako-filter-all = All
+kako-filter-less = Less
+kako-filter-clear-all = Clear
+kako-filter-help = Drag a chip to rearrange it; drag it to the row above to pin it there.
+kako-filter-group-sort = Sort by
+kako-filter-group-state = State
+kako-filter-group-type = Type
+kako-filter-sort-date = Date
+kako-filter-sort-site = Site
+kako-filter-sort-datesite = Date and site
+kako-filter-sort-lastvisited = Last visited
+kako-filter-sort-mostvisited = Most visited
+kako-filter-state-all = All
+kako-filter-state-modified = Modified
+kako-filter-type-all = All
+kako-filter-type-boolean = Boolean
+kako-filter-type-number = Number
+kako-filter-type-string = String

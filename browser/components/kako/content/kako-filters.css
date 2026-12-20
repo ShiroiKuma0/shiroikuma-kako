@@ -1,0 +1,353 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The filter look (kako-filters.mjs). It names roles only; with the fork's
+   roles switched off every colour falls back on the text colour. Nothing here
+   is ever filled, and only what is chosen glows. */
+
+:host {
+  --base: var(--kako-filter_base, currentColor);
+  --ground: var(--kako-filter_panel_ground, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--kako-filter_field_text, inherit);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  appearance: none;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* ----- the field ---------------------------------------------------------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding-inline: 12px;
+  border: 1.25px solid var(--kako-filter_field_frame, currentColor);
+  border-radius: 999px;
+  background: var(--ground);
+}
+
+.field:focus-within {
+  border-width: 3px;
+  padding-inline: 10.25px;
+}
+
+.glass,
+.x,
+.chevron,
+.icon,
+.clear {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background-color: currentColor;
+  mask: center / contain no-repeat;
+}
+
+.glass {
+  color: var(--base);
+  mask-image: url("chrome://global/skin/icons/search-glass.svg");
+}
+
+input {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--kako-filter_field_text, inherit);
+}
+
+input::placeholder {
+  color: var(--kako-filter_field_hint, inherit);
+  opacity: 1;
+}
+
+.clear {
+  cursor: pointer;
+  width: 12px;
+  height: 12px;
+  color: var(--base);
+  mask-image: url("chrome://global/skin/icons/close.svg");
+}
+
+.count {
+  flex: none;
+  white-space: nowrap;
+}
+
+.found {
+  font-size: 15px;
+  color: var(--kako-filter_count, inherit);
+}
+
+.total {
+  color: var(--kako-filter_total, inherit);
+}
+
+/* ----- the share bar ------------------------------------------------------ */
+
+.share {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 11px;
+  padding-inline: 14px;
+}
+
+.segment {
+  cursor: pointer;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 18px;
+  height: 5px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--c);
+}
+
+.segment.on {
+  height: 9px;
+  box-shadow: 0 0 5px 1px var(--c);
+}
+
+.segment.off {
+  opacity: 0.38;
+}
+
+.bubble {
+  display: none;
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 50%;
+  translate: -50%;
+  z-index: 3;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1.25px solid var(--c);
+  border-radius: 999px;
+  background: var(--kako-background, Canvas);
+  color: var(--c);
+  white-space: nowrap;
+}
+
+.segment:hover > .bubble,
+.segment:focus-visible > .bubble {
+  display: flex;
+}
+
+/* ----- the row and the chips ---------------------------------------------- */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+
+.tokens {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* The fork's own sheet draws every button as a pill and takes frame, ink,
+   width and weight from these four names; without it the rules below do. */
+.chip,
+.pill,
+.fold {
+  --kako-pill-frame: var(--c, var(--base));
+  --kako-pill-ink: var(--c, var(--base));
+}
+
+.chip.on,
+.fold.on {
+  --kako-pill-width: 3px;
+  --kako-pill-weight: 700;
+}
+
+.chip,
+.pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 11px;
+  border: 1.25px solid var(--c, var(--base));
+  border-radius: 999px;
+  background: var(--ground);
+  color: var(--c, var(--base));
+  white-space: nowrap;
+}
+
+.chip.on {
+  padding: 0 9.25px;
+  border-width: 3px;
+  font-weight: 700;
+  box-shadow: 0 0 5px 1px var(--c);
+}
+
+.number {
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+}
+
+.x {
+  width: 9px;
+  height: 9px;
+  mask-image: url("chrome://global/skin/icons/close.svg");
+}
+
+.fold {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1.25px solid var(--base);
+  border-radius: 50%;
+  background: var(--ground);
+  color: var(--base);
+}
+
+.fold.on {
+  border-width: 3px;
+}
+
+.chevron {
+  width: 12px;
+  height: 12px;
+  mask-image: url("chrome://global/skin/icons/arrow-down.svg");
+}
+
+.fold.on > .chevron {
+  rotate: 180deg;
+}
+
+.badge {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-end: -6px;
+  min-width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--kako-filter_badge, currentColor);
+  color: var(--kako-filter_badge_text, Canvas);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+}
+
+/* ----- the fold-under ----------------------------------------------------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1.25px solid var(--kako-filter_panel_frame, currentColor);
+  border-radius: 14px;
+  background: var(--ground);
+}
+
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.group {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  font-weight: 700;
+  color: var(--base);
+}
+
+.icon.sort {
+  mask-image: url("chrome://browser/skin/sort.svg");
+}
+
+.icon.state {
+  mask-image: url("chrome://global/skin/icons/check.svg");
+}
+
+.icon.type {
+  mask-image: url("chrome://global/skin/icons/defaultFavicon.svg");
+}
+
+/* One line per group; the padding leaves room for the glow of a chosen chip. */
+.chips {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px;
+  overflow: hidden;
+}
+
+.panel.wide .chips {
+  flex-wrap: wrap;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block-start: 6px;
+  border-block-start: 1px solid
+    color-mix(in srgb, var(--kako-filter_panel_frame, currentColor) 45%, transparent);
+}
+
+.pill {
+  min-height: 24px;
+  font-size: 12px;
+}
+
+.help {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--kako-filter_help, inherit);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

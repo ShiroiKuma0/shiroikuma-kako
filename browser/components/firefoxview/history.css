@@ -68,3 +68,15 @@ dialog {
     --background-color-canvas: #42414d;
   }
 }
+
+/* 白い熊: the filter look in place of the search field and the two radio
+   buttons, which stay in the template, not shown. */
+.history-sort-option[hidden] {
+  display: none;
+}
+
+.kako-filters-holder,
+.kako-filters-holder > kako-filters {
+  flex: 1;
+  min-width: 0;
+}
