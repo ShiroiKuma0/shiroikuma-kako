@@ -7,6 +7,72 @@ adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top
 release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
 version, what upstream brings under “Upstream Firefox”.
 
+## 162.0+009 — 2026-12-20
+
+### 白い熊 火狐
+
+Both products. Upstream Firefox 162.0, unchanged: see Mozilla's release notes.
+
+**Download:** `shiroikuma-kako_162.0+009_arm64-v8a.apk` for Android (arm64),
+`shiroikuma-kako_162.0+009_amd64.deb` for GNU/Linux (amd64).
+
+- **Desktop: the filter look on four lists** — Passwords, the history sidebar, History in
+  Firefox View, and `about:config`.
+  - **The search field carries the count** at its right: the number found, and the total
+    after a slash where the list is narrowed and the total is known ("3 / 6058"). A small ✕
+    beside it empties the field and puts every filter back.
+  - **The row under the field** shows what is on, as chips with a thick, glowing frame and
+    a ✕; while nothing is on it shows the pinned chips, thin. The round button at its right
+    folds a panel out under the row and carries the number of filters that are on. The
+    panel stays as it was left, also after a restart.
+  - **Passwords**: the orders of the "Sort by" menu are chips; the menu and the count beside
+    it are gone.
+  - **History sidebar**: the five orders are chips; the "…" menu keeps "Clear history".
+  - **Firefox View, History**: the field takes the full width; the two radio buttons are
+    chips.
+  - **`about:config`**: the checkbox "Show only modified preferences" is the group "State"
+    (all, modified). New is the group "Type" (Boolean, number, string), which upstream
+    cannot narrow by, with a thin bar under the field that shows the share of each type; a
+    click on a segment shows that type only, and again all. Every chip carries its count.
+  - **A chip dragged onto another of its line takes that place**; dragged up into the row
+    it is pinned there, dragged out of the row down into the panel it is taken off. When a
+    line does not fit, a pill "All" shows every chip.
+  - **Colours are roles**, in a new section "Filters" of the UI page.
+- Android: nothing changed since 162.0+008; the APK carries the number so that both
+  products stand on one.
+
+## 162.0+008 — 2026-12-19
+
+### 白い熊 火狐
+
+Android only. Upstream Firefox 162.0, unchanged: see Mozilla's release notes.
+
+**Download:** `shiroikuma-kako_162.0+008_arm64-v8a.apk` for Android (arm64).
+
+- **One look for every list that is narrowed** — the filter look of the black-yellow theme,
+  on Downloads, Bookmarks and Saved passwords.
+  - **The search field is always in view**, under the top bar, with the number of items
+    found at its right. The round search button at the bottom right is gone on all three
+    screens, and so are the sort buttons of the top bars.
+  - **Downloads** shows the found count and the total ("6 / 7"), and under the field a thin
+    bar with one segment per type of file, each as wide as its share. A tap on a segment
+    shows that type only; a tap on it again shows all. Held, a segment says its name and
+    count. Upstream's row of filled chips is replaced.
+  - **The filter row** shows what is on, as chips with a thick frame and a ✕; while nothing
+    is on it shows the pinned filters as thin chips. The round button at its right folds a
+    panel open under the row, with one line per group — "Type" with counts, "Sort by" — and
+    carries the number of filters that are on. A small ✕ beside the count clears them all.
+  - **Downloads can be sorted**: newest first (as before, under the time headings), by name,
+    or by size. The choice is kept.
+  - **Bookmarks and Saved passwords** have the one group "Sort by", with the orders their
+    menus had.
+  - **The panel stays open until it is folded**, also after the app was closed, and scrolls
+    away with the list. Filtering is live; there is no "Apply".
+  - **A chip held and carried moves** within its line; carried up into the row it is pinned
+    there, carried down out of the row it is taken off. Held and let go, it says what it
+    does. "Reset filter order" is in the UI settings under "Maintenance".
+  - **Colours and measures are roles**, in a new section "Filters" of the UI settings.
+
 ## 162.0+007 — 2026-12-14
 
 ### 白い熊 火狐
