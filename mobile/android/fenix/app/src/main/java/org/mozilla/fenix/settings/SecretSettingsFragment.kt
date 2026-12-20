@@ -533,7 +533,7 @@ class SecretSettingsFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFra
         }
 
         requirePreference<SwitchPreferenceCompat>(R.string.pref_key_enable_qwac_ui).apply {
-            isVisible = Config.channel.isNightlyOrDebug
+            isVisible = true
             isChecked = settings.isQwacUiEnabled
             onPreferenceChangeListener = SharedPreferenceUpdater()
         }
