@@ -11,13 +11,31 @@ version, what upstream brings under “Upstream Firefox”.
 
 ### 白い熊 火狐
 
-Both products, rebased onto Firefox 162.0.1; every change of 162.0+009 carried over unchanged.
+Both products, rebased onto Firefox 162.0.2; every change of 162.0.1 carried over unchanged.
 
 - **Malayalam is back in the short list of "App language"**: upstream's new translations bring
   it to 81 %, over the four-fifths line it fell under at 162.0.
 - **Secret settings: "Enable QWAC UI" is shown on release** (Android), like the other
   channel-gated switches, so the certificate details upstream now turns on through Nimbus can
   be switched off.
+
+### Upstream Firefox 162.0.2 (`FIREFOX_162_0_1_RELEASE`..`FIREFOX_162_0_2_RELEASE`, 13 commits)
+
+See also Mozilla's notes: <https://www.mozilla.org/en-US/firefox/162.0.2/releasenotes/> and
+<https://www.mozilla.org/en-US/firefox/android/162.0.2/releasenotes/>.
+
+- **webRequest** no longer reads the bodies of streaming requests (bug 2106544); on the release
+  channel fetch upload streaming is switched off as well, so a page's streamed upload may fail.
+- **WebRTC** parses SDP fingerprint hash types case-insensitively (bug 2106541).
+- **Scrolling**: updates of the root scroll container are sent in the fallback case (bug 2104051).
+- **View transitions**: paint unsuppression no longer replaces the previous page before an inbound
+  transition has painted (bug 2103570).
+- **Bidi**: preformatted text continued under another inline is resolved correctly (bug 2104849).
+- **SVG**: text with a non-solid stroke is no longer painted with WebRender (bug 2103866).
+- **Audio**: cubeb is updated (bug 2099037).
+- **Internal**: the Glean timers that upstream moved to a monotonic clock (bugs 2103545, 2103570,
+  1851430) are not taken; the telemetry they time is removed from this fork.
+- Remote-settings, merino and security-state data are refreshed; no code change.
 
 ### Upstream Firefox 162.0.1 (`FIREFOX_162_0_RELEASE`..`FIREFOX_162_0_1_RELEASE`, 47 commits)
 
