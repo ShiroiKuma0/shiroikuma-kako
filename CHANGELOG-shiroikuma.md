@@ -9,6 +9,8 @@ version, what upstream brings under “Upstream Firefox”.
 
 ## Unreleased
 
+## 162.0.2+000 — 2026-12-23
+
 ### 白い熊 火狐
 
 Both products, rebased onto Firefox 162.0.2; every change of 162.0.1 carried over unchanged.
