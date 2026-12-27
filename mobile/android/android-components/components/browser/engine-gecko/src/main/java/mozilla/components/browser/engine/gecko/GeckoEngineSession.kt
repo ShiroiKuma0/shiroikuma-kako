@@ -1069,6 +1069,32 @@ class GeckoEngineSession(
             )
     }
 
+    /**
+     * Fork (白い熊 火狐): the visible words of the top document as a JSON array of
+     * `[text, left, top, right, bottom, block]`, in whole physical screen pixels. Not part of
+     * [EngineSession]; the automation door of the app calls it on a Gecko session only.
+     */
+    @OptIn(ExperimentalGeckoViewApi::class)
+    fun getScreenState(
+        onResult: (String) -> Unit,
+        onException: (Throwable) -> Unit,
+    ) {
+        geckoSession.sessionPageExtractor.screenState.then(
+            { words ->
+                if (words == null) {
+                    onException(PageExtractionError.UnexpectedNull())
+                    return@then GeckoResult()
+                }
+                onResult(words)
+                GeckoResult<Unit>()
+            },
+            { error ->
+                onException(error.intoPageExtractionError())
+                GeckoResult()
+            },
+        )
+    }
+
     /** See [EngineSession.getPageMetadata] */
     @OptIn(ExperimentalGeckoViewApi::class)
     override fun getPageMetadata(

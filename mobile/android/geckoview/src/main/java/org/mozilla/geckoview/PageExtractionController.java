@@ -114,6 +114,9 @@ public class PageExtractionController {
     // Events dispatched to GeckoViewPageExtractor
     private static final String GET_TEXT_CONTENT_EVENT = "GeckoView:PageExtractor:GetTextContent";
     private static final String GET_PAGE_METADATA_EVENT = "GeckoView:PageExtractor:GetPageMetadata";
+    // Fork: the visible words of the page with their places on the screen.
+    private static final String GET_SCREEN_STATE_EVENT = "GeckoView:PageExtractor:GetScreenState";
+    private static final String GET_SCREEN_STATE_RESULT_KEY = "words";
 
     private static final String GET_TEXT_CONTENT_RESULT_KEY = "text";
 
@@ -164,6 +167,37 @@ public class PageExtractionController {
                       new PageExtractionException(PageExtractionException.ERROR_MALFORMED_RESULT));
 
                 return GeckoResult.fromValue(textContent);
+              },
+              exception ->
+                  GeckoResult.fromException(
+                      new PageExtractionException(
+                          PageExtractionException.ERROR_UNKNOWN, exception)));
+    }
+
+    /**
+     * Fork: gets the visible words of the top document, with their places on the screen.
+     *
+     * @return a JSON array of {@code [text, left, top, right, bottom, block]} in reading order, in
+     *     whole physical screen pixels, or a {@link PageExtractionException} if an error occurs
+     */
+    @HandlerThread
+    public @NonNull GeckoResult<String> getScreenState() {
+      ThreadUtils.assertOnHandlerThread();
+      return mSession
+          .getEventDispatcher()
+          .queryBundle(GET_SCREEN_STATE_EVENT)
+          .then(
+              result -> {
+                if (result == null)
+                  return GeckoResult.fromException(
+                      new PageExtractionException(PageExtractionException.ERROR_NULL_RESULT));
+
+                final String words = result.getString(GET_SCREEN_STATE_RESULT_KEY);
+                if (words == null)
+                  return GeckoResult.fromException(
+                      new PageExtractionException(PageExtractionException.ERROR_MALFORMED_RESULT));
+
+                return GeckoResult.fromValue(words);
               },
               exception ->
                   GeckoResult.fromException(

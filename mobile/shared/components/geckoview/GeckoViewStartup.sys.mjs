@@ -374,7 +374,10 @@ export class GeckoViewStartup {
 
         GeckoViewUtils.addLazyGetter(this, "GeckoViewPageExtractor", {
           module: "resource://gre/modules/GeckoViewPageExtractor.sys.mjs",
-          ged: ["GeckoView:PageExtractor:GetTextContent"],
+          ged: [
+            "GeckoView:PageExtractor:GetTextContent",
+            "GeckoView:PageExtractor:GetScreenState",
+          ],
         });
 
         GeckoViewUtils.addLazyGetter(this, "GeckoViewAutofillRuntime", {

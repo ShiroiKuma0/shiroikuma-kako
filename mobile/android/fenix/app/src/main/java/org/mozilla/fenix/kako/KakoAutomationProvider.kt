@@ -9,12 +9,22 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.os.BundleCompat
 import org.json.JSONArray
+import mozilla.components.browser.engine.gecko.GeckoEngineSession
+import mozilla.components.browser.state.selector.selectedTab
+import mozilla.components.browser.state.state.SessionState
 import org.json.JSONObject
+import org.mozilla.fenix.FenixApplication
+import org.mozilla.fenix.ext.components
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * The data door: export 白い熊 火狐's own state, and put it back, for a caller we can identify.
@@ -81,6 +91,7 @@ class KakoAutomationProvider : ContentProvider() {
         return runCatching {
             when (method) {
                 METHOD_DESCRIBE -> ok(describe(ctx))
+                METHOD_SCREEN_STATE -> screenState(ctx)
                 METHOD_EXPORT -> start(ctx, extras, importing = false)
                 METHOD_IMPORT -> start(ctx, extras, importing = true)
                 METHOD_CANCEL -> {
@@ -147,6 +158,55 @@ class KakoAutomationProvider : ContentProvider() {
         )
     }
 
+    /**
+     * Fork (白い熊 火狐, trial): what the selected tab shows, as its visible words with their places
+     * on the screen. The page answers on the main thread; this call waits for it at most
+     * [SCREEN_STATE_TIMEOUT_MS] and then answers an ERROR: line rather than block the caller.
+     * A private tab answers `private` and nothing else.
+     */
+    private fun screenState(ctx: Context): Bundle {
+        val app = ctx.applicationContext as? FenixApplication ?: return fail("ERROR:not ready")
+        val tab = app.components.core.store.state.selectedTab ?: return fail("ERROR:no tab")
+        if (tab.content.private) {
+            return Bundle().apply {
+                putString(KEY_RESULT, "OK")
+                putString(KEY_KIND, "page")
+                putBoolean(KEY_PRIVATE, true)
+            }
+        }
+        val engine = tab.engineState.engineSession as? GeckoEngineSession
+            ?: return fail("ERROR:no page")
+        val done = CountDownLatch(1)
+        val words = AtomicReference<String?>(null)
+        val failure = AtomicReference<Throwable?>(null)
+        Handler(Looper.getMainLooper()).post {
+            engine.getScreenState(
+                onResult = {
+                    words.set(it)
+                    done.countDown()
+                },
+                onException = {
+                    failure.set(it)
+                    done.countDown()
+                },
+            )
+        }
+        if (!done.await(SCREEN_STATE_TIMEOUT_MS, TimeUnit.MILLISECONDS)) return fail("ERROR:timeout")
+        failure.get()?.let { return fail("ERROR:${it.message ?: it.javaClass.simpleName}") }
+        val json = words.get() ?: return fail("ERROR:no words")
+        val customTab = tab.source is SessionState.Source.Internal.CustomTab ||
+            tab.source is SessionState.Source.External.CustomTab
+        return Bundle().apply {
+            putString(KEY_RESULT, "OK")
+            putString(KEY_KIND, "page")
+            putString(KEY_URL, tab.content.url)
+            putString(KEY_TITLE, tab.content.title)
+            putBoolean(KEY_PRIVATE, false)
+            putBoolean(KEY_CUSTOM_TAB, customTab)
+            putString(KEY_WORDS, json)
+        }
+    }
+
     private fun ok(result: String) = Bundle().apply { putString(KEY_RESULT, result) }
     private fun fail(why: String) = Bundle().apply { putString(KEY_RESULT, why) }
 
@@ -181,6 +241,17 @@ class KakoAutomationProvider : ContentProvider() {
         const val METHOD_EXPORT = "export"
         const val METHOD_IMPORT = "import"
         const val METHOD_CANCEL = "cancel"
+        const val METHOD_SCREEN_STATE = "screen_state"
+
+        /** How long a caller waits for the page's answer to `screen_state`. */
+        const val SCREEN_STATE_TIMEOUT_MS = 1000L
+
+        const val KEY_KIND = "kind"
+        const val KEY_URL = "url"
+        const val KEY_TITLE = "title"
+        const val KEY_PRIVATE = "private"
+        const val KEY_CUSTOM_TAB = "custom_tab"
+        const val KEY_WORDS = "words"
 
         const val KEY_RESULT = "result"
         const val KEY_FD = "fd"

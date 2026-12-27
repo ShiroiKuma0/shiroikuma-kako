@@ -786,6 +786,16 @@ function startup() {
       name: "GeckoViewPageExtractor",
       onInit: {
         resource: "resource://gre/modules/GeckoViewPageExtractor.sys.mjs",
+        actors: {
+          // Fork: the visible words of the top document.
+          KakoScreenState: {
+            child: {
+              esModuleURI: "resource:///actors/KakoScreenStateChild.sys.mjs",
+            },
+            allFrames: false,
+            messageManagerGroups: ["browsers"],
+          },
+        },
       },
     },
     {

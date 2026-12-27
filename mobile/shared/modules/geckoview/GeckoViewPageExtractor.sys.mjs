@@ -13,6 +13,8 @@ export class GeckoViewPageExtractor extends GeckoViewModule {
     this.registerListener([
       "GeckoView:PageExtractor:GetTextContent",
       "GeckoView:PageExtractor:GetPageMetadata",
+      // Fork: the visible words with their places on the screen.
+      "GeckoView:PageExtractor:GetScreenState",
     ]);
   }
 
@@ -34,6 +36,15 @@ export class GeckoViewPageExtractor extends GeckoViewModule {
             );
         } catch (error) {
           aCallback.onError(`Unable to get text from PageExtractor: ${error}`);
+        }
+        break;
+      }
+      case "GeckoView:PageExtractor:GetScreenState": {
+        try {
+          const words = await this.getActor("KakoScreenState").getWords();
+          aCallback.onSuccess({ words });
+        } catch (error) {
+          aCallback.onError(`Unable to get the screen state: ${error}`);
         }
         break;
       }
