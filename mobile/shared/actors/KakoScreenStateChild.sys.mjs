@@ -17,6 +17,8 @@ const BUDGET_MS = 250;
 // A binder reply is capped at about 1 MB for all calls together; this keeps
 // one answer far below it even for a dense page.
 const MAX_WORDS = 3000;
+// Characters of text in one answer; the parent refuses an answer of 256 k.
+const MAX_TEXT = 100000;
 // NodeFilter.SHOW_TEXT.
 const SHOW_TEXT = 4;
 
@@ -48,36 +50,41 @@ const BLOCK_DISPLAYS = new Set([
   "-moz-box",
 ]);
 
+// Scripts written without spaces between words; only these need the segmenter.
+const NO_SPACE_SCRIPT =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+const OPENING = /^[\p{Ps}\p{Pi}]+$/u;
+// Not the segmenter's isWordLike, which is false for a particle such as へ.
+const LETTER = /[\p{L}\p{N}]/u;
+
 /**
  * The words of one text node, as {start, end} offsets into it, in reading order.
  *
- * Punctuation is part of a word, so that the text read back is exact (it is the text of a
- * `#:~:text=` link): closing marks and other punctuation attach to the word before them, opening
- * quotes and brackets to the word after. A space ends a word and belongs to none.
+ * Every character that is not a space belongs to exactly one word, so that the
+ * text read back is exact (it becomes a `#:~:text=` link). A word is the run
+ * between two spaces. A run in a script without spaces is cut by the segmenter:
+ * opening quotes and brackets go to the word after them, everything else that is
+ * not a word goes to the word before.
  */
-function tokensOf(text, segmenter) {
-  const tokens = [];
-  let openStart = -1; // start of pending opening punctuation, for the next word
-  let gap = true; // a space lies between the last word and what comes now
-  for (const seg of segmenter.segment(text)) {
-    const s = seg.segment;
-    const i = seg.index;
-    if (seg.isWordLike) {
-      tokens.push({ start: openStart >= 0 ? openStart : i, end: i + s.length });
-      openStart = -1;
-      gap = false;
-    } else if (/^\s+$/u.test(s)) {
-      gap = true;
-      openStart = -1;
-    } else if (/^[\p{Ps}\p{Pi}]+$/u.test(s)) {
-      if (openStart < 0) {
-        openStart = i;
-      }
-    } else if (tokens.length && !gap) {
-      tokens[tokens.length - 1].end = i + s.length;
+function* tokensOf(text, segmenter) {
+  for (const { 0: run, index } of text.matchAll(/\S+/gu)) {
+    if (!NO_SPACE_SCRIPT.test(run)) {
+      yield { start: index, end: index + run.length };
+      continue;
     }
+    let start = 0; // where the word being gathered begins
+    let hasWord = false; // it holds a word already, not only opening marks
+    for (const seg of segmenter.segment(run)) {
+      const isWord = LETTER.test(seg.segment);
+      if (hasWord && (isWord || OPENING.test(seg.segment))) {
+        yield { start: index + start, end: index + seg.index };
+        start = seg.index;
+        hasWord = false;
+      }
+      hasWord ||= isWord;
+    }
+    yield { start: index + start, end: index + run.length };
   }
-  return tokens;
 }
 
 export class KakoScreenStateChild extends JSWindowActorChild {
@@ -122,15 +129,14 @@ export class KakoScreenStateChild extends JSWindowActorChild {
     const range = doc.createRange();
     const blockIds = new Map();
     const out = [];
+    let textLength = 0;
+    const spent = () =>
+      out.length >= MAX_WORDS ||
+      textLength >= MAX_TEXT ||
+      win.performance.now() - started > BUDGET_MS;
 
     let node;
-    while ((node = walker.nextNode())) {
-      if (out.length >= MAX_WORDS) {
-        break;
-      }
-      if (win.performance.now() - started > BUDGET_MS) {
-        break;
-      }
+    while (!spent() && (node = walker.nextNode())) {
       const parent = node.parentElement;
       if (!parent || SKIPPED_TAGS.has(parent.tagName.toUpperCase())) {
         continue;
@@ -157,9 +163,15 @@ export class KakoScreenStateChild extends JSWindowActorChild {
       const block = this.#blockOf(parent, win, blockIds);
 
       for (const tok of tokensOf(text, segmenter)) {
+        if (spent()) {
+          break;
+        }
         range.setStart(node, tok.start);
         range.setEnd(node, tok.end);
         const wordText = text.slice(tok.start, tok.end);
+        if (wordText.length > MAX_TEXT) {
+          continue;
+        }
         for (const r of range.getClientRects()) {
           if (r.width <= 0 || r.height <= 0) {
             continue;
@@ -174,7 +186,10 @@ export class KakoScreenStateChild extends JSWindowActorChild {
           // Drop a word that another element covers (a fixed header, a
           // cookie banner): the element at its centre must be the text's
           // own box, inside it, or an ancestor of it.
-          const hit = doc.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+          const hit = doc.elementFromPoint(
+            (left + right) / 2,
+            (top + bottom) / 2
+          );
           if (!hit || !(parent.contains(hit) || hit.contains(parent))) {
             continue;
           }
@@ -189,7 +204,8 @@ export class KakoScreenStateChild extends JSWindowActorChild {
             Math.round(s.bottom),
             block,
           ]);
-          if (out.length >= MAX_WORDS) {
+          textLength += wordText.length;
+          if (spent()) {
             break;
           }
         }

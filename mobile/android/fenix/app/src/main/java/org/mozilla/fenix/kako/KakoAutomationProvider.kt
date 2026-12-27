@@ -22,6 +22,7 @@ import mozilla.components.browser.state.state.SessionState
 import org.json.JSONObject
 import org.mozilla.fenix.FenixApplication
 import org.mozilla.fenix.ext.components
+import org.mozilla.gecko.EventDispatcher
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -207,12 +208,16 @@ class KakoAutomationProvider : ContentProvider() {
         }
     }
 
-    /** The messages of a throwable and its causes, outermost first: the page's own error comes last. */
+    /**
+     * The messages of a throwable and its causes, outermost first: the page's own error comes last.
+     * Gecko's text is in [EventDispatcher.QueryException.data]; the message names only the event.
+     */
     private fun describeChain(t: Throwable): String {
         val parts = mutableListOf<String>()
         var cur: Throwable? = t
         while (cur != null && parts.size < 6) {
             parts += cur.message ?: cur.javaClass.simpleName
+            (cur as? EventDispatcher.QueryException)?.data?.let { parts += it.toString() }
             cur = cur.cause
         }
         return parts.distinct().joinToString(" <- ")

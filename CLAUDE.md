@@ -970,6 +970,23 @@ picture only when the referrer is the site itself:
 - **One log file per process**: `MOZ_LOG_FILE` ends in `-%PID`. With one name every new
   content process truncates the file the others write.
 
+## The words on the screen (Android, trial, 162.0.2+003, 2026-12-27)
+
+`KakoAutomationProvider.call("screen_state")`, for 自由作業盤: the visible words of the selected
+tab as `[text, left, top, right, bottom, block]` in screen pixels, with address and title. A
+private tab answers `private` alone. The way there: `GeckoEngineSession.getScreenState` →
+`SessionPageExtractor.getScreenState` → `GeckoViewPageExtractor` → the actor `KakoScreenState`
+(`mobile/shared/actors/KakoScreenState{Parent,Child}.sys.mjs`).
+
+- **An actor of ours needs both sides and `safeForUntrustedWebProcess: true`** in
+  `geckoview.js`. A module's `getActor` gives the parent side (+001 had none), and without the
+  flag every web page refuses the actor (+002).
+- **Gecko's error text is in `EventDispatcher.QueryException.data`**, not in the message.
+- **Run the actor before a build**: `tools/kako/tests/test_kako_screen_state.py` loads the two
+  files and their registration from the source tree into the desktop browser. The Kotlin and
+  Java side and the place of the window on the phone are not covered by it.
+- Only the top document is read, not iframes.
+
 ## Bottom sheets and EMUI's dialog observer (Android, 162.0+004, 2026-12-11)
 
 - **EMUI's `android.app.Dialog` is not stock**: it registers a `ContentObserver` of

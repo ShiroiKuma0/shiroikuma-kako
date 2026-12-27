@@ -9,6 +9,12 @@ version, what upstream brings under “Upstream Firefox”.
 
 ## Unreleased
 
+### 白い熊 火狐
+
+- **Automation: `screen_state`** (Android, trial): 自由作業盤 can ask for the visible words of the
+  page with their places on the screen, its address and its title, to go with a screenshot. A
+  private tab answers only that it is private.
+
 ## 162.0.2+000 — 2026-12-23
 
 ### 白い熊 火狐

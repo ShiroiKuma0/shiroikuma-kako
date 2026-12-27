@@ -797,6 +797,7 @@ function startup() {
             },
             allFrames: false,
             messageManagerGroups: ["browsers"],
+            safeForUntrustedWebProcess: true,
           },
         },
       },
