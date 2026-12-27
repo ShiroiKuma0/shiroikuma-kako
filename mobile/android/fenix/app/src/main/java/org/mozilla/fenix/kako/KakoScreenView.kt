@@ -8,6 +8,8 @@ import android.app.Activity
 import android.app.Application
 import android.graphics.Rect
 import android.os.Bundle
+import android.view.SurfaceView
+import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.MainThread
@@ -17,8 +19,10 @@ import mozilla.components.browser.state.selector.selectedTab
 import mozilla.components.browser.state.state.SessionState
 import mozilla.components.concept.toolbar.ScrollableToolbar
 import mozilla.components.feature.intent.ext.getSessionId
+import mozilla.components.support.ktx.android.view.findViewInHierarchy
 import mozilla.components.support.utils.toSafeIntent
 import org.json.JSONArray
+import org.json.JSONObject
 import org.mozilla.fenix.R
 import org.mozilla.fenix.customtabs.ExternalAppBrowserActivity
 import org.mozilla.fenix.ext.components
@@ -80,17 +84,44 @@ object KakoScreenView {
         return area
     }
 
-    /** The entries of [words] (`[text, left, top, right, bottom, block]`) with their centre in [area]. */
-    fun within(area: Rect, words: String): String {
-        val all = JSONArray(words)
+    /**
+     * The words of the page's [answer] whose centre is in [area], moved to where the page is on the
+     * screen: `[text, left, top, right, bottom, block]`. The page counts from the corner of the
+     * surface it is drawn on; only the views know where that is while the bars slide.
+     */
+    @MainThread
+    fun onScreen(area: Rect, answer: JSONObject): JSONArray {
+        val surface = surface() ?: return JSONArray()
+        val all = answer.getJSONArray("words")
         val kept = JSONArray()
         for (i in 0 until all.length()) {
             val word = all.getJSONArray(i)
-            val x = (word.getInt(LEFT) + word.getInt(RIGHT)) / 2
-            val y = (word.getInt(TOP) + word.getInt(BOTTOM)) / 2
-            if (area.contains(x, y)) kept.put(word)
+            val box = Rect(word.getInt(LEFT), word.getInt(TOP), word.getInt(RIGHT), word.getInt(BOTTOM))
+            box.offset(surface.left, surface.top)
+            if (!area.contains(box.centerX(), box.centerY())) continue
+            kept.put(JSONArray(listOf(word.get(0), box.left, box.top, box.right, box.bottom, word.get(BLOCK))))
         }
-        return kept.toString()
+        return kept
+    }
+
+    /** What the views say of the page and its bars at this moment, for the trial. */
+    @MainThread
+    fun debug(): JSONObject {
+        val layout = latest.get()?.findViewById<ViewGroup>(R.id.browserLayout)
+        val children = JSONArray()
+        layout?.children?.filter { it.isShown && it.height > 0 }?.forEach {
+            children.put("${it.javaClass.simpleName} ${onScreen(it).toShortString()} translationY=${it.translationY}")
+        }
+        return JSONObject()
+            .put("surface", surface()?.toShortString())
+            .put("children", children)
+    }
+
+    /** Where the surface that Gecko draws the page on is on the screen. */
+    private fun surface(): Rect? {
+        val engine = latest.get()?.findViewById<View>(R.id.engineView) ?: return null
+        val drawn = engine.findViewInHierarchy { it is SurfaceView || it is TextureView }
+        return onScreen(drawn ?: engine)
     }
 
     private fun onScreen(view: View): Rect {
@@ -104,6 +135,7 @@ object KakoScreenView {
     private const val TOP = 2
     private const val RIGHT = 3
     private const val BOTTOM = 4
+    private const val BLOCK = 5
 
     private val watcher = object : Application.ActivityLifecycleCallbacks {
         override fun onActivityResumed(activity: Activity) {

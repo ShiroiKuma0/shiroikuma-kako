@@ -993,7 +993,14 @@ private tab answers `private` alone. The way there: `GeckoEngineSession.getScree
   the rest as `view`. A word counts when its centre is inside.
 - **The page is that of the activity on the screen**: a custom tab is not `selectedTab`. With no
   page on the screen (home page, settings) the answer is `ERROR:no page on the screen`.
-- Measured on the phone with +003: `toScreenRect` gives physical screen pixels, folded and open.
+- **Never `toScreenRect` (162.0.2+005).** Its pixels are physical, but it adds the place of the
+  surface on the screen as GeckoView last reported it, which happens at a touch or a layout.
+  After the finger is lifted Fenix slides the bars on by itself, to the nearer of shown and
+  hidden, and the surface with them: on +004 every word was 119 px too low until the next touch.
+  The actor therefore gives places on the surface (`toTopLevelWidgetRect`), and
+  `KakoScreenView` adds where the surface really is.
+- `debug` in the answer holds the numbers behind the places; it is for the trial only and goes
+  before a release.
 
 ## Bottom sheets and EMUI's dialog observer (Android, 162.0+004, 2026-12-11)
 

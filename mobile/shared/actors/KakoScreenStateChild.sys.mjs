@@ -4,10 +4,10 @@
 
 /*
  * Fork (白い熊 火狐): the visible words of the top document, each with its
- * place on the screen in whole physical pixels, origin at the top left of the
- * display. Answers `getWords()` for GeckoViewPageExtractor's
+ * place in whole physical pixels, relative to the surface the page is drawn on.
+ * Answers `getWords()` for GeckoViewPageExtractor's
  * "GeckoView:PageExtractor:GetScreenState" event, which the Kako automation
- * door calls as `screen_state`.
+ * door calls as `screen_state`; the app adds where the surface is on the screen.
  *
  * Only the top document is read: words inside iframes are not reported.
  */
@@ -103,10 +103,10 @@ export class KakoScreenStateChild extends JSWindowActorChild {
   }
 
   /**
-   * @returns {string} JSON: an array of [text, left, top, right, bottom, block],
-   *   in reading order, for the words of the top document that are at least
-   *   half visible and not covered by another element. The app then takes off
-   *   what its own bars cover.
+   * @returns {string} JSON: {words, debug}. `words` is an array of
+   *   [text, left, top, right, bottom, block], in reading order, for the words
+   *   of the top document that are at least half visible and not covered by
+   *   another element. The app then takes off what its own bars cover.
    */
   getWords() {
     const doc = this.document;
@@ -198,9 +198,15 @@ export class KakoScreenStateChild extends JSWindowActorChild {
           if (!hit || !(parent.contains(hit) || hit.contains(parent))) {
             continue;
           }
-          // From CSS pixels of the window to physical pixels of the screen, zoom
-          // included: the conversion the selection toolbar uses.
-          const s = utils.toScreenRect(r.left, r.top, r.width, r.height);
+          // Not toScreenRect: it adds the place of the surface on the screen as
+          // GeckoView last reported it, at the last touch. When the bars slide on
+          // after the finger is lifted, the surface moves and that is out of date.
+          const s = utils.toTopLevelWidgetRect(
+            r.left,
+            r.top,
+            r.width,
+            r.height
+          );
           out.push([
             wordText,
             Math.round(s.left),
@@ -216,7 +222,29 @@ export class KakoScreenStateChild extends JSWindowActorChild {
         }
       }
     }
-    return JSON.stringify(out);
+    return JSON.stringify({ words: out, debug: this.#debug(win) });
+  }
+
+  /** The numbers the places were made from, for the trial. */
+  #debug(win) {
+    const v = win.visualViewport;
+    const onScreen = win.windowUtils.toScreenRect(0, 0, 0, 0);
+    const onSurface = win.windowUtils.toTopLevelWidgetRect(0, 0, 0, 0);
+    return {
+      scale: v.scale,
+      offsetLeft: v.offsetLeft,
+      offsetTop: v.offsetTop,
+      pageTop: v.pageTop,
+      width: v.width,
+      height: v.height,
+      innerWidth: win.innerWidth,
+      innerHeight: win.innerHeight,
+      scrollY: win.scrollY,
+      devicePixelRatio: win.devicePixelRatio,
+      mozInnerScreenY: win.mozInnerScreenY,
+      // Where Gecko believes the surface to be on the screen.
+      geckoOrigin: [onScreen.x - onSurface.x, onScreen.y - onSurface.y],
+    };
   }
 
   /** Number of the nearest block-level box of an element, numbered in order of first use. */
