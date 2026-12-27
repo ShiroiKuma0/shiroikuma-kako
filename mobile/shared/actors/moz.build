@@ -30,6 +30,7 @@ FINAL_TARGET_FILES.actors += [
     "GeckoViewPushParent.sys.mjs",
     "GeckoViewSettingsChild.sys.mjs",
     "KakoScreenStateChild.sys.mjs",
+    "KakoScreenStateParent.sys.mjs",
     "LoadURIDelegateChild.sys.mjs",
     "LoadURIDelegateParent.sys.mjs",
     "MediaControlDelegateChild.sys.mjs",

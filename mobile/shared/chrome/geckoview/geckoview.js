@@ -789,6 +789,9 @@ function startup() {
         actors: {
           // Fork: the visible words of the top document.
           KakoScreenState: {
+            parent: {
+              esModuleURI: "resource:///actors/KakoScreenStateParent.sys.mjs",
+            },
             child: {
               esModuleURI: "resource:///actors/KakoScreenStateChild.sys.mjs",
             },

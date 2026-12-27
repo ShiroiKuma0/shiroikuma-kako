@@ -48,7 +48,53 @@ const BLOCK_DISPLAYS = new Set([
   "-moz-box",
 ]);
 
+/**
+ * The words of one text node, as {start, end} offsets into it, in reading order.
+ *
+ * Punctuation is part of a word, so that the text read back is exact (it is the text of a
+ * `#:~:text=` link): closing marks and other punctuation attach to the word before them, opening
+ * quotes and brackets to the word after. A space ends a word and belongs to none.
+ */
+function tokensOf(text, segmenter) {
+  const tokens = [];
+  let openStart = -1; // start of pending opening punctuation, for the next word
+  let gap = true; // a space lies between the last word and what comes now
+  for (const seg of segmenter.segment(text)) {
+    const s = seg.segment;
+    const i = seg.index;
+    if (seg.isWordLike) {
+      tokens.push({ start: openStart >= 0 ? openStart : i, end: i + s.length });
+      openStart = -1;
+      gap = false;
+    } else if (/^\s+$/u.test(s)) {
+      gap = true;
+      openStart = -1;
+    } else if (/^[\p{Ps}\p{Pi}]+$/u.test(s)) {
+      if (openStart < 0) {
+        openStart = i;
+      }
+    } else if (tokens.length && !gap) {
+      tokens[tokens.length - 1].end = i + s.length;
+    }
+  }
+  return tokens;
+}
+
 export class KakoScreenStateChild extends JSWindowActorChild {
+  /**
+   * The parent side asks with "KakoScreenState:GetWords".
+   *
+   * @param {object} message
+   * @param {string} message.name
+   * @returns {string} the JSON of getWords()
+   */
+  receiveMessage({ name }) {
+    if (name === "KakoScreenState:GetWords") {
+      return this.getWords();
+    }
+    return Promise.reject(new Error("Unknown message: " + name));
+  }
+
   /**
    * @returns {string} JSON: an array of [text, left, top, right, bottom, block],
    *   in reading order, for the words of the top document that are at least
@@ -110,12 +156,10 @@ export class KakoScreenStateChild extends JSWindowActorChild {
 
       const block = this.#blockOf(parent, win, blockIds);
 
-      for (const seg of segmenter.segment(text)) {
-        if (!seg.isWordLike) {
-          continue;
-        }
-        range.setStart(node, seg.index);
-        range.setEnd(node, seg.index + seg.segment.length);
+      for (const tok of tokensOf(text, segmenter)) {
+        range.setStart(node, tok.start);
+        range.setEnd(node, tok.end);
+        const wordText = text.slice(tok.start, tok.end);
         for (const r of range.getClientRects()) {
           if (r.width <= 0 || r.height <= 0) {
             continue;
@@ -138,7 +182,7 @@ export class KakoScreenStateChild extends JSWindowActorChild {
           // the same conversion the selection toolbar uses.
           const s = utils.toScreenRect(left, top, right - left, bottom - top);
           out.push([
-            seg.segment,
+            wordText,
             Math.round(s.left),
             Math.round(s.top),
             Math.round(s.right),

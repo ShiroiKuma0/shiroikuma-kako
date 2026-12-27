@@ -192,7 +192,7 @@ class KakoAutomationProvider : ContentProvider() {
             )
         }
         if (!done.await(SCREEN_STATE_TIMEOUT_MS, TimeUnit.MILLISECONDS)) return fail("ERROR:timeout")
-        failure.get()?.let { return fail("ERROR:${it.message ?: it.javaClass.simpleName}") }
+        failure.get()?.let { return fail("ERROR:${describeChain(it)}") }
         val json = words.get() ?: return fail("ERROR:no words")
         val customTab = tab.source is SessionState.Source.Internal.CustomTab ||
             tab.source is SessionState.Source.External.CustomTab
@@ -205,6 +205,17 @@ class KakoAutomationProvider : ContentProvider() {
             putBoolean(KEY_CUSTOM_TAB, customTab)
             putString(KEY_WORDS, json)
         }
+    }
+
+    /** The messages of a throwable and its causes, outermost first: the page's own error comes last. */
+    private fun describeChain(t: Throwable): String {
+        val parts = mutableListOf<String>()
+        var cur: Throwable? = t
+        while (cur != null && parts.size < 6) {
+            parts += cur.message ?: cur.javaClass.simpleName
+            cur = cur.cause
+        }
+        return parts.distinct().joinToString(" <- ")
     }
 
     private fun ok(result: String) = Bundle().apply { putString(KEY_RESULT, result) }
