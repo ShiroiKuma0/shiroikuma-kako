@@ -105,15 +105,22 @@ export class KakoScreenStateChild extends JSWindowActorChild {
   /**
    * @returns {string} JSON: an array of [text, left, top, right, bottom, block],
    *   in reading order, for the words of the top document that are at least
-   *   partly visible in the viewport and not covered by another element.
+   *   half visible and not covered by another element. The app then takes off
+   *   what its own bars cover.
    */
   getWords() {
     const doc = this.document;
     const win = this.contentWindow;
     const utils = win.windowUtils;
     const started = win.performance.now();
-    const vw = win.innerWidth;
-    const vh = win.innerHeight;
+    // What is shown, in client coordinates. Not innerWidth and innerHeight: a
+    // page laid out wider than the screen, or zoomed in, is larger than what is
+    // shown of it and may begin above and left of it.
+    const shown = win.visualViewport;
+    const minX = shown.offsetLeft;
+    const minY = shown.offsetTop;
+    const maxX = minX + shown.width;
+    const maxY = minY + shown.height;
 
     let segmenter;
     try {
@@ -146,13 +153,16 @@ export class KakoScreenStateChild extends JSWindowActorChild {
         continue;
       }
 
-      // Cheap rejection of a whole text node that lies outside the viewport.
+      // Cheap rejection of a whole text node that is not shown.
       range.selectNodeContents(node);
       const box = range.getBoundingClientRect();
       if (
         box.width > 0 &&
         box.height > 0 &&
-        (box.right <= 0 || box.bottom <= 0 || box.left >= vw || box.top >= vh)
+        (box.right <= minX ||
+          box.bottom <= minY ||
+          box.left >= maxX ||
+          box.top >= maxY)
       ) {
         continue;
       }
@@ -176,26 +186,21 @@ export class KakoScreenStateChild extends JSWindowActorChild {
           if (r.width <= 0 || r.height <= 0) {
             continue;
           }
-          const left = Math.max(r.left, 0);
-          const top = Math.max(r.top, 0);
-          const right = Math.min(r.right, vw);
-          const bottom = Math.min(r.bottom, vh);
-          if (right <= left || bottom <= top) {
+          const x = r.left + r.width / 2;
+          const y = r.top + r.height / 2;
+          if (x < minX || x >= maxX || y < minY || y >= maxY) {
             continue;
           }
           // Drop a word that another element covers (a fixed header, a
           // cookie banner): the element at its centre must be the text's
           // own box, inside it, or an ancestor of it.
-          const hit = doc.elementFromPoint(
-            (left + right) / 2,
-            (top + bottom) / 2
-          );
+          const hit = doc.elementFromPoint(x, y);
           if (!hit || !(parent.contains(hit) || hit.contains(parent))) {
             continue;
           }
-          // The window's coordinates in CSS pixels, as the screen sees them:
-          // the same conversion the selection toolbar uses.
-          const s = utils.toScreenRect(left, top, right - left, bottom - top);
+          // From CSS pixels of the window to physical pixels of the screen, zoom
+          // included: the conversion the selection toolbar uses.
+          const s = utils.toScreenRect(r.left, r.top, r.width, r.height);
           out.push([
             wordText,
             Math.round(s.left),

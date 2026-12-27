@@ -986,6 +986,14 @@ private tab answers `private` alone. The way there: `GeckoEngineSession.getScree
   files and their registration from the source tree into the desktop browser. The Kotlin and
   Java side and the place of the window on the phone are not covered by it.
 - Only the top document is read, not iframes.
+- **What is shown is cut out twice (162.0.2+004).** The actor takes the visual viewport, never
+  `innerWidth`/`innerHeight`: a page laid out wider than the screen has a larger layout viewport,
+  which begins above and left of what is shown. The app (`KakoScreenView`) then takes off the
+  bars, measured from the children of `browserLayout` as they stand at that moment, and returns
+  the rest as `view`. A word counts when its centre is inside.
+- **The page is that of the activity on the screen**: a custom tab is not `selectedTab`. With no
+  page on the screen (home page, settings) the answer is `ERROR:no page on the screen`.
+- Measured on the phone with +003: `toScreenRect` gives physical screen pixels, folded and open.
 
 ## Bottom sheets and EMUI's dialog observer (Android, 162.0+004, 2026-12-11)
 

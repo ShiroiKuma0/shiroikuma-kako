@@ -13,15 +13,13 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
+import androidx.annotation.MainThread
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.os.BundleCompat
 import org.json.JSONArray
 import mozilla.components.browser.engine.gecko.GeckoEngineSession
-import mozilla.components.browser.state.selector.selectedTab
-import mozilla.components.browser.state.state.SessionState
+import mozilla.components.browser.state.state.CustomTabSessionState
 import org.json.JSONObject
-import org.mozilla.fenix.FenixApplication
-import org.mozilla.fenix.ext.components
 import org.mozilla.gecko.EventDispatcher
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -92,7 +90,7 @@ class KakoAutomationProvider : ContentProvider() {
         return runCatching {
             when (method) {
                 METHOD_DESCRIBE -> ok(describe(ctx))
-                METHOD_SCREEN_STATE -> screenState(ctx)
+                METHOD_SCREEN_STATE -> screenState()
                 METHOD_EXPORT -> start(ctx, extras, importing = false)
                 METHOD_IMPORT -> start(ctx, extras, importing = true)
                 METHOD_CANCEL -> {
@@ -160,52 +158,62 @@ class KakoAutomationProvider : ContentProvider() {
     }
 
     /**
-     * Fork (白い熊 火狐, trial): what the selected tab shows, as its visible words with their places
-     * on the screen. The page answers on the main thread; this call waits for it at most
-     * [SCREEN_STATE_TIMEOUT_MS] and then answers an ERROR: line rather than block the caller.
-     * A private tab answers `private` and nothing else.
+     * Fork (白い熊 火狐, trial): what the page on the screen shows, as its visible words with their
+     * places on the screen. The page and the views answer on the main thread; this call waits for
+     * them at most [SCREEN_STATE_TIMEOUT_MS] and then answers an ERROR: line rather than block the
+     * caller. A private tab answers `private` and nothing else.
      */
-    private fun screenState(ctx: Context): Bundle {
-        val app = ctx.applicationContext as? FenixApplication ?: return fail("ERROR:not ready")
-        val tab = app.components.core.store.state.selectedTab ?: return fail("ERROR:no tab")
-        if (tab.content.private) {
-            return Bundle().apply {
-                putString(KEY_RESULT, "OK")
-                putString(KEY_KIND, "page")
-                putBoolean(KEY_PRIVATE, true)
-            }
-        }
-        val engine = tab.engineState.engineSession as? GeckoEngineSession
-            ?: return fail("ERROR:no page")
+    private fun screenState(): Bundle {
         val done = CountDownLatch(1)
-        val words = AtomicReference<String?>(null)
-        val failure = AtomicReference<Throwable?>(null)
+        val answer = AtomicReference<Bundle>(null)
+        fun reply(bundle: Bundle) {
+            answer.set(bundle)
+            done.countDown()
+        }
         Handler(Looper.getMainLooper()).post {
-            engine.getScreenState(
-                onResult = {
-                    words.set(it)
-                    done.countDown()
-                },
-                onException = {
-                    failure.set(it)
-                    done.countDown()
+            // An exception here would end the browser, not reach the caller.
+            runCatching { askPage(::reply) }.onFailure { reply(fail("ERROR:${describeChain(it)}")) }
+        }
+        if (!done.await(SCREEN_STATE_TIMEOUT_MS, TimeUnit.MILLISECONDS)) return fail("ERROR:timeout")
+        return answer.get()
+    }
+
+    @MainThread
+    private fun askPage(reply: (Bundle) -> Unit) {
+        val tab = KakoScreenView.session()
+        if (tab == null || KakoScreenView.visibleArea() == null) {
+            return reply(fail("ERROR:no page on the screen"))
+        }
+        if (tab.content.private) {
+            return reply(
+                ok("OK").apply {
+                    putString(KEY_KIND, "page")
+                    putBoolean(KEY_PRIVATE, true)
                 },
             )
         }
-        if (!done.await(SCREEN_STATE_TIMEOUT_MS, TimeUnit.MILLISECONDS)) return fail("ERROR:timeout")
-        failure.get()?.let { return fail("ERROR:${describeChain(it)}") }
-        val json = words.get() ?: return fail("ERROR:no words")
-        val customTab = tab.source is SessionState.Source.Internal.CustomTab ||
-            tab.source is SessionState.Source.External.CustomTab
-        return Bundle().apply {
-            putString(KEY_RESULT, "OK")
-            putString(KEY_KIND, "page")
-            putString(KEY_URL, tab.content.url)
-            putString(KEY_TITLE, tab.content.title)
-            putBoolean(KEY_PRIVATE, false)
-            putBoolean(KEY_CUSTOM_TAB, customTab)
-            putString(KEY_WORDS, json)
-        }
+        val engine = tab.engineState.engineSession as? GeckoEngineSession
+            ?: return reply(fail("ERROR:no page"))
+        engine.getScreenState(
+            onResult = { words ->
+                reply(
+                    runCatching {
+                        // Measured now, not before the question: the bars may be moving.
+                        val area = KakoScreenView.visibleArea() ?: error("no page on the screen")
+                        ok("OK").apply {
+                            putString(KEY_KIND, "page")
+                            putString(KEY_URL, tab.content.url)
+                            putString(KEY_TITLE, tab.content.title)
+                            putBoolean(KEY_PRIVATE, false)
+                            putBoolean(KEY_CUSTOM_TAB, tab is CustomTabSessionState)
+                            putString(KEY_VIEW, "${area.left},${area.top},${area.right},${area.bottom}")
+                            putString(KEY_WORDS, KakoScreenView.within(area, words))
+                        }
+                    }.getOrElse { fail("ERROR:${describeChain(it)}") },
+                )
+            },
+            onException = { reply(fail("ERROR:${describeChain(it)}")) },
+        )
     }
 
     /**
@@ -268,6 +276,9 @@ class KakoAutomationProvider : ContentProvider() {
         const val KEY_PRIVATE = "private"
         const val KEY_CUSTOM_TAB = "custom_tab"
         const val KEY_WORDS = "words"
+
+        /** The uncovered part of the page, `left,top,right,bottom` in screen pixels. */
+        const val KEY_VIEW = "view"
 
         const val KEY_RESULT = "result"
         const val KEY_FD = "fd"

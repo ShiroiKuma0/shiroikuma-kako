@@ -125,6 +125,38 @@ class TestKakoScreenState(MarionetteTestCase):
         for i in range(4):
             self.assertAlmostEqual(by["beta"][1 + i], expected[i] + origin[i % 2], delta=1.01)
 
+    def test_only_what_is_shown_when_zoomed(self):
+        """Zoomed in, the layout viewport is larger than the screen, as on a page laid out wide."""
+        self.load("""<!doctype html><style>body{margin:0;font:20px/40px monospace;white-space:pre}</style>"""
+                  + "\n".join(" ".join(f"r{r}c{c}" for c in range(40)) for r in range(60)))
+        everything, _ = self.ask()
+        shown = self.marionette.execute_async_script("""
+          let done = arguments[0], u = window.windowUtils, v = window.visualViewport;
+          u.setResolutionAndScaleTo(2);
+          u.scrollToVisual(210, 130, u.UPDATE_TYPE_MAIN_THREAD, u.SCROLL_MODE_INSTANT);
+          setTimeout(() => done({x: v.offsetLeft, y: v.offsetTop, w: v.width, h: v.height,
+            iw: innerWidth, ih: innerHeight, sx: mozInnerScreenX, sy: mozInnerScreenY,
+            d: devicePixelRatio, words: (() => {
+              let n = document.body.firstChild, r = document.createRange(), out = [];
+              for (let m of n.data.matchAll(/\\S+/g)) {
+                r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+                let b = r.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+                if (x >= v.offsetLeft && x < v.offsetLeft + v.width && y >= v.offsetTop && y < v.offsetTop + v.height)
+                  out.push([m[0], b.left, b.top]);
+              }
+              return out;
+            })()}), 500);""", sandbox="system", script_timeout=8000)
+        words, _ = self.ask()
+        print("KAKO-ZOOM", {k: v for k, v in shown.items() if k != "words"}, len(everything), len(words), words[0])
+        self.assertGreater(shown["x"], 0)
+        self.assertGreater(shown["y"], 0)
+        self.assertLess(shown["w"], shown["iw"])
+        self.assertLess(len(words), len(everything) / 2)
+        self.assertEqual([w[0] for w in words], [w[0] for w in shown["words"]])
+        for got, (_, left, top) in zip(words, shown["words"]):
+            self.assertAlmostEqual(got[1], (shown["sx"] + (left - shown["x"]) * 2) * shown["d"], delta=2)
+            self.assertAlmostEqual(got[2], (shown["sy"] + (top - shown["y"]) * 2) * shown["d"], delta=2)
+
     def test_dense_page_is_bounded(self):
         self.load("<!doctype html><style>body{font-size:1px;line-height:1px}</style><p>" + "word " * 200000)
         words, out = self.ask()
