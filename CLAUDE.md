@@ -1002,6 +1002,29 @@ private tab answers `private` alone. The way there: `GeckoEngineSession.getScree
 - `debug` in the answer holds the numbers behind the places; it is for the trial only and goes
   before a release.
 
+## The marked sentence stays in view (engine, both products, 162.0.2+006, 2026-12-27)
+
+Upstream scrolls to the text of a text directive (`#:~:text=`) while the page loads and never
+again; scroll anchoring then holds the first content at the top of the screen, not the sentence,
+so a slot filled between the two pushes the sentence out of view.
+
+- **`PresShell::KeepTextDirectiveInView`** centres the text again after every completed reflow,
+  right after the adjustments of scroll anchoring, before anything is painted. It does not use
+  scroll anchoring itself, which a page (`overflow-anchor: none`) or its own heuristic can
+  switch off. The scroll has the origin `Relative`: that never overrides a finger already moving
+  the page in the compositor.
+- **What ends it**: a touch, click, wheel or key (`PresShell::HandleEvent`), a scroll from the
+  compositor, or `layout.text_directive.hold_ms` (15000) after the load; 0 gives upstream's
+  behaviour back. A scroll by the page itself ends it too, but before the end of the load only
+  suspends it. `ScrollContainerFrame::ScrollToImpl` reports the scrolls.
+- **`PresShell::ScrollToAnchor` no longer scrolls once the hold is over**: upstream pulled the
+  page back at the end of the load even when the user had scrolled.
+- The place is computed from the layout scroll position, never from `GetVisualViewportOffset`:
+  a relative scroll does not renew that one until the compositor answers.
+- Test: `tools/kako/tests/test_kako_text_directive.py`, once as on the desktop and once with
+  Android's viewport handling. After an adoption also run the web-platform tests
+  `scroll-to-text-fragment` and `css/css-scroll-anchoring`.
+
 ## Bottom sheets and EMUI's dialog observer (Android, 162.0+004, 2026-12-11)
 
 - **EMUI's `android.app.Dialog` is not stock**: it registers a `ContentObserver` of

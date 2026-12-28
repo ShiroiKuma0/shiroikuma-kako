@@ -64,6 +64,11 @@ class ScrollAnchorContainer final {
   bool CanMaintainAnchor() const;
 
   /**
+   * Whether the scroll going on is an adjustment of this container's own.
+   */
+  bool IsApplyingAdjustment() const { return mApplyingAnchorAdjustment; }
+
+  /**
    * Notify the scroll anchor container that its scroll frame has been
    * scrolled by a user and should invalidate itself.
    */

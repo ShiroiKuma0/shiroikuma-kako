@@ -93,6 +93,7 @@ class PresShellWidgetListener;
 class ProfileChunkedBuffer;
 class ScopedNameRef;
 class ScrollContainerFrame;
+enum class ScrollOrigin : uint8_t;
 class StyleSheet;
 struct StyleAtom;
 
@@ -1733,6 +1734,24 @@ class PresShell final : public nsStubDocumentObserver,
   }
 
   /**
+   * Fork (kako): after a scroll to a text directive (#:~:text=) the text is
+   * kept in the middle of the view while the layout changes around it, for
+   * instance when a late advertisement fills its slot. It ends with the first
+   * scroll, touch, click or key of the user, or layout.text_directive.hold_ms
+   * after the load. A scroll by the page itself ends it too; before the end of
+   * the load such a scroll only suspends it, until ScrollToAnchor() scrolls
+   * once more.
+   */
+  void EndTextDirectiveHold() { mTextDirectiveHold = TextDirectiveHold::None; }
+
+  /**
+   * Fork (kako): tells the hold that aFrame was scrolled by aDelta, by anything
+   * but scroll anchoring and clamping.
+   */
+  void TextDirectiveHoldScrolled(const ScrollContainerFrame* aFrame,
+                                 ScrollOrigin aOrigin, const nsPoint& aDelta);
+
+  /**
    * Scrolls the view of the document so that the primary frame of the content
    * is displayed in the window. Layout is flushed before scrolling.
    *
@@ -3285,6 +3304,18 @@ class PresShell final : public nsStubDocumentObserver,
   // load, the vertical view position should be preserved.
   enum class AnchorScrollType : bool { Anchor, TextDirective };
   AnchorScrollType mLastAnchorScrollType = AnchorScrollType::Anchor;
+
+  // Fork (kako): see EndTextDirectiveHold().
+  enum class TextDirectiveHold : uint8_t { None, Active, Suspended };
+  void BeginTextDirectiveHold();
+  bool IsTextDirectiveHoldOver();
+  // Scrolls the held text back to the middle, after a completed reflow.
+  void KeepTextDirectiveInView();
+  TextDirectiveHold mTextDirectiveHold = TextDirectiveHold::None;
+  // True while a scroll of the hold's own is going on.
+  bool mScrollingToTextDirective = false;
+  // Null until the load has ended.
+  TimeStamp mTextDirectiveHoldEnd;
 
   // Information needed to properly handle scrolling content into view if the
   // pre-scroll reflow flush can be interrupted.  mContentToScrollTo is non-null

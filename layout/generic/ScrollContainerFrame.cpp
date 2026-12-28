@@ -3039,6 +3039,7 @@ void ScrollContainerFrame::ScrollToImpl(
   // hitting the early-exit below — where we must not cancel an in-progress
   // APZ smooth scroll even if the origin was promoted to Other.
   const bool isForClamping = aOrigin == ScrollOrigin::Clamp;
+  const ScrollOrigin requestedOrigin = aOrigin;
 
   // Figure out the effective origin for this scroll request.
   if (aOrigin == ScrollOrigin::NotSpecified) {
@@ -3209,6 +3210,11 @@ void ScrollContainerFrame::ScrollToImpl(
 
   ScrollVisual();
   mAnchor.UserScrolled();
+
+  if (!isForClamping && !mAnchor.IsApplyingAdjustment()) {
+    presContext->PresShell()->TextDirectiveHoldScrolled(this, requestedOrigin,
+                                                        pt - curPos);
+  }
 
   // Only report user-triggered scrolling interactions
   bool jsOnStack = nsContentUtils::GetCurrentJSContext() != nullptr;

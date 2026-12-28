@@ -12210,6 +12210,15 @@
   value: true
   mirror: always
 
+# Fork (kako): how long after the end of the load (or after the scroll, when that
+# is later) the text marked by a text directive (#:~:text=) is kept in the middle
+# of the view while the layout around it changes, in milliseconds. The first
+# scroll, touch, click or key of the user ends it at once. Zero disables it.
+- name: layout.text_directive.hold_ms
+  type: uint32_t
+  value: 15000
+  mirror: always
+
 # Are shared memory User Agent style sheets enabled?
 - name: layout.css.shared-memory-ua-sheets.enabled
   type: bool

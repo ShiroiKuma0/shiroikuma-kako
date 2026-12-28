@@ -14,6 +14,10 @@ version, what upstream brings under “Upstream Firefox”.
 - **Automation: `screen_state`** (Android, trial): 自由作業盤 can ask for the visible words of the
   page with their places on the screen, its address and its title, to go with a screenshot. A
   private tab answers only that it is private.
+- **A sentence marked by a link (`#:~:text=`) stays in view** while the page is still growing
+  (both products): a late advertisement above it no longer pushes it off the screen. The first
+  touch, scroll, click or key ends this, as do 15 seconds after the end of the load. A scroll
+  made while the page still loads is no longer undone at the end of the load.
 
 ## 162.0.2+000 — 2026-12-23
 

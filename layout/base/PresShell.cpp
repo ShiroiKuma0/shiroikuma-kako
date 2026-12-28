@@ -31,6 +31,7 @@
 #include "mozilla/AnimationEventDispatcher.h"
 #include "mozilla/Assertions.h"
 #include "mozilla/Attributes.h"
+#include "mozilla/AutoRestore.h"
 #include "mozilla/CaretAssociationHint.h"
 #include "mozilla/ConnectedAncestorTracker.h"
 #include "mozilla/ContentIterator.h"
@@ -3319,6 +3320,7 @@ nsresult PresShell::GoToAnchor(const nsAString& aAnchorName,
       // FIXME(emilio): Not all callers pass ScrollSmoothAuto (but we use auto
       // smooth scroll for `top` regardless below, so maybe they should!).
       ScrollingInteractionContext scrollToAnchorContext(true);
+      EndTextDirectiveHold();
       if (thereIsATextFragment) {
         MOZ_TRY(ScrollSelectionIntoView(
             SelectionType::eTargetText,
@@ -3339,6 +3341,9 @@ nsresult PresShell::GoToAnchor(const nsAString& aAnchorName,
         mLastAnchorScrollType = thereIsATextFragment
                                     ? AnchorScrollType::TextDirective
                                     : AnchorScrollType::Anchor;
+        if (thereIsATextFragment) {
+          BeginTextDirectiveHold();
+        }
       }
     }
 
@@ -3468,12 +3473,159 @@ nsresult PresShell::ScrollToAnchor() {
         AxisScrollParams(WhereToScroll::Auto), ScrollFlags::AnchorScrollFlags);
   }
 
-  return ScrollSelectionIntoView(
-      SelectionType::eTargetText,
-      nsISelectionController::SELECTION_ANCHOR_REGION,
-      AxisScrollParams(WhereToScroll::Center, WhenToScroll::Always),
-      AxisScrollParams(WhereToScroll::Center, WhenToScroll::Always),
-      ScrollFlags::AnchorScrollFlags, SelectionScrollMode::SyncFlush);
+  // Fork (kako): upstream scrolls here in any case. Once the user has scrolled,
+  // the page must not be pulled back.
+  if (StaticPrefs::layout_text_directive_hold_ms() &&
+      mTextDirectiveHold == TextDirectiveHold::None) {
+    return NS_OK;
+  }
+  {
+    AutoRestore<bool> scrolling(mScrollingToTextDirective);
+    mScrollingToTextDirective = true;
+    MOZ_TRY(ScrollSelectionIntoView(
+        SelectionType::eTargetText,
+        nsISelectionController::SELECTION_ANCHOR_REGION,
+        AxisScrollParams(WhereToScroll::Center, WhenToScroll::Always),
+        AxisScrollParams(WhereToScroll::Center, WhenToScroll::Always),
+        ScrollFlags::AnchorScrollFlags, SelectionScrollMode::SyncFlush));
+  }
+  // The flush above may have let the user's scroll in.
+  if (mTextDirectiveHold != TextDirectiveHold::None) {
+    BeginTextDirectiveHold();
+  }
+  return NS_OK;
+}
+
+void PresShell::BeginTextDirectiveHold() {
+  mTextDirectiveHoldEnd = TimeStamp();
+  mTextDirectiveHold = StaticPrefs::layout_text_directive_hold_ms()
+                           ? TextDirectiveHold::Active
+                           : TextDirectiveHold::None;
+  // Starts the clock when the load has ended already.
+  (void)IsTextDirectiveHoldOver();
+}
+
+bool PresShell::IsTextDirectiveHoldOver() {
+  if (mDocument->GetReadyStateEnum() != Document::READYSTATE_COMPLETE) {
+    return false;
+  }
+  const TimeStamp now = TimeStamp::Now();
+  if (mTextDirectiveHoldEnd.IsNull()) {
+    mTextDirectiveHoldEnd =
+        now + TimeDuration::FromMilliseconds(
+                  StaticPrefs::layout_text_directive_hold_ms());
+  }
+  return now >= mTextDirectiveHoldEnd;
+}
+
+void PresShell::TextDirectiveHoldScrolled(const ScrollContainerFrame* aFrame,
+                                          ScrollOrigin aOrigin,
+                                          const nsPoint& aDelta) {
+  if (mTextDirectiveHold == TextDirectiveHold::None ||
+      mScrollingToTextDirective) {
+    return;
+  }
+  RefPtr<Selection> selection = GetCurrentSelection(SelectionType::eTargetText);
+  nsINode* node = selection ? selection->GetAnchorNode() : nullptr;
+  if (!node || !aFrame->GetContent() ||
+      (aFrame != GetRootScrollContainerFrame() &&
+       !node->IsInclusiveFlatTreeDescendantOf(aFrame->GetContent()))) {
+    // Another part of the page, a carousel for instance.
+    return;
+  }
+  switch (aOrigin) {
+    case ScrollOrigin::Apz:
+      // The compositor reports a scroll of ours back, which may be rounded.
+      if (std::abs(aDelta.x) > AppUnitsPerCSSPixel() ||
+          std::abs(aDelta.y) > AppUnitsPerCSSPixel()) {
+        EndTextDirectiveHold();
+      }
+      return;
+    case ScrollOrigin::Other:
+    case ScrollOrigin::NotSpecified:
+    case ScrollOrigin::Relative:
+      if (mDocument->GetReadyStateEnum() != Document::READYSTATE_COMPLETE) {
+        mTextDirectiveHold = TextDirectiveHold::Suspended;
+        return;
+      }
+      break;
+    default:
+      break;
+  }
+  EndTextDirectiveHold();
+}
+
+void PresShell::KeepTextDirectiveInView() {
+  if (mTextDirectiveHold != TextDirectiveHold::Active) {
+    return;
+  }
+  if (IsTextDirectiveHoldOver()) {
+    EndTextDirectiveHold();
+    return;
+  }
+  RefPtr<Selection> selection = GetCurrentSelection(SelectionType::eTargetText);
+  if (!selection || !selection->RangeCount() || selection->IsCollapsed()) {
+    // The text is no longer in the page.
+    EndTextDirectiveHold();
+    return;
+  }
+  nsRect rect;
+  nsIFrame* frame = selection->GetSelectionAnchorGeometry(
+      nsISelectionController::SELECTION_ANCHOR_REGION, &rect);
+  ScrollContainerFrame* root = GetRootScrollContainerFrame();
+  if (!frame || !root) {
+    return;
+  }
+
+  // The nearest scroller that can move the text along the page's block axis.
+  // Text that does not scroll with its scroller would be followed for ever.
+  const bool vertical = !root->GetWritingMode().IsVertical();
+  ScrollContainerFrame* scroller = nullptr;
+  for (nsIFrame* f = frame; f; f = f->GetParent()) {
+    if (f->IsStickyPositioned() ||
+        (f->StyleDisplay()->mPosition == StylePositionProperty::Fixed &&
+         nsLayoutUtils::IsReallyFixedPos(f))) {
+      return;
+    }
+    ScrollContainerFrame* candidate = do_QueryFrame(f);
+    if (!candidate) {
+      continue;
+    }
+    const auto styles = candidate->GetScrollStyles();
+    const nsRect range = candidate->GetScrollRange();
+    if ((vertical ? styles.mVertical : styles.mHorizontal) !=
+            StyleOverflow::Hidden &&
+        (vertical ? range.height : range.width) > 0) {
+      scroller = candidate;
+      break;
+    }
+  }
+  if (!scroller) {
+    return;
+  }
+
+  // The same place as ScrollToShowRect() gives WhereToScroll::Center.
+  rect = nsLayoutUtils::TransformFrameRectToAncestor(
+      frame, rect, scroller->GetScrolledFrame());
+  rect.Inflate(scroller->GetScrollPadding());
+  rect = rect.Intersect(scroller->GetScrolledRect());
+  const nsSize view = scroller->GetVisualViewportSize();
+  const nsPoint current = scroller->GetScrollPosition();
+  nsPoint wanted = current;
+  if (vertical) {
+    wanted.y = rect.y + (rect.height - view.height) / 2;
+  } else {
+    wanted.x = rect.x + (rect.width - view.width) / 2;
+  }
+  wanted = scroller->GetScrollRange().ClampPoint(wanted);
+  if (std::abs(wanted.x - current.x) < AppUnitsPerCSSPixel() &&
+      std::abs(wanted.y - current.y) < AppUnitsPerCSSPixel()) {
+    return;
+  }
+
+  AutoRestore<bool> scrolling(mScrollingToTextDirective);
+  mScrollingToTextDirective = true;
+  scroller->ScrollToHeldText(wanted);
 }
 
 /*
@@ -7447,6 +7599,18 @@ nsresult PresShell::HandleEvent(nsIFrame* aFrameForPresShell,
     }
   }
 
+  // Fork (kako): the page is the user's from the first input on.
+  switch (aGUIEvent->mMessage) {
+    case eTouchStart:
+    case eMouseDown:
+    case eWheel:
+    case eKeyDown:
+      EndTextDirectiveHold();
+      break;
+    default:
+      break;
+  }
+
   // Here we are granting some delays to ensure that user input events are
   // created while the page content may not be visible to the user are not
   // processed.
@@ -11035,6 +11199,7 @@ bool PresShell::ProcessReflowCommands(bool aInterruptible) {
       // We didn't get interrupted. Go ahead and perform scroll anchor
       // adjustments.
       FlushPendingScrollAnchorAdjustments();
+      KeepTextDirectiveInView();
     }
     mPendingDidDoReflow = true;
   }

@@ -483,6 +483,16 @@ class ScrollContainerFrame : public nsContainerFrame,
   }
 
   /**
+   * Fork (kako): the scroll by which PresShell keeps the text of a text
+   * directive in view. Relative, like an adjustment of scroll anchoring, so
+   * that it never overrides a scroll the user has begun in the compositor.
+   */
+  void ScrollToHeldText(const nsPoint& aScrollPosition) {
+    ScrollToInternal(aScrollPosition, ScrollMode::Instant,
+                     ScrollOrigin::Relative);
+  }
+
+  /**
    * @note This method might destroy the frame, pres shell and other objects.
    * Scrolls to a particular position in integer CSS pixels.
    * Keeps the exact current horizontal or vertical position if the current
