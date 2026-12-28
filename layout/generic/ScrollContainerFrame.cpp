@@ -5279,6 +5279,17 @@ static void AddToListIfHeaderFooter(nsIFrame* aFrame,
   }
 }
 
+nsPoint ScrollContainerFrame::PlaceScrolledFrameTemporarily(
+    const nsPoint& aPosition) {
+  const nsPoint previous = mScrolledFrame->GetPosition();
+  mScrolledFrame->SetPosition(aPosition);
+  if (mStickyContainer) {
+    mStickyContainer->UpdatePositions(GetScrollPosition(),
+                                      /* aSubtreeRoot = */ nullptr);
+  }
+  return previous;
+}
+
 StickyScrollContainer& ScrollContainerFrame::EnsureStickyContainer() {
   if (!mStickyContainer) {
     mStickyContainer = std::make_unique<StickyScrollContainer>(this);

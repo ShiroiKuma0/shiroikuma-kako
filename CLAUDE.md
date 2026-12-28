@@ -1025,6 +1025,38 @@ so a slot filled between the two pushes the sentence out of view.
   Android's viewport handling. After an adoption also run the web-platform tests
   `scroll-to-text-fragment` and `css/css-scroll-anchoring`.
 
+## The whole page as a picture, and its words (Android, trial, 162.0.2+007 and +008, 2026-12-28)
+
+`KakoAutomationProvider.call("page_picture")`, for 自由作業盤: the page on the screen as one JPEG in
+the caller's descriptor. In: `fd`, `from` (first row, for a page longer than one file),
+`load_lazy`, `words_fd` (optional). Out: `words`, `view`, `width`, `height`, `next` (first row still missing, 0 at the end), `url`,
+`title`, `private`, `lazy_missing`, `changed`, `debug`. The call blocks, up to 65 s.
+
+- **`KakoPagePicture.sys.mjs`** asks `drawSnapshot` for strips of 1024 rows with
+  `resetScrollPosition`: the page is not scrolled and gets no event, and a fixed bar is drawn
+  once, at the top.
+- **One engine change**: upstream's reset leaves `position:sticky` where it stuck, over the text
+  at the reading place; `nsLayoutUtils::PaintFrame` now moves those too, and back
+  (`ScrollContainerFrame::PlaceScrolledFrameTemporarily`).
+- **The words are measured in the same state**: `enterPageTop` / `leavePageTop` of
+  `nsIDOMWindowUtils` put the page at its top for one task, in a `finally` clause. Measured where
+  the page stands, a fixed or sticky bar and what it covers would not match the picture.
+- **What is seen is the engine's visibility hit test** (`nodesFromRect` with `aOnlyVisible`), which
+  names the text node itself: it knows clipping, opacity and see-through links over a card. It does
+  not take a frame or a video for opaque; the actor does. Not every word is tested, only the ends of
+  a line and one about every 150 px. Over 8 s there are no words, never a part of them.
+- Not read: words in frames, in shadow trees, and text that comes from the style sheet.
+- **The strips are joined as JPEG data, not encoded again**: Gecko's encoder writes baseline JPEG
+  with fixed Huffman tables and no subsampling from quality 90, so restart markers suffice.
+  `splitJpeg` throws if an adoption changes that. A JPEG ends at 65500 rows, hence `from`.
+- **Strips begin at a CSS row that falls on a whole device pixel**, overlapping the one before,
+  or seams show at a scale such as 2.6.
+- **Images that wait for scrolling** are missing unless `load_lazy`: `loading=lazy` and the usual
+  `data-src` attributes. Backgrounds and other scripts' ways are neither loaded nor counted.
+- A page that scrolls inside an element of its own gives only what that element shows.
+- Test: `tools/kako/tests/test_kako_page_picture.py`; with `KAKO_PAGE`, `KAKO_SHOTS` and
+  `--allow-nonlocal-connections` it draws a real page.
+
 ## Bottom sheets and EMUI's dialog observer (Android, 162.0+004, 2026-12-11)
 
 - **EMUI's `android.app.Dialog` is not stock**: it registers a `ContentObserver` of

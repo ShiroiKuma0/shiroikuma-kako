@@ -6,8 +6,10 @@
 #define nsDOMWindowUtils_h_
 
 #include "mozilla/BasicEvents.h"
+#include "mozilla/Maybe.h"
 #include "mozilla/Result.h"
 #include "nsIDOMWindowUtils.h"
+#include "nsPoint.h"
 #include "nsWeakReference.h"
 
 class nsGlobalWindowOuter;
@@ -41,6 +43,9 @@ class nsDOMWindowUtils final : public nsIDOMWindowUtils,
   ~nsDOMWindowUtils();
 
   nsWeakPtr mWindow;
+
+  // Fork: the position to restore in LeavePageTop.
+  mozilla::Maybe<nsPoint> mPositionBeforePageTop;
 
   // If aOffset is non-null, it gets filled in with the offset of the root
   // frame of our window to the nearest widget in the app units of our window.

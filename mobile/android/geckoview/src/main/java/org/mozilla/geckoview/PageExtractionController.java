@@ -5,6 +5,7 @@
 package org.mozilla.geckoview;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import org.mozilla.gecko.util.GeckoBundle;
 import org.mozilla.gecko.util.ThreadUtils;
 
@@ -117,6 +118,10 @@ public class PageExtractionController {
     // Fork: the visible words of the page with their places on the screen.
     private static final String GET_SCREEN_STATE_EVENT = "GeckoView:PageExtractor:GetScreenState";
     private static final String GET_SCREEN_STATE_RESULT_KEY = "words";
+    // Fork: the whole page as one JPEG.
+    private static final String WRITE_PAGE_PICTURE_EVENT =
+        "GeckoView:PageExtractor:WritePagePicture";
+    private static final String WRITE_PAGE_PICTURE_RESULT_KEY = "picture";
 
     private static final String GET_TEXT_CONTENT_RESULT_KEY = "text";
 
@@ -198,6 +203,50 @@ public class PageExtractionController {
                       new PageExtractionException(PageExtractionException.ERROR_MALFORMED_RESULT));
 
                 return GeckoResult.fromValue(words);
+              },
+              exception ->
+                  GeckoResult.fromException(
+                      new PageExtractionException(
+                          PageExtractionException.ERROR_UNKNOWN, exception)));
+    }
+
+    /**
+     * Fork: draws the whole page, without scrolling it, into a JPEG file.
+     *
+     * @param path the file to write, which the caller deletes, also after an error
+     * @param wordsPath the file to write the words of the picture to, or null for none; the caller
+     *     deletes it too
+     * @param from the first row of the picture, in its own pixels
+     * @param loadLazy whether to load first the images that wait for scrolling
+     * @param budgetMs how long the drawing may take
+     * @return a JSON object that describes the picture, or a {@link PageExtractionException}
+     */
+    @HandlerThread
+    public @NonNull GeckoResult<String> writePagePicture(
+        @NonNull final String path,
+        @Nullable final String wordsPath,
+        final int from,
+        final boolean loadLazy,
+        final int budgetMs) {
+      ThreadUtils.assertOnHandlerThread();
+      final GeckoBundle options = new GeckoBundle(5);
+      options.putString("path", path);
+      options.putString("wordsPath", wordsPath == null ? "" : wordsPath);
+      options.putInt("from", from);
+      options.putBoolean("loadLazy", loadLazy);
+      options.putInt("budgetMs", budgetMs);
+      return mSession
+          .getEventDispatcher()
+          .queryBundle(WRITE_PAGE_PICTURE_EVENT, options)
+          .then(
+              result -> {
+                final String picture =
+                    result == null ? null : result.getString(WRITE_PAGE_PICTURE_RESULT_KEY);
+                if (picture == null)
+                  return GeckoResult.fromException(
+                      new PageExtractionException(PageExtractionException.ERROR_NULL_RESULT));
+
+                return GeckoResult.fromValue(picture);
               },
               exception ->
                   GeckoResult.fromException(

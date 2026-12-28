@@ -136,6 +136,14 @@ class ScrollContainerFrame : public nsContainerFrame,
   }
   StickyScrollContainer& EnsureStickyContainer();
 
+  /**
+   * Fork (kako): puts the scrolled frame, and with it the position:sticky
+   * frames, somewhere else for a moment, to paint or measure the page as if it
+   * were scrolled there. Not a scroll: nobody is told. The caller must put back
+   * the position returned before anything else can run.
+   */
+  nsPoint PlaceScrolledFrameTemporarily(const nsPoint& aPosition);
+
   // Recomputes the scrollable overflow area we store in the helper to take
   // children that are affected by perpsective set on the outer frame and scroll
   // at different rates.

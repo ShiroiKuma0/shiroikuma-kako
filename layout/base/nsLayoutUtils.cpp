@@ -3155,7 +3155,8 @@ void nsLayoutUtils::PaintFrame(gfxContext* aRenderingContext, nsIFrame* aFrame,
     if (originalScrollPosition && rootScrollContainerFrame) {
       MOZ_ASSERT(rootScrollContainerFrame->GetScrolledFrame()->GetPosition() ==
                  nsPoint());
-      rootScrollContainerFrame->GetScrolledFrame()->SetPosition(
+      // Fork: see below.
+      rootScrollContainerFrame->PlaceScrolledFrameTemporarily(
           *originalScrollPosition);
     }
   });
@@ -3176,9 +3177,12 @@ void nsLayoutUtils::PaintFrame(gfxContext* aRenderingContext, nsIFrame* aFrame,
       // elements will appear fixed to the top-left of the document. We manually
       // set the position of the scrolled frame instead of using ScrollTo, since
       // the latter fires scroll listeners, which we don't want.
+      //
+      // Fork: the same for position:sticky, whose place is otherwise only
+      // computed when the frame really scrolls; upstream paints such a bar
+      // where it stuck, in the middle of the document.
       originalScrollPosition.emplace(
-          rootScrollContainerFrame->GetScrolledFrame()->GetPosition());
-      rootScrollContainerFrame->GetScrolledFrame()->SetPosition(nsPoint());
+          rootScrollContainerFrame->PlaceScrolledFrameTemporarily(nsPoint()));
     }
     if (aFlags & PaintFrameFlags::DocumentRelative) {
       // Make visibleRegion and aRenderingContext relative to the

@@ -4,6 +4,11 @@
 
 import { GeckoViewModule } from "resource://gre/modules/GeckoViewModule.sys.mjs";
 
+const lazy = {};
+ChromeUtils.defineESModuleGetters(lazy, {
+  KakoPagePicture: "resource://gre/modules/KakoPagePicture.sys.mjs",
+});
+
 /**
  * GeckoViewModule to get the content of a page
  */
@@ -15,6 +20,8 @@ export class GeckoViewPageExtractor extends GeckoViewModule {
       "GeckoView:PageExtractor:GetPageMetadata",
       // Fork: the visible words with their places on the screen.
       "GeckoView:PageExtractor:GetScreenState",
+      // Fork: the whole page as one JPEG, written to a file.
+      "GeckoView:PageExtractor:WritePagePicture",
     ]);
   }
 
@@ -45,6 +52,19 @@ export class GeckoViewPageExtractor extends GeckoViewModule {
           aCallback.onSuccess({ words });
         } catch (error) {
           aCallback.onError(`Unable to get the screen state: ${error}`);
+        }
+        break;
+      }
+      case "GeckoView:PageExtractor:WritePagePicture": {
+        try {
+          const picture = await lazy.KakoPagePicture.write(
+            this.browser.browsingContext,
+            aData.path,
+            aData
+          );
+          aCallback.onSuccess({ picture: JSON.stringify(picture) });
+        } catch (error) {
+          aCallback.onError(`Unable to draw the page: ${error}`);
         }
         break;
       }

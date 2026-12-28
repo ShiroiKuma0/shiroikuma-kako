@@ -27,6 +27,7 @@ import org.mozilla.fenix.R
 import org.mozilla.fenix.customtabs.ExternalAppBrowserActivity
 import org.mozilla.fenix.ext.components
 import java.lang.ref.WeakReference
+import kotlin.math.roundToInt
 
 /**
  * Which page is on the screen, and which part of the screen it fills — for the automation
@@ -104,6 +105,27 @@ object KakoScreenView {
         return kept
     }
 
+    /**
+     * The part of the whole page's picture that is on the screen: the [area] that is not covered,
+     * in the pixels of that picture. [picture] says where the page lies on its surface.
+     */
+    @MainThread
+    fun inPicture(area: Rect, surface: Rect, picture: JSONObject): Rect {
+        val page = picture.getJSONObject("onSurface")
+        val zoom = page.getDouble("zoom")
+        val scale = picture.getDouble("scale")
+        fun x(at: Int) = ((at - surface.left - page.getDouble("left")) / zoom * scale).roundToInt()
+        fun y(at: Int) = ((at - surface.top - page.getDouble("top")) / zoom * scale).roundToInt()
+        val width = picture.getInt("width")
+        val height = picture.getInt("pageHeight")
+        return Rect(
+            x(area.left).coerceIn(0, width),
+            y(area.top).coerceIn(0, height),
+            x(area.right).coerceIn(0, width),
+            y(area.bottom).coerceIn(0, height),
+        )
+    }
+
     /** What the views say of the page and its bars at this moment, for the trial. */
     @MainThread
     fun debug(): JSONObject {
@@ -118,7 +140,8 @@ object KakoScreenView {
     }
 
     /** Where the surface that Gecko draws the page on is on the screen. */
-    private fun surface(): Rect? {
+    @MainThread
+    fun surface(): Rect? {
         val engine = latest.get()?.findViewById<View>(R.id.engineView) ?: return null
         val drawn = engine.findViewInHierarchy { it is SurfaceView || it is TextureView }
         return onScreen(drawn ?: engine)

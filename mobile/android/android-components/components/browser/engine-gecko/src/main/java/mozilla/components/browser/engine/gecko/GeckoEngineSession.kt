@@ -1095,6 +1095,38 @@ class GeckoEngineSession(
         )
     }
 
+    /**
+     * Fork (白い熊 火狐, trial): draws the whole page into the JPEG file [path], writes its words
+     * into [wordsPath] when that is given, and answers a JSON object that describes the picture.
+     * The files are the caller's to delete, also after an error.
+     */
+    @OptIn(ExperimentalGeckoViewApi::class)
+    @Suppress("LongParameterList")
+    fun writePagePicture(
+        path: String,
+        wordsPath: String?,
+        from: Int,
+        loadLazy: Boolean,
+        budgetMs: Int,
+        onResult: (String) -> Unit,
+        onException: (Throwable) -> Unit,
+    ) {
+        geckoSession.sessionPageExtractor.writePagePicture(path, wordsPath, from, loadLazy, budgetMs).then(
+            { picture ->
+                if (picture == null) {
+                    onException(PageExtractionError.UnexpectedNull())
+                    return@then GeckoResult()
+                }
+                onResult(picture)
+                GeckoResult<Unit>()
+            },
+            { error ->
+                onException(error.intoPageExtractionError())
+                GeckoResult()
+            },
+        )
+    }
+
     /** See [EngineSession.getPageMetadata] */
     @OptIn(ExperimentalGeckoViewApi::class)
     override fun getPageMetadata(

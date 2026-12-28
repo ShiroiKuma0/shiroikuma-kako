@@ -21,8 +21,10 @@ import mozilla.components.browser.engine.gecko.GeckoEngineSession
 import mozilla.components.browser.state.state.CustomTabSessionState
 import org.json.JSONObject
 import org.mozilla.gecko.EventDispatcher
+import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 /**
@@ -91,6 +93,7 @@ class KakoAutomationProvider : ContentProvider() {
             when (method) {
                 METHOD_DESCRIBE -> ok(describe(ctx))
                 METHOD_SCREEN_STATE -> screenState()
+                METHOD_PAGE_PICTURE -> pagePicture(ctx, extras)
                 METHOD_EXPORT -> start(ctx, extras, importing = false)
                 METHOD_IMPORT -> start(ctx, extras, importing = true)
                 METHOD_CANCEL -> {
@@ -163,7 +166,10 @@ class KakoAutomationProvider : ContentProvider() {
      * them at most [SCREEN_STATE_TIMEOUT_MS] and then answers an ERROR: line rather than block the
      * caller. A private tab answers `private` and nothing else.
      */
-    private fun screenState(): Bundle {
+    private fun screenState(): Bundle = onMain(SCREEN_STATE_TIMEOUT_MS, ::askPage)
+
+    /** Runs [ask] on the main thread and waits for what it hands to its argument. */
+    private fun onMain(timeoutMs: Long, ask: ((Bundle) -> Unit) -> Unit): Bundle {
         val done = CountDownLatch(1)
         val answer = AtomicReference<Bundle>(null)
         fun reply(bundle: Bundle) {
@@ -172,9 +178,9 @@ class KakoAutomationProvider : ContentProvider() {
         }
         Handler(Looper.getMainLooper()).post {
             // An exception here would end the browser, not reach the caller.
-            runCatching { askPage(::reply) }.onFailure { reply(fail("ERROR:${describeChain(it)}")) }
+            runCatching { ask(::reply) }.onFailure { reply(fail("ERROR:${describeChain(it)}")) }
         }
-        if (!done.await(SCREEN_STATE_TIMEOUT_MS, TimeUnit.MILLISECONDS)) return fail("ERROR:timeout")
+        if (!done.await(timeoutMs, TimeUnit.MILLISECONDS)) return fail("ERROR:timeout")
         return answer.get()
     }
 
@@ -211,6 +217,89 @@ class KakoAutomationProvider : ContentProvider() {
                             putString(KEY_VIEW, "${area.left},${area.top},${area.right},${area.bottom}")
                             putString(KEY_WORDS, KakoScreenView.onScreen(area, answer).toString())
                             putString(KEY_DEBUG, debug.toString())
+                        }
+                    }.getOrElse { fail("ERROR:${describeChain(it)}") },
+                )
+            },
+            onException = { reply(fail("ERROR:${describeChain(it)}")) },
+        )
+    }
+
+    /**
+     * Fork (白い熊 火狐, trial): the whole page on the screen as one JPEG, written into the
+     * caller's descriptor. The engine draws it strip by strip into a file of this app's cache,
+     * which is copied from there and deleted. The caller waits, for a long page many seconds, so
+     * it must not ask on its main thread. A private tab answers `private` and writes nothing.
+     *
+     * With a second descriptor, [KEY_WORDS_FD], the words of the picture come too, as the JSON of
+     * `words` in `screen_state` but with places in the pixels of the file written. Words that
+     * cannot be read or handed over cost the caller the words only, never the picture.
+     */
+    private fun pagePicture(ctx: Context, extras: Bundle?): Bundle {
+        val fd = extras?.let { BundleCompat.getParcelable(it, KEY_FD, ParcelFileDescriptor::class.java) }
+            ?: return fail("ERROR:no descriptor")
+        if (!drawing.compareAndSet(false, true)) return fail("ERROR:busy")
+        val wordsFd = BundleCompat.getParcelable(extras, KEY_WORDS_FD, ParcelFileDescriptor::class.java)
+        val file = File(ctx.cacheDir, PAGE_PICTURE_FILE)
+        val words = File(ctx.cacheDir, PAGE_WORDS_FILE)
+        try {
+            val answer = onMain(PAGE_PICTURE_TIMEOUT_MS + PAGE_PICTURE_GRACE_MS) { reply ->
+                drawPage(file, words.takeIf { wordsFd != null }, extras, reply)
+            }
+            if (answer.containsKey(KEY_WIDTH)) {
+                copy(file, fd)
+                if (wordsFd != null && answer.getInt(KEY_WORDS, -1) >= 0) {
+                    runCatching { copy(words, wordsFd) }.onFailure { answer.putInt(KEY_WORDS, -1) }
+                }
+            }
+            return answer
+        } finally {
+            file.delete()
+            words.delete()
+            drawing.set(false)
+        }
+    }
+
+    private fun copy(file: File, fd: ParcelFileDescriptor) {
+        ParcelFileDescriptor.AutoCloseOutputStream(fd.dup()).use { out ->
+            file.inputStream().use { it.copyTo(out) }
+        }
+    }
+
+    @MainThread
+    private fun drawPage(file: File, words: File?, extras: Bundle, reply: (Bundle) -> Unit) {
+        val tab = KakoScreenView.session()
+        val area = KakoScreenView.visibleArea()
+        val surface = KakoScreenView.surface()
+        if (tab == null || area == null || surface == null) {
+            return reply(fail("ERROR:no page on the screen"))
+        }
+        if (tab.content.private) return reply(ok("OK").apply { putBoolean(KEY_PRIVATE, true) })
+        val engine = tab.engineState.engineSession as? GeckoEngineSession
+            ?: return reply(fail("ERROR:no page"))
+        engine.writePagePicture(
+            path = file.path,
+            wordsPath = words?.path,
+            from = extras.getInt(KEY_FROM),
+            loadLazy = extras.getBoolean(KEY_LOAD_LAZY),
+            budgetMs = PAGE_PICTURE_TIMEOUT_MS.toInt(),
+            onResult = { json ->
+                reply(
+                    runCatching {
+                        val picture = JSONObject(json)
+                        val view = KakoScreenView.inPicture(area, surface, picture)
+                        ok("OK").apply {
+                            putBoolean(KEY_PRIVATE, false)
+                            putString(KEY_URL, tab.content.url)
+                            putString(KEY_TITLE, tab.content.title)
+                            putInt(KEY_WIDTH, picture.getInt("width"))
+                            putInt(KEY_HEIGHT, picture.getInt("height"))
+                            putInt(KEY_NEXT, picture.getInt("next"))
+                            putInt(KEY_LAZY_MISSING, picture.getInt("lazyMissing"))
+                            putBoolean(KEY_CHANGED, picture.getBoolean("changed"))
+                            putString(KEY_VIEW, "${view.left},${view.top},${view.right},${view.bottom}")
+                            if (words != null) putInt(KEY_WORDS, picture.getInt("words"))
+                            putString(KEY_DEBUG, json)
                         }
                     }.getOrElse { fail("ERROR:${describeChain(it)}") },
                 )
@@ -269,6 +358,32 @@ class KakoAutomationProvider : ContentProvider() {
         const val METHOD_IMPORT = "import"
         const val METHOD_CANCEL = "cancel"
         const val METHOD_SCREEN_STATE = "screen_state"
+        const val METHOD_PAGE_PICTURE = "page_picture"
+
+        /** How long the engine may draw, and how much longer the caller waits for its answer. */
+        const val PAGE_PICTURE_TIMEOUT_MS = 60_000L
+        const val PAGE_PICTURE_GRACE_MS = 5_000L
+        private const val PAGE_PICTURE_FILE = "kako_page_picture.jpg"
+        private const val PAGE_WORDS_FILE = "kako_page_words.json"
+        private val drawing = AtomicBoolean(false)
+
+        /** In: the first row wanted, in picture pixels; the `next` of the answer before. */
+        const val KEY_FROM = "from"
+
+        /** In, optional: where the words of the picture go. Out, [KEY_WORDS]: how many, or -1. */
+        const val KEY_WORDS_FD = "words_fd"
+
+        /** In: load the images first that wait for scrolling. */
+        const val KEY_LOAD_LAZY = "load_lazy"
+        const val KEY_WIDTH = "width"
+        const val KEY_HEIGHT = "height"
+
+        /** The first row missing at the end of the page, 0 when the picture is complete. */
+        const val KEY_NEXT = "next"
+        const val KEY_LAZY_MISSING = "lazy_missing"
+
+        /** The page changed its size while it was drawn, so strips may not fit together. */
+        const val KEY_CHANGED = "changed"
 
         /** How long a caller waits for the page's answer to `screen_state`. */
         const val SCREEN_STATE_TIMEOUT_MS = 1000L
@@ -283,7 +398,10 @@ class KakoAutomationProvider : ContentProvider() {
         /** For the trial only: the numbers the places were made from, as JSON. */
         const val KEY_DEBUG = "debug"
 
-        /** The uncovered part of the page, `left,top,right,bottom` in screen pixels. */
+        /**
+         * The uncovered part of the page, `left,top,right,bottom`: in screen pixels for
+         * `screen_state`, in those of the whole page's picture for `page_picture`.
+         */
         const val KEY_VIEW = "view"
 
         const val KEY_RESULT = "result"

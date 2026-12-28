@@ -377,6 +377,7 @@ export class GeckoViewStartup {
           ged: [
             "GeckoView:PageExtractor:GetTextContent",
             "GeckoView:PageExtractor:GetScreenState",
+            "GeckoView:PageExtractor:WritePagePicture",
           ],
         });
 

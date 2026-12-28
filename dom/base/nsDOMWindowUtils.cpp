@@ -4833,3 +4833,32 @@ nsDOMWindowUtils::SetMicroTaskLevel(uint32_t aLevel) {
   ccjs->SetMicroTaskLevel(aLevel);
   return NS_OK;
 }
+
+NS_IMETHODIMP
+nsDOMWindowUtils::EnterPageTop() {
+  NS_ENSURE_TRUE(mPositionBeforePageTop.isNothing(), NS_ERROR_IN_PROGRESS);
+  RefPtr<Document> doc = GetDocument();
+  NS_ENSURE_STATE(doc);
+  doc->FlushPendingNotifications(FlushType::Layout);
+  PresShell* presShell = GetPresShell();
+  NS_ENSURE_STATE(presShell);
+  if (ScrollContainerFrame* sf = presShell->GetRootScrollContainerFrame()) {
+    mPositionBeforePageTop.emplace(
+        sf->PlaceScrolledFrameTemporarily(nsPoint()));
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDOMWindowUtils::LeavePageTop() {
+  Maybe<nsPoint> position = std::move(mPositionBeforePageTop);
+  mPositionBeforePageTop.reset();
+  PresShell* presShell = GetPresShell();
+  if (!position || !presShell) {
+    return NS_OK;
+  }
+  if (ScrollContainerFrame* sf = presShell->GetRootScrollContainerFrame()) {
+    sf->PlaceScrolledFrameTemporarily(*position);
+  }
+  return NS_OK;
+}

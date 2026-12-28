@@ -2238,6 +2238,16 @@ interface nsIDOMWindowUtils : nsISupports {
   // Get/Set microtask level. If you don't know how microtasks work both in the
   // specification and Gecko, please don't use this.
   attribute unsigned long microTaskLevel;
+
+  /**
+   * Fork (kako): between the two calls the page is laid out as if it were
+   * scrolled to its top, position:fixed and position:sticky included, so that
+   * places measured are those in a picture that drawSnapshot draws with
+   * resetScrollPosition. The page is told nothing and is not painted so.
+   * leavePageTop must follow in a finally clause of the same task.
+   */
+  void enterPageTop();
+  void leavePageTop();
 };
 
 /**

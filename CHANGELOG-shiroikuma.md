@@ -18,6 +18,9 @@ version, what upstream brings under “Upstream Firefox”.
   (both products): a late advertisement above it no longer pushes it off the screen. The first
   touch, scroll, click or key ends this, as do 15 seconds after the end of the load. A scroll
   made while the page still loads is no longer undone at the end of the load.
+- **Automation: `page_picture`** (Android, trial): 自由作業盤 can ask for the whole page as one
+  JPEG, drawn by the browser itself without scrolling, and for the words in it with their places.
+  A private tab answers only that it is private.
 
 ## 162.0.2+000 — 2026-12-23
 
