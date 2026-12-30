@@ -9,6 +9,7 @@ const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   GeckoViewUtils: "resource://gre/modules/GeckoViewUtils.sys.mjs",
   E10SUtils: "resource://gre/modules/E10SUtils.sys.mjs",
+  KakoSiteZoom: "resource://gre/modules/KakoSiteZoom.sys.mjs",
   LoadURIDelegate: "resource://gre/modules/LoadURIDelegate.sys.mjs",
   TranslationsParent: "resource://gre/actors/TranslationsParent.sys.mjs",
 });
@@ -702,6 +703,11 @@ export class GeckoViewNavigation extends GeckoViewModule {
 
     if (ignore) {
       return;
+    }
+
+    // Fork: the zoom of the site the tab is at now.
+    if (aWebProgress.isTopLevel) {
+      lazy.KakoSiteZoom.apply(this.browser, aLocationURI);
     }
 
     const { contentPrincipal } = this.browser;

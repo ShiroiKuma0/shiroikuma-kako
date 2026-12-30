@@ -159,6 +159,21 @@
     <string name="preferences_kako_ignore_restricted_domains">Run extensions on restricted sites</string>
     <string name="preferences_kako_ignore_restricted_domains_summary">Lets extensions work on addons.mozilla.org, support.mozilla.org and the account and sync servers as they do on any other site.</string>
 
+    <!-- The zoom of each site — the bar, the menu row and the list. -->
+    <string name="kako_subgroup_zoom">Zoom</string>
+    <string name="kako_zoom_menu_row">Site zoom</string>
+    <string name="kako_zoom_percent">%1$d%%</string>
+    <string name="kako_zoom_smaller">Smaller</string>
+    <string name="kako_zoom_larger">Larger</string>
+    <string name="kako_zoom_reset">Reset</string>
+    <string name="kako_zoom_close">Close</string>
+    <string name="kako_zoom_sites_row">Sites with their own zoom</string>
+    <string name="kako_zoom_sites_desc">The zoom of a site is set in the main menu, under “Site zoom”, and kept for that site. All other sites stay as they are.</string>
+    <string name="kako_zoom_sites_none">None</string>
+    <string name="kako_zoom_sites_empty">No site has a zoom of its own.</string>
+    <string name="kako_zoom_sites_reset_all">Reset all</string>
+    <string name="kako_zoom_sites_reset_all_message">Every site is shown at 100% again.</string>
+
     <!-- WireGuard tabs — the two pages of the tab manager and the profile they use. -->
     <string name="kako_subgroup_wireguard">WireGuard tabs</string>
     <string name="kako_wg_profile_row">WireGuard profile</string>

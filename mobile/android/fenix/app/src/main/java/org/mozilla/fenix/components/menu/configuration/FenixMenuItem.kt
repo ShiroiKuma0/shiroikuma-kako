@@ -37,6 +37,9 @@ sealed interface FenixMenuItem {
     /** Fork: 白い熊 火狐. The WireGuard tunnel of the current tab, and the choice of another. */
     data object KakoWireGuard : FenixMenuItem
 
+    /** Fork: 白い熊 火狐. The zoom of the current site, and the bar that changes it. */
+    data object KakoZoom : FenixMenuItem
+
     /**
      * A menu item expanding to show more general menu items related to the current webpage. *
      *

@@ -429,6 +429,8 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
         }
         // Fork: a WireGuard tab that begins to load asks kojiki to turn its profile on.
         org.mozilla.fenix.kako.KakoWgTabs.watchLoads(this)
+        // Fork: the zoom of each site is handed to the engine at every start.
+        org.mozilla.fenix.kako.KakoSiteZoom.start(this)
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : androidx.lifecycle.DefaultLifecycleObserver {
                 override fun onStart(owner: androidx.lifecycle.LifecycleOwner) {

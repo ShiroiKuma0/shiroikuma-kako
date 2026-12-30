@@ -171,6 +171,13 @@ class MenuItemProvidersFactory(
                     requestDesktopSite = useCases.sessionUseCases.requestDesktopSite,
                     scope = menuViewScope,
                 )
+            // Fork: 白い熊 火狐 -- the zoom of this site.
+            FenixMenuItem.KakoZoom ->
+                KakoZoomMenuItemProvider(
+                    context = context,
+                    browserStore = browserStore,
+                    target = target,
+                )
             // Fork: 白い熊 火狐 -- the WireGuard tunnel of this tab.
             FenixMenuItem.KakoWireGuard ->
                 KakoWgMenuItemProvider(

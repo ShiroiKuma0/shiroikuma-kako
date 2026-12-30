@@ -7,6 +7,17 @@ adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top
 release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
 version, what upstream brings under “Upstream Firefox”.
 
+## Unreleased
+
+### 白い熊 火狐
+
+- **A zoom per site** (Android), as the desktop has it: the page is laid out anew at the chosen
+  size, the browser remembers it for that site, and all other sites stay as they are. “Site zoom”
+  in the main menu shows the present value and opens a bar with −, + and Reset, under which the
+  page can be scrolled. The UI settings list every site with a zoom of its own, under “Tabs”. The
+  backup carries the values. A private tab uses them, and what is changed in one is forgotten with
+  the last private tab. Deleting “Site permissions” deletes them.
+
 ## 162.0.2+010 — 2026-12-30
 
 ### 白い熊 火狐

@@ -1057,6 +1057,30 @@ the caller's descriptor. In: `fd`, `from` (first row, for a page longer than one
 - Test: `tools/kako/tests/test_kako_page_picture.py`; with `KAKO_PAGE`, `KAKO_SHOTS` and
   `--allow-nonlocal-connections` it draws a real page.
 
+## A zoom per site (Android, 162.0.2+011, 2026-12-30)
+
+Real page zoom with reflow, `BrowsingContext.fullZoom`, as on the desktop (白い熊, 2026-12-30).
+
+- **The app keeps the values, the engine applies them.** `KakoSiteZoom.kt`: percent per exact host
+  in `shared_prefs/kako_site_zoom`, which the backup sweeps up by itself; 100 % has no entry. All of
+  them go to the engine as one preference on the DEFAULT branch, `kako.zoom.sites`.
+  `KakoSiteZoom.sys.mjs` gives a tab its zoom from `GeckoViewNavigation.onLocationChange`, and every
+  open tab when the preference changes. An adoption that loses that call shows as a zoom that works
+  when set and is gone on the next page.
+- **A private tab uses the stored values; what is changed in one stays in memory** and goes with the
+  last private tab.
+- **100 % always**: the PDF viewer, a picture or video in a tab of its own, everything not http(s).
+- **The global font size is a full zoom too** (`LookAndFeel::SystemZoomSettings`), so the two
+  multiply. The percent shown is the site's own part.
+- **The host is compared as the engine writes it** (ASCII, lower case); the app's addresses are
+  written for reading, hence `KakoSiteZoom.hostOf`.
+- **`KakoZoomBar`** is a dialog window that lets touches through to the page; it ends with the tab,
+  with a site that has no zoom, and with any other screen of the app. Menu row
+  `KakoZoomMenuItemProvider`; list in the UI settings, section "Tabs". Not in a custom tab's menu.
+- A page with a fixed-width viewport tag does not reflow, it is only magnified.
+- Test: `tools/kako/tests/test_kako_site_zoom.py` (engine side only). Upstream's wish for the same
+  is bug 1547181; when it lands, take upstream's and drop this.
+
 ## Bottom sheets and EMUI's dialog observer (Android, 162.0+004, 2026-12-11)
 
 - **EMUI's `android.app.Dialog` is not stock**: it registers a `ContentObserver` of

@@ -396,6 +396,10 @@ export class GeckoViewStartup {
         ChromeUtils.importESModule(
           "resource://gre/modules/KakoWgProxy.sys.mjs"
         ).KakoWgProxy.init();
+        // Fork: the zoom of each site.
+        ChromeUtils.importESModule(
+          "resource://gre/modules/KakoSiteZoom.sys.mjs"
+        ).KakoSiteZoom.init();
 
         GeckoViewUtils.addLazyGetter(this, "GeckoViewRemoteDebugger", {
           module: "resource://gre/modules/GeckoViewRemoteDebugger.sys.mjs",

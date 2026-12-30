@@ -39,6 +39,7 @@ EXTRA_JS_MODULES += [
     "GeckoViewUtils.sys.mjs",
     "GeckoViewWebExtension.sys.mjs",
     "KakoPagePicture.sys.mjs",
+    "KakoSiteZoom.sys.mjs",
     "KakoWgProxy.sys.mjs",
     "LoadURIDelegate.sys.mjs",
     "MediaUtils.sys.mjs",

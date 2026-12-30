@@ -386,7 +386,10 @@ class KakoUiSettingsFragment : Fragment() {
             }
             KakoPageSection.MENU,
             KakoPageSection.TABS -> {
-                if (section == KakoPageSection.TABS) addWireGuardRows()
+                if (section == KakoPageSection.TABS) {
+                    addZoomRow()
+                    addWireGuardRows()
+                }
                 addSubgroupHeader(getString(R.string.kako_subgroup_colors))
                 addRoleRows(section, level = 2)
                 addDimenRows(section)
@@ -663,6 +666,24 @@ class KakoUiSettingsFragment : Fragment() {
      * The WireGuard profile the two WireGuard pages of the tab manager open their tabs with.
      * A name, set once; only the name is stored.
      */
+    /** The sites that have a zoom of their own, and the list in which they are changed. */
+    private fun addZoomRow() {
+        addSubgroupHeader(getString(R.string.kako_subgroup_zoom))
+        fun shown(): String =
+            KakoSiteZoom.sites().size.let { if (it == 0) getString(R.string.kako_zoom_sites_none) else "$it" }
+        lateinit var value: TextView
+        value = addValueRow(
+            label = getString(R.string.kako_zoom_sites_row),
+            value = shown(),
+            iconRes = iconsR.drawable.mozac_ic_text_size_24,
+            role = ForkIconRole.VIEW,
+            description = getString(R.string.kako_zoom_sites_desc),
+            level = 2,
+        ) {
+            KakoZoomBar.showSites(requireContext()) { if (isAdded) value.text = shown() }
+        }
+    }
+
     private fun addWireGuardRows() {
         val context = requireContext()
         addSubgroupHeader(getString(R.string.kako_subgroup_wireguard))

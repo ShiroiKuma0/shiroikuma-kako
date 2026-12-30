@@ -152,6 +152,21 @@
     <string name="preferences_kako_ignore_restricted_domains">制限されたサイトで拡張機能を実行する</string>
     <string name="preferences_kako_ignore_restricted_domains_summary">addons.mozilla.org、support.mozilla.org、アカウントと同期のサーバーでも、他のサイトと同じように拡張機能が動作するようにします。</string>
 
+    <!-- The zoom of each site — the bar, the menu row and the list. -->
+    <string name="kako_subgroup_zoom">拡大率</string>
+    <string name="kako_zoom_menu_row">サイトの拡大率</string>
+    <string name="kako_zoom_percent">%1$d%%</string>
+    <string name="kako_zoom_smaller">縮小</string>
+    <string name="kako_zoom_larger">拡大</string>
+    <string name="kako_zoom_reset">元に戻す</string>
+    <string name="kako_zoom_close">閉じる</string>
+    <string name="kako_zoom_sites_row">拡大率を変えたサイト</string>
+    <string name="kako_zoom_sites_desc">サイトの拡大率は、メインメニューの「サイトの拡大率」で変更し、サイトごとに保存されます。ほかのサイトには影響しません。</string>
+    <string name="kako_zoom_sites_none">なし</string>
+    <string name="kako_zoom_sites_empty">拡大率を変えたサイトはありません。</string>
+    <string name="kako_zoom_sites_reset_all">すべて元に戻す</string>
+    <string name="kako_zoom_sites_reset_all_message">すべてのサイトの表示を100%に戻します。</string>
+
     <!-- WireGuard tabs — the two pages of the tab manager and the profile they use. -->
     <string name="kako_subgroup_wireguard">WireGuardタブ</string>
     <string name="kako_wg_profile_row">WireGuardプロファイル</string>

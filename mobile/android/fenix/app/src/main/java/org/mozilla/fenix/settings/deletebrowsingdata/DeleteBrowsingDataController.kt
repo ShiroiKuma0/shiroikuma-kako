@@ -171,6 +171,8 @@ class DefaultDeleteBrowsingDataController(
     override suspend fun deleteSitePermissions() {
         withContext(coroutineContext) {
             engine.clearData(Engine.BrowsingData.select(Engine.BrowsingData.ALL_SITE_SETTINGS))
+            // Fork: the zoom of a site is one of its settings.
+            org.mozilla.fenix.kako.KakoSiteZoom.clear()
         }
         dataStorage.permissions.deleteAllSitePermissions()
     }
