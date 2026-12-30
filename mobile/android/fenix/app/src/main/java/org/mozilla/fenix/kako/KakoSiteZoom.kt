@@ -31,8 +31,9 @@ import java.net.IDN
 object KakoSiteZoom {
     const val NORMAL = 100
 
-    /** The steps of the desktop (`toolkit.zoomManager.zoomValues`), up to the 400 % Android allows. */
-    private val STEPS = listOf(30, 50, 67, 80, 90, 100, 110, 120, 133, 150, 170, 200, 240, 300, 400)
+    /** Any whole percent between these can be set; the engine takes 20 to 400 on Android. */
+    const val MIN = 30
+    const val MAX = 400
 
     private const val TAG = "KakoSiteZoom"
     private const val STORE = "kako_site_zoom"
@@ -82,10 +83,6 @@ object KakoSiteZoom {
         }
         hand()
     }
-
-    /** The next step up or down from [percent], or [percent] itself at the end. */
-    fun step(percent: Int, up: Boolean): Int =
-        (if (up) STEPS.firstOrNull { it > percent } else STEPS.lastOrNull { it < percent }) ?: percent
 
     /** Every site with a stored zoom, by name. */
     fun sites(): List<String> = store()?.all.orEmpty().filterValues { it is Int }.keys.sorted()

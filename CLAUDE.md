@@ -1074,6 +1074,13 @@ Real page zoom with reflow, `BrowsingContext.fullZoom`, as on the desktop (白�
   multiply. The percent shown is the site's own part.
 - **The host is compared as the engine writes it** (ASCII, lower case); the app's addresses are
   written for reading, hence `KakoSiteZoom.hostOf`.
+- **GeckoView's windows are of the type `navigator:geckoview`** (`geckoview.xhtml`). +011 asked for
+  `navigation:geckoview`, found none, and no open page changed before it was loaded again; the
+  test wrote the same wrong name and passed. It reads the type from the source file now.
+- **Any whole percent, 30 to 400 (162.0.2+013; 白い熊, 2026-12-30)**: `KakoZoomRuler` is dragged
+  under a fixed mark, 6 dp for 1 %, and stands still for 3 % of travel at 100. The buttons move by
+  1 % and repeat while held. During a drag the page is laid out anew every 160 ms at most; when the
+  value rests (a button: 0.8 s after the last touch) the tab is reloaded, by 白い熊's wish.
 - **`KakoZoomBar`** is a dialog window that lets touches through to the page; it ends with the tab,
   with a site that has no zoom, and with any other screen of the app. Menu row
   `KakoZoomMenuItemProvider`; list in the UI settings, section "Tabs". Not in a custom tab's menu.

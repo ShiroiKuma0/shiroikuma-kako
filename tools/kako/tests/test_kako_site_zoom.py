@@ -7,6 +7,7 @@ change of address, as GeckoViewNavigation does. Not covered: the app, its bar an
 import http.server
 import json
 import os
+import re
 import threading
 import time
 
@@ -15,6 +16,10 @@ from marionette_harness import MarionetteTestCase
 ROOT = os.environ.get("KAKO_ZOOM_DIR") or os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "..", "..", "mobile", "shared", "modules", "geckoview")
 )
+# The type of GeckoView's windows, read where it is given: written here as well, a wrong name in
+# the module passed this test and no open page changed on the phone (162.0.2+011).
+with open(os.path.join(ROOT, "..", "..", "chrome", "geckoview", "geckoview.xhtml")) as page:
+    WINDOW_TYPE = re.search(r'windowtype="([^"]+)"', page.read()).group(1)
 PAGES = {
     "/device": '<meta name="viewport" content="width=device-width, initial-scale=1">',
     "/none": "",
@@ -88,7 +93,7 @@ class TestKakoSiteZoom(MarionetteTestCase):
         self.chrome(
             """
             let root = document.documentElement, type = root.getAttribute("windowtype");
-            root.setAttribute("windowtype", "navigation:geckoview");
+            root.setAttribute("windowtype", arguments[1]);
             window.browser = gBrowser.selectedBrowser;
             try {
               Services.prefs.getDefaultBranch("").setStringPref("kako.zoom.sites", arguments[0]);
@@ -97,6 +102,7 @@ class TestKakoSiteZoom(MarionetteTestCase):
               delete window.browser;
             }""",
             value,
+            WINDOW_TYPE,
         )
 
     def go(self, path, host="127.0.0.1"):

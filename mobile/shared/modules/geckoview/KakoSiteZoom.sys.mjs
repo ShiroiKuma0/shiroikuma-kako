@@ -31,7 +31,7 @@ export const KakoSiteZoom = {
     this._read();
     Services.prefs.addObserver(PREF, () => {
       this._read();
-      for (const win of Services.wm.getEnumerator("navigation:geckoview")) {
+      for (const win of Services.wm.getEnumerator("navigator:geckoview")) {
         const browser = win.browser;
         if (browser?.currentURI) {
           this.apply(browser, browser.currentURI);

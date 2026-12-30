@@ -4,14 +4,19 @@
 
 package org.mozilla.fenix.kako
 
+import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.text.TextUtils
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.Window
 import android.view.WindowManager
@@ -45,12 +50,23 @@ object KakoZoomBar {
         var shown = page(store.state) ?: return
         val dialog = Dialog(activity)
         val name = note(activity, KakoSiteZoom.readable(shown.first))
+        fun percent() = KakoSiteZoom.percent(shown.first, shown.second)
+        // What the page was last loaded with. It is loaded again when the value comes to rest at
+        // another one, for pages whose scripts measure only while they load (白い熊, 2026-12-30).
+        var loadedWith = percent()
         val controls = Controls(
             activity,
-            get = { KakoSiteZoom.percent(shown.first, shown.second) },
+            withRuler = true,
+            get = ::percent,
             set = { KakoSiteZoom.set(shown.first, it, shown.second) },
+            settled = {
+                if (percent() != loadedWith && page(store.state) == shown) {
+                    loadedWith = percent()
+                    activity.components.useCases.sessionUseCases.reload(tabId)
+                }
+            },
         )
-        controls.view.addView(
+        controls.line.addView(
             pill(activity, "✕", R.string.kako_zoom_close, square = true) { dialog.dismiss() },
             gap(activity),
         )
@@ -86,7 +102,10 @@ object KakoZoomBar {
             when {
                 now == null -> dialog.dismiss()
                 now != shown -> {
+                    // A value still on its way belongs to the site it was chosen for.
+                    controls.flush()
                     shown = now
+                    loadedWith = percent()
                     name.text = KakoSiteZoom.readable(now.first)
                     controls.refresh()
                 }
@@ -103,6 +122,7 @@ object KakoZoomBar {
             override fun onViewDetachedFromWindow(v: View) = dialog.dismiss()
         }
         dialog.setOnDismissListener {
+            controls.rest()
             watching.unsubscribe()
             navigation.removeOnDestinationChangedListener(leaving)
             activity.window.decorView.removeOnAttachStateChangeListener(closing)
@@ -127,8 +147,10 @@ object KakoZoomBar {
             list.addView(
                 Controls(
                     context,
+                    withRuler = false,
                     get = { KakoSiteZoom.percent(host, private = false) },
                     set = { KakoSiteZoom.set(host, it, private = false) },
+                    settled = {},
                 ).view,
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -161,13 +183,31 @@ object KakoZoomBar {
             .show()
     }
 
-    /** −, the value, + and Reset, in one line. */
-    private class Controls(context: Context, private val get: () -> Int, private val set: (Int) -> Unit) {
-        private val smaller = pill(context, "−", R.string.kako_zoom_smaller, square = true) { move(up = false) }
-        private val larger = pill(context, "+", R.string.kako_zoom_larger, square = true) { move(up = true) }
+    /**
+     * −, the value, + and Reset, in one line, and under them the ruler where there is one.
+     *
+     * The value on the bar follows the finger at once. [set] lays the page out anew, so during a drag
+     * or a held button it is called a few times a second only. [settled] is called when the value has
+     * come to rest: at the end of a drag, and a moment after the last touch of a button.
+     */
+    private class Controls(
+        context: Context,
+        withRuler: Boolean,
+        private val get: () -> Int,
+        private val set: (Int) -> Unit,
+        private val settled: () -> Unit,
+    ) {
+        private val main = Handler(Looper.getMainLooper())
+        private var percent = get()
+        private var waiting = false
+        private var lastSet = 0L
+        private val setNow = Runnable { flush() }
+        private val settle = Runnable { rest() }
+
+        private val smaller = pill(context, "−", R.string.kako_zoom_smaller, square = true) { tap(percent - 1) }
+        private val larger = pill(context, "+", R.string.kako_zoom_larger, square = true) { tap(percent + 1) }
         private val reset = pill(context, context.getString(R.string.kako_zoom_reset), null) {
-            set(KakoSiteZoom.NORMAL)
-            refresh()
+            tap(KakoSiteZoom.NORMAL)
         }
         private val value = TextView(context).apply {
             gravity = Gravity.CENTER
@@ -176,8 +216,21 @@ object KakoZoomBar {
             setTextColor(KakoTheme.color(context, KakoSlot.DIALOG_TEXT))
             minWidth = context.kakoDp(VALUE_WIDTH_DP)
         }
+        private val ruler = if (withRuler) {
+            KakoZoomRuler(
+                context,
+                onMove = {
+                    main.removeCallbacks(settle)
+                    move(it)
+                },
+                onRest = ::rest,
+            )
+        } else {
+            null
+        }
 
-        val view = LinearLayout(context).apply {
+        /** The line of the buttons. */
+        val line = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(smaller)
@@ -186,20 +239,112 @@ object KakoZoomBar {
             addView(reset, gap(context))
         }
 
+        val view = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(line)
+            ruler?.let {
+                addView(
+                    it,
+                    LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                    ).apply { topMargin = context.kakoDp(PILL_GAP_DP) },
+                )
+            }
+        }
+
         init {
+            holdToRepeat(smaller, -1)
+            holdToRepeat(larger, 1)
             refresh()
         }
 
-        private fun move(up: Boolean) {
-            set(KakoSiteZoom.step(get(), up))
-            refresh()
-        }
-
+        /** Takes the value from the store again: the tab is at another site. */
         fun refresh() {
-            val percent = get()
+            main.removeCallbacks(settle)
+            percent = get()
+            show()
+            ruler?.show(percent)
+        }
+
+        /** Hands over a value that is still waiting for its turn. */
+        fun flush() {
+            main.removeCallbacks(setNow)
+            if (!waiting) return
+            waiting = false
+            lastSet = SystemClock.uptimeMillis()
+            set(percent)
+        }
+
+        /** The value has come to rest. Also the end of the bar. */
+        fun rest() {
+            main.removeCallbacks(settle)
+            flush()
+            settled()
+        }
+
+        private fun move(to: Int): Boolean {
+            val next = to.coerceIn(KakoSiteZoom.MIN, KakoSiteZoom.MAX)
+            if (next == percent) return false
+            percent = next
+            show()
+            if (!waiting) {
+                waiting = true
+                val since = SystemClock.uptimeMillis() - lastSet
+                main.postDelayed(setNow, (PAGE_EVERY_MS - since).coerceAtLeast(0))
+            }
+            return true
+        }
+
+        private fun tap(to: Int) {
+            if (move(to)) ruler?.show(percent)
+            flush()
+            settleSoon()
+        }
+
+        private fun settleSoon() {
+            main.removeCallbacks(settle)
+            main.postDelayed(settle, REST_AFTER_MS)
+        }
+
+        /** A held button goes on by one percent at a time, slowly at first. */
+        @SuppressLint("ClickableViewAccessibility")
+        private fun holdToRepeat(button: View, by: Int) {
+            var every = 0L
+            val repeat = object : Runnable {
+                override fun run() {
+                    main.removeCallbacks(settle)
+                    if (button.isAttachedToWindow && move(percent + by)) {
+                        ruler?.show(percent)
+                        every = (every * REPEAT_FASTER).toLong().coerceAtLeast(REPEAT_FASTEST_MS)
+                        main.postDelayed(this, every)
+                    } else {
+                        // At the end of the range the button is off, and hears no more of the finger.
+                        settleSoon()
+                    }
+                }
+            }
+            button.setOnLongClickListener {
+                every = REPEAT_FIRST_MS
+                repeat.run()
+                true
+            }
+            button.setOnTouchListener { _, event ->
+                val ends = event.actionMasked == MotionEvent.ACTION_UP ||
+                    event.actionMasked == MotionEvent.ACTION_CANCEL
+                if (ends && every > 0) {
+                    every = 0
+                    main.removeCallbacks(repeat)
+                    settleSoon()
+                }
+                false
+            }
+        }
+
+        private fun show() {
             value.text = value.context.getString(R.string.kako_zoom_percent, percent)
-            enable(smaller, KakoSiteZoom.step(percent, up = false) != percent)
-            enable(larger, KakoSiteZoom.step(percent, up = true) != percent)
+            enable(smaller, percent > KakoSiteZoom.MIN)
+            enable(larger, percent < KakoSiteZoom.MAX)
             enable(reset, percent != KakoSiteZoom.NORMAL)
         }
 
@@ -254,6 +399,11 @@ object KakoZoomBar {
     private const val PILL_WIDTH_DP = 52f
     private const val PILL_PAD_DP = 14f
     private const val PILL_GAP_DP = 8f
+    private const val PAGE_EVERY_MS = 160L
+    private const val REST_AFTER_MS = 800L
+    private const val REPEAT_FIRST_MS = 200L
+    private const val REPEAT_FASTEST_MS = 40L
+    private const val REPEAT_FASTER = 0.88
     private const val VALUE_WIDTH_DP = 68f
     private const val VALUE_TEXT_SP = 18f
     private const val PILL_TEXT_SP = 16f
