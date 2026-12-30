@@ -863,7 +863,9 @@ class BrowserToolbarMiddleware(
         }
 
     private fun Set<SupportedMenuNotifications>.shouldHighlightHomeMenuButton() = any {
-        it !is SupportedMenuNotifications.Summarize &&
+        // Fork: a finished download does not mark the menu button.
+        it !is SupportedMenuNotifications.Downloads &&
+            it !is SupportedMenuNotifications.Summarize &&
             it !is SupportedMenuNotifications.TabGroups &&
             it != SupportedMenuNotifications.OpenInApp
     }

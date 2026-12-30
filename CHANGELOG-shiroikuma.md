@@ -21,6 +21,8 @@ version, what upstream brings under “Upstream Firefox”.
 - **Automation: `page_picture`** (Android, trial): 自由作業盤 can ask for the whole page as one
   JPEG, drawn by the browser itself without scrolling, and for the words in it with their places.
   A private tab answers only that it is private.
+- **No dot on the menu button after a download** (Android). The “Downloads” row inside the menu
+  still shows it until the downloads are opened.
 
 ## 162.0.2+000 — 2026-12-23
 

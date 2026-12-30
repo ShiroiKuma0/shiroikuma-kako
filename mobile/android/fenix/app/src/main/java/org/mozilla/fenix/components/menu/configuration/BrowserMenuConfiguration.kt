@@ -233,11 +233,15 @@ object BrowserMenuConfiguration {
     /**
      * Whether any of [notifications] needs the user's attention on an item shown in the browser menu, so the menu
      * button should be highlighted.
+     *
+     * Fork: a finished download never marks the menu button; only the "Downloads" row inside the menu shows it.
      */
     fun hasNotificationToShow(
         notifications: Collection<SupportedMenuNotifications>,
         customizationInfo: CustomizedMenuInfo?,
-    ): Boolean = notifications.any { isShown(it, customizationInfo) }
+    ): Boolean = notifications.any {
+        it !is SupportedMenuNotifications.Downloads && isShown(it, customizationInfo)
+    }
 
     private fun isShown(notification: SupportedMenuNotifications, customizationInfo: CustomizedMenuInfo?): Boolean {
         val item = notification.menuItem ?: return false

@@ -315,7 +315,7 @@ class BrowserMenuConfigurationTest {
         assertFalse(
             BrowserMenuConfiguration.hasNotificationToShow(listOf(SupportedMenuNotifications.NotDefaultBrowser), null)
         )
-        assertTrue(BrowserMenuConfiguration.hasNotificationToShow(listOf(SupportedMenuNotifications.Downloads), null))
+        assertFalse(BrowserMenuConfiguration.hasNotificationToShow(listOf(SupportedMenuNotifications.Downloads), null))
         assertTrue(BrowserMenuConfiguration.hasNotificationToShow(listOf(SupportedMenuNotifications.OpenInApp), null))
         assertTrue(BrowserMenuConfiguration.hasNotificationToShow(listOf(SupportedMenuNotifications.Summarize), null))
         assertTrue(
