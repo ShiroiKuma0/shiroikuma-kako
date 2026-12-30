@@ -10,7 +10,7 @@ A fork of [Mozilla Firefox](https://github.com/mozilla-firefox/firefox) (release
 
 Installs **side-by-side** with stock Firefox/Beta/Nightly: app id `shiroikuma.kako` on Android, package `shiroikuma-kako` with its own `~/.mozilla/kako` profile on the desktop.
 
-**📥 Latest release: [`162.0.2+010`](https://github.com/ShiroiKuma0/shiroikuma-kako/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-kako/releases)
+**📥 Latest release: [`162.0.2+011`](https://github.com/ShiroiKuma0/shiroikuma-kako/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-kako/releases)
 
 </div>
 
@@ -71,6 +71,16 @@ directory as **one row** that is arranged in place, and the **history** itself, 
 first, with "Open all". Tap into the address bar and the page stays: what is typed
 filters the history, the bookmarks and the shortcuts, and nothing is sent anywhere
 until Enter.
+
+---
+
+## 🔎 A zoom for each site
+
+Firefox on the desktop remembers how large you like a site; on Android it cannot. Here it
+does. **Site zoom** in the main menu opens a small bar over the page: −, + and Reset. The
+page is laid out anew at the chosen size rather than merely magnified, the browser keeps it
+for that site, and every other site stays as it is. The UI settings list all sites that have
+a zoom of their own, and the backup carries them.
 
 ---
 

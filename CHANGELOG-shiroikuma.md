@@ -7,7 +7,7 @@ adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top
 release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
 version, what upstream brings under “Upstream Firefox”.
 
-## Unreleased
+## 162.0.2+011 — 2026-12-30
 
 ### 白い熊 火狐
 
@@ -17,6 +17,13 @@ version, what upstream brings under “Upstream Firefox”.
   page can be scrolled. The UI settings list every site with a zoom of its own, under “Tabs”. The
   backup carries the values. A private tab uses them, and what is changed in one is forgotten with
   the last private tab. Deleting “Site permissions” deletes them.
+
+Android only; the desktop package of 162.0.2+010 is the current one.
+
+### Upstream Firefox
+
+Still Firefox 162.0.2; what it brings is under 162.0.2+000 below. Mozilla's notes:
+<https://www.mozilla.org/en-US/firefox/android/162.0.2/releasenotes/>.
 
 ## 162.0.2+010 — 2026-12-30
 
