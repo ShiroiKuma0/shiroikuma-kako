@@ -7,7 +7,7 @@ adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top
 release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
 version, what upstream brings under “Upstream Firefox”.
 
-## Unreleased
+## 162.0.2+010 — 2026-12-30
 
 ### 白い熊 火狐
 
@@ -23,6 +23,11 @@ version, what upstream brings under “Upstream Firefox”.
   A private tab answers only that it is private.
 - **No dot on the menu button after a download** (Android). The “Downloads” row inside the menu
   still shows it until the downloads are opened.
+
+### Upstream Firefox
+
+Still Firefox 162.0.2; what it brings is under 162.0.2+000 below. Mozilla's notes:
+<https://www.mozilla.org/en-US/firefox/162.0.2/releasenotes/>.
 
 ## 162.0.2+000 — 2026-12-23
 
