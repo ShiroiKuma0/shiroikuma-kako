@@ -3644,8 +3644,11 @@ void nsExternalHelperAppService::SanitizeFileName(nsAString& aFileName,
   // (except ZWNBSP, which is treated as whitespace) to underscore.
   char16_t* dest = aFileName.BeginWriting();
   // Known-invalid chars that will be replaced by '_'.
+  // Kako: the desktop's list on every platform. FILE_ILLEGAL_CHARACTERS adds
+  // ";,+=[]" on Android, which its file systems take without trouble; the
+  // shared define stays as it is, because it also names storage directories.
   const auto kInvalidChars =
-      u"" KNOWN_PATH_SEPARATORS FILE_ILLEGAL_CHARACTERS "%"_ns;
+      u"" KNOWN_PATH_SEPARATORS CONTROL_CHARACTERS "/:*?\"<>|" "%"_ns;
   // True if the last character seen was whitespace.
   bool lastWasWhitespace = false;
   // Accumulator for all bits seen in characters; this gives us a trivial way

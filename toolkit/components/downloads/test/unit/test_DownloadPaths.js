@@ -34,7 +34,7 @@ add_task(async function test_sanitize() {
   // Platform-dependent conversion of special characters to spaces.
   const kSpecialChars = 'A:*?|""<<>>;,+=[]B][=+,;>><<""|?*:C';
   if (AppConstants.platform == "android") {
-    testSanitize(kSpecialChars, "A________________B________________C");
+    testSanitize(kSpecialChars, "A__________;,+=[]B][=+,;__________C");
     testSanitize(" :: Website :: ", "__ Website __");
     testSanitize("* Website!", "_ Website!");
     testSanitize("Website | Page!", "Website _ Page!");

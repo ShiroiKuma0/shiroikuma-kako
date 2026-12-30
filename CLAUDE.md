@@ -1081,6 +1081,14 @@ Real page zoom with reflow, `BrowsingContext.fullZoom`, as on the desktop (ÁôΩ„Å
 - Test: `tools/kako/tests/test_kako_site_zoom.py` (engine side only). Upstream's wish for the same
   is bug 1547181; when it lands, take upstream's and drop this.
 
+## Download file names (Android, 162.0.2+012, 2026-12-30)
+
+`nsExternalHelperAppService::SanitizeFileName` uses the desktop's list of forbidden characters on
+Android too: upstream's Android list also replaces `;,+=[]` with `_`. Both ways of saving go through
+it (a link's `download` attribute, and the extensions' `downloads.download`). The shared define
+`OS_FILE_ILLEGAL_CHARACTERS` in `nsCRTGlue.h` is left alone: quota storage names its directories
+with it.
+
 ## Bottom sheets and EMUI's dialog observer (Android, 162.0+004, 2026-12-11)
 
 - **EMUI's `android.app.Dialog` is not stock**: it registers a `ContentObserver` of
