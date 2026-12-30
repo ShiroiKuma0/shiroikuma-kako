@@ -126,19 +126,6 @@ object KakoScreenView {
         )
     }
 
-    /** What the views say of the page and its bars at this moment, for the trial. */
-    @MainThread
-    fun debug(): JSONObject {
-        val layout = latest.get()?.findViewById<ViewGroup>(R.id.browserLayout)
-        val children = JSONArray()
-        layout?.children?.filter { it.isShown && it.height > 0 }?.forEach {
-            children.put("${it.javaClass.simpleName} ${onScreen(it).toShortString()} translationY=${it.translationY}")
-        }
-        return JSONObject()
-            .put("surface", surface()?.toShortString())
-            .put("children", children)
-    }
-
     /** Where the surface that Gecko draws the page on is on the screen. */
     @MainThread
     fun surface(): Rect? {

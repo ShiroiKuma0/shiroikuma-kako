@@ -207,7 +207,6 @@ class KakoAutomationProvider : ContentProvider() {
                         // Measured now, not before the question: the bars may be moving.
                         val area = KakoScreenView.visibleArea() ?: error("no page on the screen")
                         val answer = JSONObject(json)
-                        val debug = answer.getJSONObject("debug").put("app", KakoScreenView.debug())
                         ok("OK").apply {
                             putString(KEY_KIND, "page")
                             putString(KEY_URL, tab.content.url)
@@ -216,7 +215,6 @@ class KakoAutomationProvider : ContentProvider() {
                             putBoolean(KEY_CUSTOM_TAB, tab is CustomTabSessionState)
                             putString(KEY_VIEW, "${area.left},${area.top},${area.right},${area.bottom}")
                             putString(KEY_WORDS, KakoScreenView.onScreen(area, answer).toString())
-                            putString(KEY_DEBUG, debug.toString())
                         }
                     }.getOrElse { fail("ERROR:${describeChain(it)}") },
                 )
@@ -299,7 +297,6 @@ class KakoAutomationProvider : ContentProvider() {
                             putBoolean(KEY_CHANGED, picture.getBoolean("changed"))
                             putString(KEY_VIEW, "${view.left},${view.top},${view.right},${view.bottom}")
                             if (words != null) putInt(KEY_WORDS, picture.getInt("words"))
-                            putString(KEY_DEBUG, json)
                         }
                     }.getOrElse { fail("ERROR:${describeChain(it)}") },
                 )
@@ -394,9 +391,6 @@ class KakoAutomationProvider : ContentProvider() {
         const val KEY_PRIVATE = "private"
         const val KEY_CUSTOM_TAB = "custom_tab"
         const val KEY_WORDS = "words"
-
-        /** For the trial only: the numbers the places were made from, as JSON. */
-        const val KEY_DEBUG = "debug"
 
         /**
          * The uncovered part of the page, `left,top,right,bottom`: in screen pixels for

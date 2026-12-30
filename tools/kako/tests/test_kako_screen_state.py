@@ -71,10 +71,10 @@ class TestKakoScreenState(MarionetteTestCase):
         self.assertNotIn("error", out, out)
         self.assertTrue(out["remoteType"].startswith(("web", "file")), out["remoteType"])
         answer = json.loads(out["words"])
-        out["debug"] = answer["debug"]
         # The actor counts from the corner of the surface; the app knows where that is. Here
-        # nothing slides, so what Gecko believes is right.
-        x, y = answer["debug"]["geckoOrigin"]
+        # it is the corner of the window.
+        at = self.marionette.window_rect
+        x, y = at["x"], at["y"]
         return [[t, l + x, u + y, r + x, b + y, n] for t, l, u, r, b, n in answer["words"]], out
 
     def load(self, html):
@@ -119,9 +119,7 @@ class TestKakoScreenState(MarionetteTestCase):
     def test_places(self):
         self.load(PAGE)
         self.marionette.set_window_rect(x=70, y=50)
-        words, out = self.ask()
-        print("KAKO-DEBUG", out["debug"])
-        self.assertEqual(out["debug"]["geckoOrigin"], [70, 50])
+        words, _ = self.ask()
         by = {w[0]: w for w in words}
         expected = self.marionette.execute_script("""
           let r = document.createRange(), n = document.getElementById("narrow").firstChild;

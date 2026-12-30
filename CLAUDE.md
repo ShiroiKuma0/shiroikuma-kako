@@ -999,8 +999,8 @@ private tab answers `private` alone. The way there: `GeckoEngineSession.getScree
   hidden, and the surface with them: on +004 every word was 119 px too low until the next touch.
   The actor therefore gives places on the surface (`toTopLevelWidgetRect`), and
   `KakoScreenView` adds where the surface really is.
-- `debug` in the answer holds the numbers behind the places; it is for the trial only and goes
-  before a release.
+- The numbers behind the places (`debug` in both answers) were for the trial and are gone since
+  162.0.2+010.
 
 ## The marked sentence stays in view (engine, both products, 162.0.2+006, 2026-12-27)
 
@@ -1030,7 +1030,7 @@ so a slot filled between the two pushes the sentence out of view.
 `KakoAutomationProvider.call("page_picture")`, for 自由作業盤: the page on the screen as one JPEG in
 the caller's descriptor. In: `fd`, `from` (first row, for a page longer than one file),
 `load_lazy`, `words_fd` (optional). Out: `words`, `view`, `width`, `height`, `next` (first row still missing, 0 at the end), `url`,
-`title`, `private`, `lazy_missing`, `changed`, `debug`. The call blocks, up to 65 s.
+`title`, `private`, `lazy_missing`, `changed`. The call blocks, up to 65 s.
 
 - **`KakoPagePicture.sys.mjs`** asks `drawSnapshot` for strips of 1024 rows with
   `resetScrollPosition`: the page is not scrolled and gets no event, and a fixed bar is drawn

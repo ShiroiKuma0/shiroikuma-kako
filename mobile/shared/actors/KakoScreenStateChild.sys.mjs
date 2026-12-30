@@ -135,7 +135,7 @@ export class KakoScreenStateChild extends JSWindowActorChild {
   }
 
   /**
-   * @returns {string} JSON: {words, debug}. `words` is an array of
+   * @returns {string} JSON: {words}. `words` is an array of
    *   [text, left, top, right, bottom, block], in reading order, for the words
    *   of the top document that are at least half visible and not covered by
    *   another element. The app then takes off what its own bars cover.
@@ -246,7 +246,7 @@ export class KakoScreenStateChild extends JSWindowActorChild {
         }
       }
     }
-    return JSON.stringify({ words: out, debug: this.#debug(win) });
+    return JSON.stringify({ words: out });
   }
 
   /**
@@ -485,28 +485,6 @@ export class KakoScreenStateChild extends JSWindowActorChild {
       utils.leavePageTop();
     }
     return JSON.stringify(out);
-  }
-
-  /** The numbers the places were made from, for the trial. */
-  #debug(win) {
-    const v = win.visualViewport;
-    const onScreen = win.windowUtils.toScreenRect(0, 0, 0, 0);
-    const onSurface = win.windowUtils.toTopLevelWidgetRect(0, 0, 0, 0);
-    return {
-      scale: v.scale,
-      offsetLeft: v.offsetLeft,
-      offsetTop: v.offsetTop,
-      pageTop: v.pageTop,
-      width: v.width,
-      height: v.height,
-      innerWidth: win.innerWidth,
-      innerHeight: win.innerHeight,
-      scrollY: win.scrollY,
-      devicePixelRatio: win.devicePixelRatio,
-      mozInnerScreenY: win.mozInnerScreenY,
-      // Where Gecko believes the surface to be on the screen.
-      geckoOrigin: [onScreen.x - onSurface.x, onScreen.y - onSurface.y],
-    };
   }
 
   /** Number of the nearest block-level box of an element, numbered in order of first use. */
