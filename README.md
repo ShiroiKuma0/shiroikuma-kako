@@ -10,7 +10,7 @@ A fork of [Mozilla Firefox](https://github.com/mozilla-firefox/firefox) (release
 
 Installs **side-by-side** with stock Firefox/Beta/Nightly: app id `shiroikuma.kako` on Android, package `shiroikuma-kako` with its own `~/.mozilla/kako` profile on the desktop.
 
-**📥 Latest release: [`162.0.2+011`](https://github.com/ShiroiKuma0/shiroikuma-kako/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-kako/releases)
+**📥 Latest release: [`162.0.2+013`](https://github.com/ShiroiKuma0/shiroikuma-kako/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-kako/releases)
 
 </div>
 
@@ -77,8 +77,9 @@ until Enter.
 ## 🔎 A zoom for each site
 
 Firefox on the desktop remembers how large you like a site; on Android it cannot. Here it
-does. **Site zoom** in the main menu opens a small bar over the page: −, + and Reset. The
-page is laid out anew at the chosen size rather than merely magnified, the browser keeps it
+does. **Site zoom** in the main menu opens a small bar over the page, with a ruler
+to drag to any whole percent from 30 to 400, and −, + and Reset beside it. The page follows
+as you drag. It is laid out anew at the chosen size rather than merely magnified, the browser keeps it
 for that site, and every other site stays as it is. The UI settings list all sites that have
 a zoom of their own, and the backup carries them.
 

@@ -7,6 +7,25 @@ adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top
 release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
 version, what upstream brings under “Upstream Firefox”.
 
+## 162.0.2+013 — 2026-12-30
+
+### 白い熊 火狐
+
+- **Site zoom: any whole percent** (Android), from 30 to 400. The bar has a ruler that is dragged
+  sideways under a fixed mark, with a light catch at 100 %. “−” and “+” change the zoom by 1 %, and
+  go on while they are held.
+- **The open page takes the new zoom at once.** In 162.0.2+011 it kept the old one until
+  it was loaded again. When the value comes to rest the page is also loaded again by itself.
+- **Download file names keep “;”, “,”, “+”, “=”, “[” and “]”** (Android), as on the desktop. Each
+  of them was replaced with “_”. What the desktop forbids stays forbidden.
+
+Android only; the desktop package of 162.0.2+010 is the current one.
+
+### Upstream Firefox
+
+Still Firefox 162.0.2; what it brings is under 162.0.2+000 below. Mozilla's notes:
+<https://www.mozilla.org/en-US/firefox/android/162.0.2/releasenotes/>.
+
 ## 162.0.2+011 — 2026-12-30
 
 ### 白い熊 火狐
