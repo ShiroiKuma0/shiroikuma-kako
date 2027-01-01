@@ -232,4 +232,11 @@
     <style name="KakoDivider" parent="Widget.Material3.MaterialDivider">
         <item name="dividerColor">@color/kako_role_list_divider</item>
     </style>
+    <!-- The file dialog: the app stays in sight around its panel. -->
+    <style name="KakoFileDialogTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
 </resources>

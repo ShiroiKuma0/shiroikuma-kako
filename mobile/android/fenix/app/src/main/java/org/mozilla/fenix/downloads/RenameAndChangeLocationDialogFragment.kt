@@ -30,6 +30,8 @@ import mozilla.components.support.utils.OnEnterAnimationCompleteListener
 import org.mozilla.fenix.R
 import org.mozilla.fenix.ext.components
 import org.mozilla.fenix.ext.requireComponents
+import org.mozilla.fenix.kako.KakoFileContract
+import org.mozilla.fenix.kako.KakoFilePick
 import org.mozilla.fenix.kako.createKako
 import org.mozilla.fenix.settings.downloads.DefaultAndroidFileUtils
 import org.mozilla.fenix.settings.downloads.DefaultDownloadLocationFormatter
@@ -77,7 +79,9 @@ class RenameAndChangeLocationDialogFragment : DialogFragment(), OnEnterAnimation
 
     @VisibleForTesting
     internal var directoryLauncher: ActivityResultLauncher<Uri?> =
-        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        registerForActivityResult(
+            KakoFileContract(ActivityResultContracts.OpenDocumentTree(), R.string.kako_files_for_download),
+        ) { uri ->
             handleSelectedDownloadDirectory(uri)
         }
 
@@ -201,6 +205,12 @@ class RenameAndChangeLocationDialogFragment : DialogFragment(), OnEnterAnimation
 
     private fun handleSelectedDownloadDirectory(uri: Uri?) {
         val safeUri = uri ?: return
+
+        // Fork: the app's own file dialog gives a real path, which needs no permission of its own.
+        KakoFilePick.path(safeUri)?.let {
+            dialogState = dialogState.copy(directoryPath = it)
+            return
+        }
 
         val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         try {

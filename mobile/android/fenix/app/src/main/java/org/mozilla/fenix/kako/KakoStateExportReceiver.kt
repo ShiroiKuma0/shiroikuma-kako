@@ -229,7 +229,7 @@ class KakoStateExportReceiver : BroadcastReceiver() {
         // Octet-stream, not zip: given a name that does not end in `.zip` the storage
         // provider would helpfully append one, and `<name>.zip.part.zip` is not the file
         // anybody asked for.
-        val part = dir.createFile("application/octet-stream", fileName + PART_SUFFIX)
+        val part = KakoExim.createIn(dir, "application/octet-stream", fileName + PART_SUFFIX)
             ?: throw IllegalStateException("cannot create $fileName in the export directory")
         var doc = part
         var completed = false
@@ -258,7 +258,7 @@ class KakoStateExportReceiver : BroadcastReceiver() {
         fileName: String,
     ): DocumentFile {
         if (runCatching { part.renameTo(fileName) }.getOrDefault(false)) return part
-        val doc = dir.createFile("application/zip", fileName)
+        val doc = KakoExim.createIn(dir, "application/zip", fileName)
             ?: throw IllegalStateException("cannot create $fileName in the export directory")
         try {
             app.contentResolver.openOutputStream(doc.uri)?.use { out ->
@@ -284,7 +284,7 @@ class KakoStateExportReceiver : BroadcastReceiver() {
      * name if the id is not in that shape.
      */
     private fun absolutePathOf(app: Context, doc: DocumentFile, fileName: String): String =
-        runCatching {
+        KakoFilePick.path(doc.uri) ?: runCatching {
             val docId = DocumentsContract.getDocumentId(doc.uri)
             val volume = docId.substringBefore(':')
             val relative = docId.substringAfter(':', "")

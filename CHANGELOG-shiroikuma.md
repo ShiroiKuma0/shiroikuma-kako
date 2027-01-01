@@ -7,6 +7,76 @@ adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top
 release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
 version, what upstream brings under “Upstream Firefox”.
 
+## 162.0.2+017 — 2026-12-31
+
+### 白い熊 火狐
+
+- **The browser asks for the access to all files at its start** (Android) as long as it is not granted;
+  “Not now” holds until the next start. A link opened from another app is not interrupted.
+- **A pill of the share dialog held with a completely still finger opens its menu too.**
+
+Android only; the desktop package of 162.0.2+010 is the current one.
+
+### Upstream Firefox
+
+Still Firefox 162.0.2; what it brings is under 162.0.2+000 below. Mozilla's notes:
+<https://www.mozilla.org/en-US/firefox/android/162.0.2/releasenotes/>.
+
+## 162.0.2+016 — 2026-12-31
+
+### 白い熊 火狐
+
+- **Every pill of the share dialog can be edited** (Android): held and let go, “Edit…” changes its
+  name, its icon and its colour; frame and text take the colour where wanted. The icon is one of 25,
+  the icon of any app (“App icon…”) or any picture (“Picture…”).
+  “Reset” goes back to the original. It works for apps, direct targets and the browser's own entries.
+- **The colour picker has sliders** for red, green and blue and a live preview, in the editor and in the
+  UI settings; there also one for the opacity.
+- **Jami chats as direct targets**: “Add…” lets a chat be chosen, and a page goes to it as a plain
+  link. A direct target shows the picture of the contact, and “Send to” picks another destination. For a
+  protected contact the editor opens first; nothing of it is kept before “Add”.
+
+Android only; the desktop package of 162.0.2+010 is the current one.
+
+### Upstream Firefox
+
+Still Firefox 162.0.2; what it brings is under 162.0.2+000 below. Mozilla's notes:
+<https://www.mozilla.org/en-US/firefox/android/162.0.2/releasenotes/>.
+
+## 162.0.2+015 — 2026-12-31
+
+### 白い熊 火狐
+
+- **Our own share dialog** (Android) in place of Firefox's and the system's: every app is a pill with
+  its icon. A pill held and moved keeps its place; held and let go, it shows a menu (top, bottom,
+  reset the order, hide). “Add…” brings in direct targets of other apps, such as a paired device,
+  and hidden entries. Copy, the devices of the account, “Save as PDF” and “Print” are pills too.
+
+Android only; the desktop package of 162.0.2+010 is the current one.
+
+### Upstream Firefox
+
+Still Firefox 162.0.2; what it brings is under 162.0.2+000 below. Mozilla's notes:
+<https://www.mozilla.org/en-US/firefox/android/162.0.2/releasenotes/>.
+
+## 162.0.2+014 — 2026-12-31
+
+### 白い熊 火狐
+
+- **One file dialog for everything** (Android) in place of Android's picker: a web page's file and
+  directory fields, the download directory, extensions from a file, fonts, bookmarks, pictures for
+  search and QR codes, the export and import of the settings. It has five looks, sorting, the
+  directories used last, and a search by name, tags or regular expression with filters. It needs the
+  access to all files; without it Android's picker opens as before.
+- **The UI settings have a section “File dialog”**: the access, the tag list, and the colours.
+
+Android only; the desktop package of 162.0.2+010 is the current one.
+
+### Upstream Firefox
+
+Still Firefox 162.0.2; what it brings is under 162.0.2+000 below. Mozilla's notes:
+<https://www.mozilla.org/en-US/firefox/android/162.0.2/releasenotes/>.
+
 ## 162.0.2+013 — 2026-12-30
 
 ### 白い熊 火狐

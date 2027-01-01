@@ -43,6 +43,7 @@ import mozilla.components.support.ktx.android.view.ForkToast
 import org.mozilla.fenix.BuildConfig
 import org.mozilla.fenix.R
 import org.mozilla.fenix.ext.components
+import org.mozilla.fenix.kako.KakoFileContract
 
 internal const val LENS_IMAGES_DIR = "lens_images"
 
@@ -109,7 +110,7 @@ class LensCameraActivity : AppCompatActivity() {
     }
 
     private val galleryLauncher =
-        registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> handleGalleryResult(uri) }
+        registerForActivityResult(KakoFileContract(ActivityResultContracts.PickVisualMedia(), R.string.kako_files_for_lens)) { uri -> handleGalleryResult(uri) }
 
     @VisibleForTesting
     internal fun handleGalleryResult(uri: Uri?) {
@@ -122,7 +123,7 @@ class LensCameraActivity : AppCompatActivity() {
     }
 
     private val qrGalleryLauncher =
-        registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        registerForActivityResult(KakoFileContract(ActivityResultContracts.PickVisualMedia(), R.string.kako_files_for_qr)) { uri ->
             if (uri != null) {
                 decodeQrFromUri(uri)
             }

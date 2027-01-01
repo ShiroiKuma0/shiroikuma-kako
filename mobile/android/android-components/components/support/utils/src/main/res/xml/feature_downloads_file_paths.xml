@@ -4,7 +4,11 @@
    - You can obtain one at http://mozilla.org/MPL/2.0/.  -->
 <paths>
     <external-path name="Download" path="." />
+    <!-- Fork: downloads may go to a card or stick, chosen in the app's own file dialog. -->
+    <root-path name="storage" path="storage/" />
     <external-files-path name="externalFilesDownload" path="Download/" />
 
     <cache-path name="mediaShareCache" path="mozac_share_cache"/>
+    <!-- Fork: a text on its way to a direct target of the share dialog. -->
+    <cache-path name="kakoShare" path="kako_share/" />
 </paths>

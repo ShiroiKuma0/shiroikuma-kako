@@ -21,6 +21,7 @@ import mozilla.components.feature.contextmenu.ContextMenuCandidate.Companion.MAX
 import mozilla.components.feature.tabs.TabsUseCases
 import mozilla.components.support.base.log.Log
 import mozilla.components.support.ktx.android.content.addContact
+import mozilla.components.support.ktx.android.content.ForkShare
 import mozilla.components.support.ktx.android.content.createChooserExcludingCurrentApp
 import mozilla.components.support.ktx.android.content.share
 import mozilla.components.support.ktx.kotlin.stripMailToProtocol
@@ -546,6 +547,9 @@ data class ContextMenuCandidate(
                             flags = Intent.FLAG_ACTIVITY_NEW_TASK
                             putExtra(Intent.EXTRA_TEXT, hitResult.getUrl())
                         }
+
+                    // Fork: the app's own share dialog.
+                    if (ForkShare.show(context, intent)) return@ContextMenuCandidate
 
                     try {
                         context.startActivity(

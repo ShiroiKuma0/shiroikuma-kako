@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -70,6 +71,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -81,12 +85,12 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.zIndex
 import androidx.core.content.edit
 import androidx.navigation.findNavController
+import kotlin.math.abs
 import kotlinx.coroutines.delay
 import org.mozilla.fenix.NavGraphDirections
 import org.mozilla.fenix.R
 import org.mozilla.fenix.ext.asActivity
 import org.mozilla.fenix.theme.FirefoxTheme
-import kotlin.math.abs
 import mozilla.components.ui.icons.R as iconsR
 
 /**
@@ -103,7 +107,9 @@ import mozilla.components.ui.icons.R as iconsR
  *
  * @property id Stable name, stored in the order and pin lists.
  * @property colour The role its frame, icon and label are drawn in: what the filter means.
+ * @property icon Its icon; 0 where the label alone says it (a tag).
  * @property count How many items it holds, where the screen can count them cheaply.
+ * @property help What it does, where the group's own [KakoFilterGroup.help] does not say it.
  */
 @Immutable
 data class KakoFilterChip(
@@ -112,10 +118,12 @@ data class KakoFilterChip(
     @param:DrawableRes val icon: Int,
     val colour: KakoSlot,
     val count: Int? = null,
+    val help: String? = null,
 )
 
 /**
- * One line of the fold-under: a group of chips of which exactly one is chosen.
+ * One line of the fold-under: a group of chips of which exactly one is chosen, or any number where
+ * [several] is handed over; [onChoose] then turns a chip on or off.
  *
  * @property default The chip that means "nothing is on" in this group ("All", the default order).
  * @property isState The group's chips are exclusive states of the items; with counts it also
@@ -133,8 +141,21 @@ data class KakoFilterGroup(
     val default: String,
     val isState: Boolean = false,
     val help: String,
+    val several: Set<String>? = null,
     val onChoose: (String) -> Unit,
-)
+) {
+    internal fun isOn(id: String): Boolean = several?.contains(id) ?: (id == chosen)
+
+    /** The chips that narrow the list: never the default one. */
+    internal val on: List<KakoFilterChip>
+        get() = chips.filter { isOn(it.id) && (several != null || it.id != default) }
+
+    internal fun turnOff(id: String) = onChoose(if (several != null) id else default)
+
+    internal fun clear() {
+        if (several != null) on.forEach { onChoose(it.id) } else onChoose(default)
+    }
+}
 
 /** What the filter look remembers: per screen whether the fold-under is open and how large, the order and the pins. */
 object KakoFilterStore {
@@ -330,7 +351,6 @@ fun KakoFilterHead(
     groups: List<KakoFilterGroup>,
     modifier: Modifier = Modifier,
 ) {
-    val on = groups.filter { it.chosen != it.default }
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         SearchField(
             query = query,
@@ -338,13 +358,60 @@ fun KakoFilterHead(
             hint = hint,
             found = found,
             total = total,
-            anyOn = on.isNotEmpty(),
-            onClearFilters = { groups.forEach { it.onChoose(it.default) } },
+            anyOn = groups.any { it.on.isNotEmpty() },
+            onClearFilters = { groups.forEach { it.clear() } },
         )
-        groups.firstOrNull { g -> g.isState && g.chips.any { it.id != g.default && (it.count ?: 0) > 0 } }?.let {
-            ShareBar(group = it)
-        }
-        if (groups.isNotEmpty()) FilterRow(state = state, groups = groups, on = on)
+        StateShares(groups)
+        if (groups.isNotEmpty()) FilterRow(state = state, groups = groups)
+    }
+}
+
+/**
+ * The filter row by itself, with the count in it, for a screen that has its own search field: the
+ * search of the file dialog. [shares] draws the share bar above it.
+ */
+@Composable
+internal fun KakoFilterLine(state: KakoFilterState, groups: List<KakoFilterGroup>, found: Int, total: Int, shares: Boolean) {
+    if (shares) StateShares(groups)
+    FilterRow(state = state, groups = groups) {
+        Text(
+            text = found.toString(),
+            style = FirefoxTheme.typography.body1,
+            fontWeight = FontWeight.Bold,
+            color = role(KakoSlot.FILTER_COUNT),
+        )
+        Text(text = " / $total", style = FirefoxTheme.typography.body2, color = role(KakoSlot.FILTER_TOTAL))
+    }
+}
+
+/** The search field by itself, for a list of apps in a dialog: beside it stands [KakoFilterFamily]. */
+@Composable
+internal fun KakoFilterSearch(query: String, onQuery: (String) -> Unit, hint: String, found: Int, total: Int) =
+    SearchField(query = query, onQuery = onQuery, hint = hint, found = found, total = total, anyOn = false, onClearFilters = {})
+
+/** 族: the sister apps only. The round button at the left of a list of apps; its sign is the same in every language. */
+@Composable
+internal fun KakoFilterFamily(on: Boolean, onClick: () -> Unit) {
+    val colour = role(KakoSlot.FILTER_BASE)
+    val says = stringResource(R.string.kako_filter_family)
+    Box(
+        modifier =
+            Modifier.size(40.dp)
+                .then(if (on) Modifier.kakoGlow(colour, dimen(KakoDimen.FILTER_GLOW), 20.dp) else Modifier)
+                .clip(CircleShape)
+                .border(if (on) dimen(KakoDimen.FILTER_ON_FRAME_WIDTH) else THIN, colour, CircleShape)
+                .toggleable(value = on, role = Role.Switch, onValueChange = { onClick() })
+                .semantics { contentDescription = says },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("族", color = colour, fontSize = 18.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
+    }
+}
+
+@Composable
+private fun StateShares(groups: List<KakoFilterGroup>) {
+    groups.firstOrNull { g -> g.isState && g.chips.any { it.id != g.default && (it.count ?: 0) > 0 } }?.let {
+        ShareBar(group = it)
     }
 }
 
@@ -494,7 +561,8 @@ private const val BUBBLE_OFFSET_PX = 64
 
 /** One line: what is on as tokens, else the pinned filters as thin chips; the fold button at the right. */
 @Composable
-private fun FilterRow(state: KakoFilterState, groups: List<KakoFilterGroup>, on: List<KakoFilterGroup>) {
+private fun FilterRow(state: KakoFilterState, groups: List<KakoFilterGroup>, count: (@Composable () -> Unit)? = null) {
+    val on = groups.flatMap { group -> group.on.map { group to it } }
     Row(
         modifier = Modifier.fillMaxWidth().height(ROW_HEIGHT),
         verticalAlignment = Alignment.CenterVertically,
@@ -506,20 +574,23 @@ private fun FilterRow(state: KakoFilterState, groups: List<KakoFilterGroup>, on:
         ) {
             when {
                 on.isNotEmpty() ->
-                    on.forEach { group ->
-                        val chip = group.chips.firstOrNull { it.id == group.chosen } ?: return@forEach
+                    on.forEach { (group, chip) ->
                         ChipBody(
                             chip = chip,
                             on = true,
                             showCount = false,
                             close = true,
-                            touch = Modifier.clip(CircleShape).clickable { group.onChoose(group.default) },
+                            touch = Modifier.clip(CircleShape).clickable { group.turnOff(chip.id) },
                         )
                     }
                 else -> PinnedChips(state = state, groups = groups)
             }
         }
         Spacer(Modifier.width(CHIP_GAP))
+        count?.let {
+            it()
+            Spacer(Modifier.width(CHIP_GAP))
+        }
         FoldButton(open = state.open, count = on.size, onClick = state::toggleOpen)
     }
 }
@@ -630,8 +701,10 @@ private fun ChipBody(
                 .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painter = painterResource(chip.icon), contentDescription = null, tint = colour, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(6.dp))
+        if (chip.icon != 0) {
+            Icon(painter = painterResource(chip.icon), contentDescription = null, tint = colour, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+        }
         Text(
             text = chip.label,
             style = FirefoxTheme.typography.body2,
@@ -763,7 +836,12 @@ private fun DraggableChips(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun KakoFilterFoldUnder(state: KakoFilterState, groups: List<KakoFilterGroup>, modifier: Modifier = Modifier) {
+fun KakoFilterFoldUnder(
+    state: KakoFilterState,
+    groups: List<KakoFilterGroup>,
+    modifier: Modifier = Modifier,
+    side: Dp = 16.dp,
+) {
     if (!state.open || groups.isEmpty()) return
     val shape = RoundedCornerShape(PANEL_RADIUS)
     val scrolls = groups.associate { it.id to rememberScrollState() }
@@ -771,7 +849,7 @@ fun KakoFilterFoldUnder(state: KakoFilterState, groups: List<KakoFilterGroup>, m
     Column(
         modifier =
             modifier.fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .padding(horizontal = side, vertical = 4.dp)
                 .background(role(KakoSlot.FILTER_PANEL_GROUND), shape)
                 .border(THIN, role(KakoSlot.FILTER_PANEL_FRAME), shape)
                 .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
@@ -800,7 +878,7 @@ fun KakoFilterFoldUnder(state: KakoFilterState, groups: List<KakoFilterGroup>, m
             FootPill(
                 icon = iconsR.drawable.mozac_ic_cross_20,
                 label = stringResource(R.string.kako_filter_clear),
-                onClick = { groups.forEach { it.onChoose(it.default) } },
+                onClick = { groups.forEach { it.clear() } },
             )
         }
     }
@@ -843,7 +921,7 @@ private fun GroupLine(state: KakoFilterState, group: KakoFilterGroup, scroll: Sc
                 val chip = chips.first { it.id == id }
                 ChipBody(
                     chip = chip,
-                    on = group.chosen == id,
+                    on = group.isOn(id),
                     showCount = true,
                     close = false,
                     place = place.onPlaced { positions[id] = it.positionInParent().x },
@@ -894,11 +972,15 @@ private fun explain(context: Context, group: KakoFilterGroup, chip: KakoFilterCh
     val activity = context.asActivity() ?: return
     AlertDialog.Builder(activity)
         .setTitle("${group.label}: ${chip.label}")
-        .setMessage(group.help + "\n\n" + activity.getString(R.string.kako_filter_held_drag))
+        .setMessage((chip.help ?: group.help) + "\n\n" + activity.getString(R.string.kako_filter_held_drag))
         .setPositiveButton(android.R.string.ok, null)
-        .setNeutralButton(R.string.kako_ui_title) { _, _ ->
-            runCatching {
-                activity.findNavController(R.id.container).navigate(NavGraphDirections.actionGlobalKakoUiSettingsFragment())
+        .apply {
+            // The file dialog stands over the app: there is no page to go to from it.
+            if (activity is KakoFileDialogActivity) return@apply
+            setNeutralButton(R.string.kako_ui_title) { _, _ ->
+                runCatching {
+                    activity.findNavController(R.id.container).navigate(NavGraphDirections.actionGlobalKakoUiSettingsFragment())
+                }
             }
         }
         .create()

@@ -87,6 +87,18 @@
         <package android:name="shiroikuma.oyokanri" />
         <package android:name="shiroikuma.jiyusagyoban" />
         <package android:name="shiroikuma.kojiki" />
+        <!-- The direct targets of the share dialog. -->
+        <intent>
+            <action android:name="shiroikuma.action.PICK_SHARE_DESTINATION" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.SEND_TO_DESTINATION" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <!-- Every app with a screen of its own, whose icon a pill of the share dialog can wear. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+        </intent>
     </queries>
 
     <application
@@ -525,6 +537,22 @@
                 <action android:name="org.mozilla.gecko.WEBAPP" />
             </intent-filter>
         </activity-alias>
+
+        <!-- Fork: the app's own dialog for every file and directory that is opened or saved. -->
+        <activity
+            android:name=".kako.KakoFileDialogActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale"
+            android:exported="false"
+            android:theme="@style/KakoFileDialogTheme"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+
+        <!-- Fork: the app's own share dialog. -->
+        <activity
+            android:name=".kako.KakoShareActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale"
+            android:exported="false"
+            android:theme="@style/KakoFileDialogTheme"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
 
         <activity
             android:name=".startupCrash.StartupCrashActivity"

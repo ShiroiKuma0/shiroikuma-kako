@@ -504,6 +504,9 @@ open class HomeActivity : LocaleAwareAppCompatActivity(), NavHostActivity, Crash
         // the `setContent` starts attaching fragments.
         EdgeToEdgeFragmentLifecycleCallbacks.register(supportFragmentManager, window)
 
+        // Fork: the access to all files is asked for at the start, as long as it is missing.
+        org.mozilla.fenix.kako.KakoFileAccess.watch(this, fresh = savedInstanceState == null) { navHost.navController }
+
         // Checks if Activity is currently in PiP mode if launched from external intents, then exits it
         checkAndExitPiP()
 
@@ -1043,6 +1046,7 @@ open class HomeActivity : LocaleAwareAppCompatActivity(), NavHostActivity, Crash
     /** Handles intents received when the activity is open. */
     final override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        org.mozilla.fenix.kako.KakoFileAccess.arrived(intent)
         handleNewIntent(intent)
         startupPathProvider.onIntentReceived(intent)
     }

@@ -7,6 +7,7 @@ import android.content.ContentResolver
 import android.os.Environment
 import android.provider.DocumentsContract
 import androidx.core.net.toUri
+import java.io.File
 import java.io.FileNotFoundException
 import mozilla.components.support.base.log.logger.Logger
 import org.mozilla.fenix.nimbus.FxNimbus
@@ -37,6 +38,13 @@ class DownloadLocationManager(
 
         if (!FxNimbus.features.downloadsCustomLocation.value().enabled || configuredLocation.isEmpty()) {
             return defaultFallbackPath
+        }
+
+        // Fork: a real path, chosen in the app's own file dialog. While it cannot be written to — a card
+        // that is out, the access to all files taken back — downloads go to the default directory.
+        if (configuredLocation.startsWith("/")) {
+            val directory = File(configuredLocation)
+            return if (directory.isDirectory && directory.canWrite()) configuredLocation else defaultFallbackPath
         }
 
         val locationUri = configuredLocation.toUri()

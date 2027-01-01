@@ -15,8 +15,10 @@ import android.os.Build;
 import android.os.Environment;
 import android.provider.DocumentsContract;
 import android.util.Log;
+import android.webkit.MimeTypeMap;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import java.io.File;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -389,6 +391,53 @@ public class IntentUtils {
       }
     }
     return children;
+  }
+
+  /**
+   * Fork: the files under a real directory, in the form FilePickerDelegate takes them. They carry
+   * their path, by which Gecko opens them itself.
+   *
+   * @param path The path of the directory.
+   * @return One bundle for every file in it and below it.
+   */
+  public static @NonNull GeckoBundle[] traverseDirectory(final String path) {
+    final ArrayList<GeckoBundle> files = new ArrayList<GeckoBundle>();
+    final File root = new File(path);
+    collectFiles(root, "/" + root.getName() + "/", 0, files);
+    return files.toArray(new GeckoBundle[0]);
+  }
+
+  private static void collectFiles(
+      final File directory,
+      final String relativePath,
+      final int currentDepth,
+      final ArrayList<GeckoBundle> files) {
+    final File[] children = directory.listFiles();
+    if (currentDepth > DOCURI_MAX_DEPTH || children == null) {
+      return;
+    }
+    for (final File child : children) {
+      final String name = child.getName();
+      if (child.isDirectory()) {
+        collectFiles(child, relativePath + name + "/", currentDepth + 1, files);
+        continue;
+      }
+      final int dot = name.lastIndexOf('.');
+      final String mimeType =
+          dot < 0
+              ? null
+              : MimeTypeMap.getSingleton()
+                  .getMimeTypeFromExtension(name.substring(dot + 1).toLowerCase(Locale.ROOT));
+      final GeckoBundle bundle = new GeckoBundle();
+      bundle.putString("filePath", child.getPath());
+      bundle.putString("uri", Uri.fromFile(child).toString());
+      bundle.putString("relativePath", relativePath + name);
+      bundle.putString("name", name);
+      bundle.putString("type", mimeType == null ? "" : mimeType);
+      bundle.putLong("lastModified", child.lastModified());
+      bundle.putLong("size", child.length());
+      files.add(bundle);
+    }
   }
 
   /** Returns the root directory's display name for the given tree URI. */

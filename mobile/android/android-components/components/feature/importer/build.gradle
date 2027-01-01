@@ -21,6 +21,7 @@ dependencies {
     // Fork: the dialog and its buttons come from compose-base, where they take the fork's look.
     implementation project(':components:compose-base')
     implementation project(':components:lib-state')
+    implementation project(':components:support-ktx') // Fork: the app's own file dialog
     api project(':components:concept-file-importer')
 
     implementation libs.androidx.activity.compose

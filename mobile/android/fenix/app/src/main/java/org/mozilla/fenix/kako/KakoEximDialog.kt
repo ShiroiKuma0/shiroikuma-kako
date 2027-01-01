@@ -247,7 +247,7 @@ class KakoEximDialog(
             host.scope.launch {
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
-                        val file = dir.createFile("application/zip", name)
+                        val file = KakoExim.createIn(dir, "application/zip", name)
                             ?: error(context.getString(R.string.kako_eim_err_create))
                         context.contentResolver.openOutputStream(file.uri)?.use { os ->
                             KakoExim.export(context, cats, os)

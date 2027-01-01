@@ -685,6 +685,7 @@ dependencies {
     implementation libs.androidx.compose.animation
     implementation libs.androidx.compose.foundation
     implementation libs.androidx.compose.material.icons
+    implementation libs.androidx.compose.material.icons.extended // Fork: the file dialog
     implementation libs.androidx.compose.material3
     implementation libs.androidx.compose.material3.adaptive
     implementation libs.androidx.compose.material3.adaptivelayout

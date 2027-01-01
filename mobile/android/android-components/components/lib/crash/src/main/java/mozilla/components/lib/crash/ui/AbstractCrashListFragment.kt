@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import mozilla.components.lib.crash.CrashReporter
 import mozilla.components.lib.crash.R
 import mozilla.components.lib.crash.db.CrashDatabase
+import mozilla.components.support.ktx.android.content.ForkShare
 
 /** Fragment displaying the list of crashes. */
 abstract class AbstractCrashListFragment : Fragment(R.layout.mozac_lib_crash_crashlist) {
@@ -78,6 +79,8 @@ abstract class AbstractCrashListFragment : Fragment(R.layout.mozac_lib_crash_cra
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, crash.toString())
             }
+        // Fork: the app's own share dialog.
+        if (ForkShare.show(requireActivity(), intent)) return
         requireActivity().startActivity(Intent.createChooser(intent, "DisplayableCrash"))
     }
 }

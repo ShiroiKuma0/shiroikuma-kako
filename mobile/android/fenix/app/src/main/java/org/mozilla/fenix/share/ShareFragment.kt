@@ -4,6 +4,7 @@
 
 package org.mozilla.fenix.share
 
+import android.content.Intent
 import android.net.ConnectivityManager
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -11,6 +12,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatDialogFragment
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.content.getSystemService
 import androidx.fragment.app.clearFragmentResult
@@ -21,20 +25,29 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import mozilla.components.browser.state.action.ContentAction
 import mozilla.components.browser.state.selector.findTabOrCustomTab
 import mozilla.components.concept.base.crash.Breadcrumb
 import mozilla.components.concept.engine.prompt.PromptRequest
+import mozilla.components.concept.sync.DeviceType
 import mozilla.components.feature.accounts.push.SendTabUseCases
 import mozilla.components.feature.share.RecentAppsStorage
 import mozilla.components.support.utils.ext.packageManagerCompatHelper
+import mozilla.components.ui.icons.R as iconsR
 import org.mozilla.fenix.R
-import org.mozilla.fenix.databinding.FragmentShareBinding
 import org.mozilla.fenix.ext.components
 import org.mozilla.fenix.ext.requireComponents
+import org.mozilla.fenix.kako.KakoHints
+import org.mozilla.fenix.kako.KakoShareActivity
+import org.mozilla.fenix.kako.KakoShareDialog
+import org.mozilla.fenix.kako.KakoShareLinks
+import org.mozilla.fenix.kako.KakoShareOwn
 import org.mozilla.fenix.share.DefaultShareController.Companion.ACTION_COPY_LINK_TO_CLIPBOARD
 import org.mozilla.fenix.share.listadapters.AppShareOption
+import org.mozilla.fenix.share.listadapters.SyncShareOption
 import org.mozilla.fenix.theme.FirefoxTheme
 import org.mozilla.fenix.theme.getThemeProvider
 
@@ -63,9 +76,7 @@ class ShareFragment : AppCompatDialogFragment() {
     }
 
     private lateinit var shareInteractor: ShareInteractor
-    private lateinit var shareCloseView: ShareCloseView
-    private lateinit var shareToAccountDevicesView: ShareToAccountDevicesView
-    private lateinit var shareToAppsView: ShareToAppsView
+    private var picking = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,6 +86,8 @@ class ShareFragment : AppCompatDialogFragment() {
 
     override fun onPause() {
         super.onPause()
+        // Fork: another app is open to have a direct target chosen, and the dialog waits for it.
+        if (picking) return
         context?.components?.analytics?.crashReporter?.recordCrashBreadcrumb(Breadcrumb("ShareFragment dismiss"))
         consumePrompt { onDismiss() }
         dismiss()
@@ -86,18 +99,11 @@ class ShareFragment : AppCompatDialogFragment() {
         savedInstanceState: Bundle?,
     ): View {
         requireComponents.useCases.sessionUseCases.exitFullscreen.invoke()
-        val binding =
-            FragmentShareBinding.inflate(
-                inflater,
-                container,
-                false,
-            )
         val shareData = args.data.toList()
 
         val accountManager = requireComponents.backgroundServices.accountManager
 
-        shareInteractor =
-            ShareInteractor(
+        val controller =
                 DefaultShareController(
                     context = requireContext(),
                     appStore = requireComponents.appStore,
@@ -111,67 +117,119 @@ class ShareFragment : AppCompatDialogFragment() {
                     recentAppsStorage = RecentAppsStorage(requireContext()),
                     scope = viewLifecycleOwner.lifecycleScope,
                     applicationScope = requireComponents.applicationScope,
-                    dismiss = { result ->
-                        consumePrompt {
-                            when (result) {
-                                ShareController.Result.DISMISSED -> onDismiss()
-                                ShareController.Result.SHARE_ERROR -> onFailure()
-                                ShareController.Result.SUCCESS -> onSuccess()
-                            }
-                        }
-                        super.dismiss()
-                    },
+                    dismiss = ::finishWith,
                 )
-            )
+        shareInteractor = ShareInteractor(controller)
 
-        binding.shareWrapper.setOnClickListener { shareInteractor.onShareClosed() }
-        shareToAccountDevicesView = ShareToAccountDevicesView(binding.devicesShareLayout, shareInteractor)
 
-        if (args.showPage) {
-            // Show the previous fragment underneath the share background scrim
-            // by making it translucent.
-            binding.closeSharingScrim.alpha = SHOW_PAGE_ALPHA
-            binding.shareWrapper.setOnClickListener { shareInteractor.onShareClosed() }
-        } else {
-            // Otherwise, show a list of tabs to share.
-            binding.closeSharingScrim.alpha = 1.0f
-            shareCloseView = ShareCloseView(binding.closeSharingContent, shareInteractor)
-            shareCloseView.setTabs(shareData)
-            shareCloseView.setGroup(args.shareGroupTitle, args.shareGroupColor)
+        // Fork: the app's own share dialog, in the place of upstream's sheet. What upstream offered
+        // beside the apps — copy, the devices of the account, PDF, print — are pills in it.
+        val send =
+            Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, controller.getShareText())
+                .putExtra(Intent.EXTRA_SUBJECT, controller.getShareSubject())
+        return ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                FirefoxTheme(theme = getThemeProvider().provideNonPrivateTheme()) {
+                    val state by viewModel.uiState.collectAsState()
+                    KakoShareDialog(
+                        send = send,
+                        own = ownPills(state.devices),
+                        onApp = {
+                            shareInteractor.onShareToApp(
+                                AppShareOption(it.label, it.icon, it.component.packageName, it.component.className)
+                            )
+                        },
+                        onLink = { link -> sendTo(link, send) },
+                        onPicking = { picking = true },
+                        onDismiss = { shareInteractor.onShareClosed() },
+                    )
+                }
+            }
         }
-        shareToAppsView = ShareToAppsView(binding.appsShareLayout, shareInteractor)
+    }
 
-        binding.savePdf.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        binding.savePdf.setContent {
-            FirefoxTheme(theme = getThemeProvider().provideNonPrivateTheme()) {
-                SaveToPDFItem {
+    /** What the browser itself does with a page; print and PDF want a tab that is open. */
+    private fun ownPills(devices: List<SyncShareOption>): List<KakoShareOwn> {
+        val pills = mutableListOf<KakoShareOwn>()
+        pills +=
+            KakoShareOwn(
+                KakoShareActivity.COPY,
+                getString(R.string.share_copy_link_to_clipboard),
+                iconsR.drawable.mozac_ic_copy_24,
+            ) {
+                getCopyApp()?.let { shareInteractor.onShareToApp(it) }
+            }
+        devices.forEach { option ->
+            when (option) {
+                is SyncShareOption.SingleDevice ->
+                    pills +=
+                        KakoShareOwn(
+                            "own:device:${option.device.id}",
+                            option.device.displayName,
+                            if (option.device.deviceType == DeviceType.MOBILE) {
+                                iconsR.drawable.mozac_ic_device_mobile_24
+                            } else {
+                                iconsR.drawable.mozac_ic_device_desktop_24
+                            },
+                        ) {
+                            shareInteractor.onShareToDevice(option.device)
+                        }
+                is SyncShareOption.SendAll ->
+                    pills +=
+                        KakoShareOwn(
+                            "own:devices",
+                            getString(R.string.sync_send_to_all),
+                            iconsR.drawable.mozac_ic_device_desktop_send_24,
+                        ) {
+                            shareInteractor.onShareToAllDevices(option.devices)
+                        }
+                else -> Unit
+            }
+        }
+        if (args.showPage) {
+            pills +=
+                KakoShareOwn("own:pdf", getString(R.string.share_save_to_pdf), iconsR.drawable.mozac_ic_save_file_24) {
                     shareInteractor.onSaveToPDF(tabId = args.sessionId)
                 }
-            }
-        }
-
-        binding.print.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        binding.print.setContent {
-            FirefoxTheme(theme = getThemeProvider().provideNonPrivateTheme()) {
-                PrintItem {
+            pills +=
+                KakoShareOwn("own:print", getString(R.string.menu_print), iconsR.drawable.mozac_ic_print_24) {
                     shareInteractor.onPrint(tabId = args.sessionId)
                 }
+        }
+        return pills
+    }
+
+    private fun sendTo(link: KakoShareLinks.Link, send: Intent) {
+        val context = requireActivity()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val sent = withContext(Dispatchers.IO) { KakoShareLinks.deliver(context, link, send) }
+            if (!sent) KakoHints.toast(context, context.getString(R.string.kako_share_app_gone))
+            if (isAdded) finishWith(if (sent) ShareController.Result.SUCCESS else ShareController.Result.SHARE_ERROR)
+        }
+    }
+
+    private fun finishWith(result: ShareController.Result) {
+        consumePrompt {
+            when (result) {
+                ShareController.Result.DISMISSED -> onDismiss()
+                ShareController.Result.SHARE_ERROR -> onFailure()
+                ShareController.Result.SUCCESS -> onSuccess()
             }
         }
-        return binding.root
+        super.dismiss()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel.initDataLoad()
+    }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.uiState.collect { state ->
-                shareToAccountDevicesView.setShareTargets(state.devices)
-                shareToAppsView.setShareTargets(state.otherApps)
-                shareToAppsView.setRecentShareTargets(state.recentApps)
-            }
-        }
+    override fun onResume() {
+        super.onResume()
+        picking = false
     }
 
     override fun onDestroy() {

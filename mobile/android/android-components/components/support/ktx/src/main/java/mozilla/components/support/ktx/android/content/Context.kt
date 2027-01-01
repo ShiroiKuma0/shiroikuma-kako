@@ -121,6 +121,9 @@ fun Context.share(text: String, subject: String = getString(R.string.mozac_suppo
                 flags = FLAG_ACTIVITY_NEW_TASK
             }
 
+        // Fork: the app's own share dialog.
+        if (ForkShare.show(this, intent)) return true
+
         startActivity(
             intent.createChooserExcludingCurrentApp(
                 this,
@@ -162,6 +165,8 @@ fun Context.shareWithChooserActions(
                     addFlags(FLAG_GRANT_READ_URI_PERMISSION)
                 }
             }
+        // Fork: the app's own share dialog; Fenix shares a page from its own screen, with these actions.
+        if (ForkShare.show(this, intent)) return true
         val shareIntent =
             intent.createChooserExcludingCurrentApp(
                 this,
@@ -256,6 +261,9 @@ internal fun Context.shareMedia(
                 clipData = ClipData.newRawUri(contentUri.toString(), contentUri)
             }
         }
+
+    // Fork: the app's own share dialog.
+    if (ForkShare.show(this, intent)) return true
 
     val shareIntent =
         createChooser(intent, getString(R.string.mozac_support_ktx_menu_share_with)).apply {

@@ -51,6 +51,8 @@ import org.mozilla.fenix.ext.openToBrowser
 import org.mozilla.fenix.ext.requireComponents
 import org.mozilla.fenix.ext.runIfFragmentIsAttached
 import org.mozilla.fenix.ext.showToolbar
+import org.mozilla.fenix.kako.KakoFileContract
+import org.mozilla.fenix.kako.KakoFilePick
 import org.mozilla.fenix.settings.SupportUtils.AMO_HOMEPAGE_FOR_ANDROID
 import org.mozilla.fenix.theme.ThemeManager
 import java.io.File
@@ -74,7 +76,9 @@ class AddonsManagementFragment : Fragment(R.layout.fragment_add_ons_management),
     // Fork: the file picker for "install from file". Registered as a field because
     // registerForActivityResult must be called before the fragment reaches STARTED.
     private val kakoXpiPicker =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        registerForActivityResult(
+            KakoFileContract(ActivityResultContracts.OpenDocument(), R.string.kako_files_for_extension, KakoFilePick.XPI),
+        ) { uri ->
             uri?.let { kakoInstallAddonFromFile(it) }
         }
 

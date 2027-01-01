@@ -56,7 +56,8 @@ enum class ShareSheetChooserAction {
  * fragment for a richer experience than the bare `Intent.ACTION_SEND` available on older Android versions.
  */
 val isSystemShareSheetSupported: Boolean
-    get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+    // Fork: never; the share screen with the app's own dialog is shown on every version.
+    get() = false
 
 /**
  * Delegate interface to abstract away the share implementation, allowing for easier testing and separation of concerns.

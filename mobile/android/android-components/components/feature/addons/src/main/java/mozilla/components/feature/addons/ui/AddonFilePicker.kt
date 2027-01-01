@@ -16,6 +16,7 @@ import mozilla.components.concept.engine.webextension.InstallationMethod
 import mozilla.components.feature.addons.Addon
 import mozilla.components.feature.addons.AddonManager
 import mozilla.components.support.base.log.logger.Logger
+import mozilla.components.support.ktx.android.content.ForkFilePicker
 import mozilla.components.support.ktx.android.net.getFileName
 import mozilla.components.support.ktx.android.net.toFileUri
 
@@ -87,6 +88,7 @@ class AddonFilePicker(
 
 internal open class AddonOpenDocument : ActivityResultContracts.OpenDocument() {
     override fun createIntent(context: Context, input: Array<String>): Intent {
-        return super.createIntent(context, arrayOf("application/x-xpinstall", "application/zip"))
+        val intent = super.createIntent(context, arrayOf("application/x-xpinstall", "application/zip"))
+        return ForkFilePicker.redirect(context, intent, ForkFilePicker.Purpose.EXTENSION)
     }
 }

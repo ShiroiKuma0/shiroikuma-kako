@@ -1125,6 +1125,63 @@ with it.
   So "Activities: 2" after a change of the browsing mode is expected; a number that grows is not.
 - "Activities" in `dumpsys meminfo` above the number of activity records is the sign.
 
+## The file dialog (Android, 162.0.2+014, 2026-12-31)
+
+The black-yellow skill's "File dialog — one for every disk operation" (白い熊, 2026-12-31). Every
+picker of files and directories in the app is our own dialog.
+
+- **One activity, `KakoFileDialogActivity`**, translucent and not exported, draws `KakoFileDialog`
+  and answers in the form Android's picker does, with `file:` addresses in place of `content:`.
+  The answer names our own component: an intent without one counts as leaving the app, and Android
+  then throws `FileUriExposedException`.
+- **The way in is `KakoFilePick`.** In Fenix a call site wraps its contract in `KakoFileContract`;
+  android-components hand their intent to `ForkFilePicker` (support-ktx). **Without the access to
+  all files Android's picker opens as before**; the UI page, section "File dialog", shows the state
+  of the access. After an adoption look for new `OpenDocument`, `OpenDocumentTree`,
+  `CreateDocument`, `GetContent` and `PickVisualMedia`, and wrap them.
+- **The access is asked for at every start by hand while it is missing (162.0.2+017)**: `KakoFileAccess`,
+  called from `HomeActivity`. It waits for the first-run pages and any other window, and never comes
+  over a link or share from another app.
+- **A chosen directory may therefore be a plain path** where upstream expects a tree address:
+  downloads (`DownloadLocationManager`, `DefaultDownloadFileWriter`, `DefaultDownloadFileUtils`),
+  the export directory (`KakoExim.exportDir`, `createIn`) and a page's directory upload
+  (`GeckoSession.FilePrompt.confirm` → `IntentUtils.traverseDirectory`) each have a branch for it.
+- **A page's file field that may also use the camera** first asks which: upstream offered the camera
+  and the recorder in Android's chooser. The capture is started with `FORWARD_RESULT`.
+- The files `KakoFile*.kt` and `KakoTag*.kt` are ported from 白い熊 走査 (`sk/SkFile*.kt`); the rules
+  for names and tags come from 書類管理 and are changed there, not here. The filters are
+  `KakoFilters`, whose groups can now have several chips on (`several`).
+- Not covered: files of cloud providers (they have no path), and the desktop product, whose file
+  dialogs are GTK's.
+
+## The share dialog (Android, 162.0.2+015, 2026-12-31)
+
+The skill's "Share dialog — our own, in every app that shares".
+
+- **`KakoShareDialog` has two hosts**: `ShareFragment` for a page and for tabs, and
+  `KakoShareActivity` for what android-components share (`ForkShare`, support-ktx: a link, selected
+  text, a picture, a downloaded file, a crash). `isSystemShareSheetSupported` is always false, so
+  that Android 14 and later take the same way.
+- **What upstream offered beside the apps are pills in the list** (`KakoShareOwn`): copy, the
+  devices of the account, PDF, print. They are moved and hidden like the rest.
+- **Direct targets take files**: a text goes as a small file from `cacheDir/kako_share`, an address
+  as an HTML page that leads to it. Order, hidden pills and targets are in the theme's preferences
+  (`kako_share_…`) and travel in the backup.
+- `ShareFragment` dismisses itself in `onPause`; while a direct target is being picked in another
+  app it does not (`picking`).
+- **Every pill has an editor (162.0.2+016)**: `KakoShareEditor`, by "Edit…" in the menu of a held
+  pill; name, icon (a glyph, any app's icon or any picture, kept as a PNG of 96 px), colour, colour of
+  frame and text. `KakoSharePill.kt` draws a pill with its edits;
+  its 25 glyph keys are shared by all sister apps. The edits (`kako_share_edits`) go by the pill's key;
+  `KakoShareLinks.save` writes targets, order and edits at once, since another destination is another
+  key. The browser's own pills are edited too: their icon is a glyph, so a colour tints it.
+- **There is one colour picker, `KakoColorPicker`** (Compose; preview, swatches, RGB sliders, hex). The
+  UI page, made of Views, opens it through `KakoColorPickerDialog`, which hangs an empty `ComposeView`
+  into the activity while the dialog is open.
+- **A direct target gets a text or an address as it is** where the window for `SEND_TO_DESTINATION`
+  carries the meta-data `shiroikuma.share.TEXT` (a chat of Jami); else as a file, as before. A
+  protected contact opens the editor first, and nothing of it is kept before "Add".
+
 ## Git conventions
 
 - All fork work on `custom`; `release` stays a byte-identical upstream mirror.

@@ -302,7 +302,19 @@ object KakoExim {
     }
 
     fun exportDir(context: Context): DocumentFile? =
-        dirUri(context)?.let { DocumentFile.fromTreeUri(context, it) }?.takeIf { it.isDirectory }
+        dirUri(context)?.let { uri ->
+            KakoFilePick.path(uri)?.let { DocumentFile.fromFile(File(it)) } ?: DocumentFile.fromTreeUri(context, uri)
+        }?.takeIf { it.isDirectory }
+
+    /**
+     * Makes the file [name] in [dir]. In a real directory the name is taken as it is: there
+     * [DocumentFile.createFile] would append the ending of [mime] once more.
+     */
+    fun createIn(dir: DocumentFile, mime: String, name: String): DocumentFile? {
+        val path = KakoFilePick.path(dir.uri) ?: return dir.createFile(mime, name)
+        val file = File(path, name)
+        return if (runCatching { file.createNewFile() }.getOrDefault(false)) DocumentFile.fromFile(file) else null
+    }
 
     /** The chosen directory's display name, for status lines and automation replies. */
     fun dirLabel(context: Context): String? =

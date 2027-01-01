@@ -37,6 +37,9 @@ import kotlin.math.roundToInt
 object KakoScreenView {
     private var latest = WeakReference<Activity>(null)
 
+    /** The activity on the screen, null when the app is not on it. */
+    fun front(): Activity? = latest.get()?.takeUnless { it.isFinishing || it.isDestroyed }
+
     /** Called once, from the application, before any activity exists. */
     fun install(app: Application) = app.registerActivityLifecycleCallbacks(watcher)
 

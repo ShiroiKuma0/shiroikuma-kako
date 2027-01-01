@@ -74,7 +74,9 @@ class KakoUiSettingsFragment : Fragment() {
     private val sectionViews = mutableMapOf<KakoPageSection, View>()
     private val sectionOpeners = mutableMapOf<KakoPageSection, () -> Unit>()
 
-    private val fontImporter = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    private val fontImporter = registerForActivityResult(
+        KakoFileContract(ActivityResultContracts.OpenDocument(), R.string.kako_files_for_font, setOf("ttf", "otf")),
+    ) { uri ->
         uri ?: return@registerForActivityResult
         val imported = KakoFonts.importFont(requireContext(), uri)
         if (imported != null) {
@@ -87,7 +89,9 @@ class KakoUiSettingsFragment : Fragment() {
 
     private var eximDialog: KakoEximDialog? = null
 
-    private val dirPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    private val dirPicker = registerForActivityResult(
+        KakoFileContract(ActivityResultContracts.OpenDocumentTree(), R.string.kako_files_for_backup),
+    ) { uri ->
         uri ?: return@registerForActivityResult
         runCatching {
             requireContext().contentResolver.takePersistableUriPermission(
@@ -100,13 +104,23 @@ class KakoUiSettingsFragment : Fragment() {
         rebuild()
     }
 
-    private val importPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    private val importPicker = registerForActivityResult(
+        KakoFileContract(ActivityResultContracts.OpenDocument(), R.string.kako_files_for_import, setOf("zip")),
+    ) { uri ->
         uri ?: return@registerForActivityResult
         eximDialog?.onImportPicked(uri)
     }
 
+    /** The tag list is read by its path, so Android's picker is no use for it: the row is off without the access. */
+    private val tagListPicker = registerForActivityResult(
+        KakoFileContract(ActivityResultContracts.OpenDocument(), R.string.kako_files_for_tag_list, setOf("org")),
+    ) { uri ->
+        uri?.let { KakoFilePick.path(it) }?.let { KakoTagStore.store(requireContext(), it) }
+        rebuild()
+    }
+
     private val exportSaver = registerForActivityResult(
-        ActivityResultContracts.CreateDocument("application/zip"),
+        KakoFileContract(ActivityResultContracts.CreateDocument("application/zip"), R.string.kako_files_for_export),
     ) { uri ->
         uri ?: return@registerForActivityResult
         eximDialog?.onExportTarget(uri)
@@ -399,6 +413,11 @@ class KakoUiSettingsFragment : Fragment() {
                 addRoleRows(section, level = 2)
                 addDimenRows(section)
             }
+            KakoPageSection.FILES -> {
+                addFileRows()
+                addSubgroupHeader(getString(R.string.kako_subgroup_colors))
+                addRoleRows(section, level = 2)
+            }
             KakoPageSection.MAINTENANCE -> fillMaintenance()
             KakoPageSection.PAGES -> {
                 addRoleRows(section) { !it.name.startsWith(SECTION_ICON_PREFIX) }
@@ -666,6 +685,44 @@ class KakoUiSettingsFragment : Fragment() {
      * The WireGuard profile the two WireGuard pages of the tab manager open their tabs with.
      * A name, set once; only the name is stored.
      */
+    /** The access the file dialog needs, and the list of tags its search knows. */
+    private fun addFileRows() {
+        val context = requireContext()
+        val allowed = KakoFiles.allowed
+        addActionRow(
+            label = getString(R.string.kako_files_access),
+            description = getString(if (allowed) R.string.kako_files_access_on else R.string.kako_files_access_off),
+            descriptionColor = if (allowed) c(KakoSlot.NOTE) else c(KakoSlot.TEXT_ERROR),
+            iconRes = iconsR.drawable.mozac_ic_folder_24,
+            role = ForkIconRole.VIEW,
+            main = !allowed,
+            opens = true,
+        ) {
+            KakoFiles.openSettings(context)
+        }
+        val list = KakoTagStore.path
+        addValueRow(
+            label = getString(R.string.kako_files_tag_list),
+            value = list.substringAfterLast('/').ifEmpty { getString(R.string.kako_files_tag_list_none) },
+            iconRes = iconsR.drawable.mozac_ic_bookmark_24,
+            role = ForkIconRole.VIEW,
+            description = getString(R.string.kako_files_tag_list_desc),
+        ) {
+            if (KakoFiles.allowed) tagListPicker.launch(arrayOf("*/*")) else promptForAllFilesAccess()
+        }
+        if (list.isNotEmpty()) {
+            addActionRow(
+                label = getString(R.string.kako_files_tag_list_clear),
+                description = null,
+                iconRes = iconsR.drawable.mozac_ic_cross_24,
+                role = ForkIconRole.VIEW,
+            ) {
+                KakoTagStore.store(context, "")
+                rebuild()
+            }
+        }
+    }
+
     /** The sites that have a zoom of their own, and the list in which they are changed. */
     private fun addZoomRow() {
         addSubgroupHeader(getString(R.string.kako_subgroup_zoom))

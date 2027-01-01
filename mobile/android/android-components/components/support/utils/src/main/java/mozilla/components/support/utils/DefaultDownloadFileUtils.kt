@@ -140,6 +140,9 @@ class DefaultDownloadFileUtils(
         return try {
             if (directoryPath.isDefaultDownloadDirectory()) {
                 findInDefaultDownloadDirectory(fileName, directoryPath)
+            } else if (directoryPath.startsWith("/")) {
+                // Fork: a real directory, chosen in the app's own file dialog.
+                File(directoryPath, fileName).takeIf { it.exists() }?.let { Uri.fromFile(it) }
             } else {
                 findFileInSafDirectory(directoryPath, fileName)
             }
@@ -233,6 +236,9 @@ class DefaultDownloadFileUtils(
             if (DocumentsContract.isDocumentUri(context, fileUri)) {
                 deleteSafDocument(contentResolver, fileUri)
             } else if (directoryPath.isDefaultDownloadDirectory() && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                deleteLegacyFile(directoryPath, fileName)
+            } else if (fileUri.scheme == SCHEME_FILE) {
+                // Fork: a file in a real directory, which MediaStore cannot be asked to delete by its path.
                 deleteLegacyFile(directoryPath, fileName)
             } else {
                 deleteMediaStoreEntry(contentResolver, fileUri)

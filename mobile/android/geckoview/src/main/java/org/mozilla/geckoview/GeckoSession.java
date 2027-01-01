@@ -6407,6 +6407,9 @@ public class GeckoSession {
                   IntentUtils.traverseTreeUri(context, uris[0]).stream()
                       .map(f -> f.toGeckoBundle())
                       .toArray(GeckoBundle[]::new);
+            } else if ("file".equals(uris[0].getScheme())) {
+              // Fork: a directory chosen in the app's own file dialog is a real path.
+              filesInWebKitDirectory = IntentUtils.traverseDirectory(uris[0].getPath());
             }
           } catch (final OutOfMemoryError e) {
             Log.e(LOGTAG, "Cannot traverse child directories", e);

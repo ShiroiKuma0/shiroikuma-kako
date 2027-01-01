@@ -14,26 +14,21 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
-import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog as AppCompatAlertDialog
-import androidx.core.graphics.toColorInt
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import mozilla.components.compose.base.theme.ForkIconRole
 import org.mozilla.fenix.R
-import java.util.Locale
 import androidx.appcompat.R as appcompatR
 import com.google.android.material.R as materialR
 import mozilla.components.ui.icons.R as iconsR
@@ -205,92 +200,6 @@ private fun choiceRow(context: Context, label: CharSequence, typeface: Typeface,
         background = context.kakoRowRipple()
         setOnClickListener { onClick() }
     }
-
-/**
- * Color picker: a swatch grid, a hex field, and a "解除" (inherit again) action for
- * slots carrying an explicit override.
- */
-class KakoColorPickerDialog(
-    private val context: Context,
-    private val slot: KakoSlot,
-    private val onPicked: (Int?) -> Unit,
-) {
-    fun show() {
-        val current = KakoTheme.color(context, slot)
-
-        val hexField = EditText(context).apply {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
-            setText(String.format(Locale.ROOT, "#%08X", current))
-        }
-        KakoPills.editText(hexField, ownLine = true)
-
-        val grid = GridLayout(context).apply {
-            columnCount = SWATCH_COLUMNS
-            setPadding(context.dp(16), context.dp(8), context.dp(16), 0)
-        }
-
-        lateinit var dialog: AlertDialog
-        PRESETS.forEach { preset ->
-            grid.addView(
-                View(context).apply {
-                    background = GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(preset)
-                        setStroke(context.dp(2), KakoTheme.color(context, KakoSlot.DIALOG_BORDER))
-                    }
-                    layoutParams = GridLayout.LayoutParams().apply {
-                        width = context.dp(SWATCH_SIZE_DP)
-                        height = context.dp(SWATCH_SIZE_DP)
-                        setMargins(context.dp(6), context.dp(6), context.dp(6), context.dp(6))
-                    }
-                    setOnClickListener {
-                        dialog.dismiss()
-                        onPicked(preset)
-                    }
-                },
-            )
-        }
-
-        val content = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(grid)
-            addView(
-                hexField,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { setMargins(context.dp(24), context.dp(8), context.dp(24), context.dp(8)) },
-            )
-        }
-
-        dialog = kakoDialog(context, context.getString(slot.labelRes), ScrollView(context).apply { addView(content) })
-        dialog.setButton(AlertDialog.BUTTON_POSITIVE, context.getString(android.R.string.ok)) { _, _ ->
-            runCatching { hexField.text.toString().trim().toColorInt() }
-                .getOrNull()
-                ?.let(onPicked)
-        }
-        if (KakoTheme.isOverridden(context, slot)) {
-            dialog.setButton(AlertDialog.BUTTON_NEUTRAL, context.getString(R.string.kako_color_inherit)) { _, _ ->
-                onPicked(null)
-            }
-        }
-        dialog.show()
-    }
-
-    private companion object {
-        const val SWATCH_COLUMNS = 6
-        const val SWATCH_SIZE_DP = 40
-
-        // The swatches offered to pick from are data, not the colour of anything: they are
-        // what a role can be set to, and stay literal.
-        val PRESETS = listOf(
-            0xFF000000, 0xFF101010, 0xFF202020, 0xFF404040, 0xFF808080, 0xFFFFFFFF,
-            0xFFFFFF00, 0xFFFFD600, 0xFFFFC107, 0xFFFF9800, 0xFFFF5722, 0xFFF44336,
-            0xFFE91E63, 0xFF9C27B0, 0xFF673AB7, 0xFF3F51B5, 0xFF2196F3, 0xFF03A9F4,
-            0xFF00BCD4, 0xFF009688, 0xFF4CAF50, 0xFF8BC34A, 0xFFCDDC39, 0xFF795548,
-        ).map { it.toInt() }
-    }
-}
 
 /**
  * Font picker, sister-repo style: every option is rendered with its own typeface,

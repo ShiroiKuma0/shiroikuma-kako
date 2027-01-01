@@ -24,6 +24,8 @@ import org.mozilla.fenix.R
 import org.mozilla.fenix.e2e.SystemInsetsPaddedFragment
 import org.mozilla.fenix.ext.requireComponents
 import org.mozilla.fenix.ext.showToolbar
+import org.mozilla.fenix.kako.KakoFileContract
+import org.mozilla.fenix.kako.KakoFilePick
 import org.mozilla.fenix.nimbus.FxNimbus
 import org.mozilla.fenix.settings.scrollToPreferenceWithHighlight
 
@@ -35,7 +37,9 @@ class DownloadsSettingsFragment : PreferenceFragmentCompat(), SystemInsetsPadded
 
     @VisibleForTesting
     internal var launcher: ActivityResultLauncher<Uri?> =
-        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        registerForActivityResult(
+            KakoFileContract(ActivityResultContracts.OpenDocumentTree(), R.string.kako_files_for_downloads),
+        ) { uri ->
             handleSelectedDownloadDirectory(uri)
         }
 
@@ -63,6 +67,13 @@ class DownloadsSettingsFragment : PreferenceFragmentCompat(), SystemInsetsPadded
      */
     private fun handleSelectedDownloadDirectory(uri: Uri?) {
         val safeUri = uri ?: return
+
+        // Fork: the app's own file dialog gives a real path, which needs no permission of its own.
+        KakoFilePick.path(safeUri)?.let {
+            requireComponents.settings.downloadsDefaultLocation = it
+            updateDownloadsLocationSummary()
+            return
+        }
 
         val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         try {

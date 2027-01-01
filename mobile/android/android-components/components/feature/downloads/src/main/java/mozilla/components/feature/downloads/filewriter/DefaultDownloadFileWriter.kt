@@ -53,7 +53,15 @@ class DefaultDownloadFileWriter(
 
         val isUri = downloadWithUniqueFileName.directoryPath.startsWith(DownloadUtils.SCHEME_CONTENT)
 
-        if (shouldUseScopedStorage || isUri) {
+        // Fork: a directory chosen in the app's own file dialog is a plain path, which the access to
+        // all files lets the app write to directly. The public Downloads stays with MediaStore.
+        val isPlainPath = downloadWithUniqueFileName.directoryPath.let {
+            it.startsWith("/") && !it.isDefaultDownloadDirectory()
+        }
+
+        if (isPlainPath) {
+            useFileStreamLegacy(downloadWithUniqueFileName, append, block)
+        } else if (shouldUseScopedStorage || isUri) {
             useFileStreamScopedStorage(downloadWithUniqueFileName, append, block, onUpdateState)
         } else {
             useFileStreamLegacy(downloadWithUniqueFileName, append, block)

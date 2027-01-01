@@ -31,6 +31,7 @@ import mozilla.components.feature.prompts.consumePromptFrom
 import mozilla.components.support.base.feature.OnNeedToRequestPermissions
 import mozilla.components.support.base.feature.PermissionsFeature
 import mozilla.components.support.base.log.logger.Logger
+import mozilla.components.support.ktx.android.content.ForkFilePicker
 import mozilla.components.support.ktx.android.content.isPermissionGranted
 import mozilla.components.support.ktx.android.net.getFileName
 import mozilla.components.support.ktx.android.net.isUnderPrivateAppDirectory
@@ -90,7 +91,10 @@ internal class FilePicker(
         intent.apply {
             addCategory(Intent.CATEGORY_DEFAULT)
         }
-        container.startActivityForResult(intent, FOLDER_PICKER_ACTIVITY_REQUEST_CODE)
+        container.startActivityForResult(
+            ForkFilePicker.redirect(container.context, intent, ForkFilePicker.Purpose.PAGE_DIRECTORY),
+            FOLDER_PICKER_ACTIVITY_REQUEST_CODE,
+        )
     }
 
     /**
@@ -121,6 +125,13 @@ internal class FilePicker(
         if (intents.isNotEmpty()) {
             // Combine the intents together using a chooser.
             val lastIntent = intents.removeAt(intents.lastIndex)
+
+            // Fork: the app's own file dialog, which offers the capture intents itself.
+            ForkFilePicker.own?.invoke(container.context, lastIntent, ForkFilePicker.Purpose.PAGE_FILE)?.let { own ->
+                own.putExtra(EXTRA_INITIAL_INTENTS, intents.toTypedArray())
+                container.startActivityForResult(own, FILE_PICKER_ACTIVITY_REQUEST_CODE)
+                return
+            }
 
             val chooser =
                 Intent.createChooser(lastIntent, null).apply {
@@ -278,7 +289,13 @@ internal class FilePicker(
      */
     @VisibleForTesting
     internal fun onPermissionsDenied() {
-        if (canUseAndroidPhotoPicker()) {
+        // Fork: the app's own file dialog needs none of these permissions; only the camera and the
+        // recorder do, and they are then not offered.
+        val request = currentRequest as? File
+        if (request != null && ForkFilePicker.own?.invoke(container.context, Intent(), ForkFilePicker.Purpose.PAGE_FILE) != null) {
+            onPermissionsGranted(request)
+            currentRequest = null
+        } else if (canUseAndroidPhotoPicker()) {
             launchAndroidPhotoPicker()
         } else {
             // Nothing left to do. Consume / cleanup the requests.

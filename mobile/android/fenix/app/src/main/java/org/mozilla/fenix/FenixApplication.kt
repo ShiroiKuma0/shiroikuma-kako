@@ -189,6 +189,10 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
             // Fork: lay the colour roles over the colour resources upstream's XML names, for
             // this application and for every activity before it is created.
             org.mozilla.fenix.kako.KakoPalette.install(this)
+            // Every picker of files and directories is the app's own dialog.
+            org.mozilla.fenix.kako.KakoFilePick.install()
+            org.mozilla.fenix.kako.KakoShareActivity.install()
+            org.mozilla.fenix.kako.KakoTagStore.load(this)
             org.mozilla.fenix.kako.KakoScreenView.install(this)
             // Fork: listen for the browser-action menus extensions register before
             // anything can start the engine -- a publish sent while nothing is
