@@ -7,6 +7,14 @@ adopted `FIREFOX_*_RELEASE` tag, and one tag covers both products. Newest on top
 release has the fork’s changes under “白い熊 火狐” and, where it adopts a new Firefox
 version, what upstream brings under “Upstream Firefox”.
 
+## Unreleased
+
+### 白い熊 火狐
+
+- **Violet is out of the swatches of the share pill editor** (Android); eight stay. A pill that has it keeps it.
+- **A mail with a fixed receiver can go to a direct target too**, when it carries a file or a text: the
+  file with its own type, else the text, never the address.
+
 ## 162.0.2+017 — 2026-12-31
 
 ### 白い熊 火狐

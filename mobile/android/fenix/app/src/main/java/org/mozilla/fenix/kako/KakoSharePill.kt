@@ -90,7 +90,7 @@ internal val KAKO_SHARE_GLYPHS: Map<String, ImageVector> = linkedMapOf(
 
 /** The colours the editor offers after "Own colours", as data; the last swatch opens the picker. */
 internal val KAKO_SHARE_COLORS =
-    listOf(0xFF3399FF, 0xFFFFFF00, 0xFF8C8C00, 0xFFFF2222, 0xFFFF8800, 0xFF33DD33, 0xFF00DDEE, 0xFFAA66FF, 0xFFFFFFFF).map { it.toInt() }
+    listOf(0xFF3399FF, 0xFFFFFF00, 0xFF8C8C00, 0xFFFF2222, 0xFFFF8800, 0xFF33DD33, 0xFF00DDEE, 0xFFFFFFFF).map { it.toInt() }
 
 // The badge: the part of the icon's place it takes, and what the icon leaves for it.
 private const val BADGE = 0.54f

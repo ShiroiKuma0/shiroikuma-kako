@@ -326,9 +326,12 @@ private fun apps(context: Context, send: Intent): List<KakoShareTarget> {
 private fun target(context: Context, link: KakoShareLinks.Link) =
     KakoShareTarget(link.key, link.name, runCatching { painter(context.packageManager.getApplicationIcon(link.app)) }.getOrNull(), link = link)
 
-// A mail that has its receiver already goes to no other.
-private fun links(context: Context, send: Intent): List<KakoShareTarget> =
-    if (send.hasExtra(Intent.EXTRA_EMAIL)) emptyList() else KakoShareLinks.links(context).map { target(context, it) }
+// A mail with a fixed receiver goes to a direct target too, by its file or its text and never with the
+// address; an empty one has nothing to give.
+private fun links(context: Context, send: Intent): List<KakoShareTarget> {
+    val empty = !send.hasExtra(Intent.EXTRA_STREAM) && send.getCharSequenceExtra(Intent.EXTRA_TEXT).isNullOrBlank()
+    return if (empty && send.hasExtra(Intent.EXTRA_EMAIL)) emptyList() else KakoShareLinks.links(context).map { target(context, it) }
+}
 
 // ---------------------------------------------------------------------- the list
 

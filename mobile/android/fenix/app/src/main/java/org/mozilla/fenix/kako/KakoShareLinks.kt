@@ -256,7 +256,12 @@ object KakoShareLinks {
         }
         val file = if (stream == null) textFile(context, send.getStringExtra(Intent.EXTRA_SUBJECT), send.getStringExtra(Intent.EXTRA_TEXT).orEmpty()) else null
         val uri = stream ?: FileProvider.getUriForFile(context, "${context.packageName}.feature.downloads.fileprovider", file!!)
-        val type = if (file == null) send.type ?: "*/*" else if (file.extension == "html") "text/html" else "text/plain"
+        val type = when {
+            file != null -> if (file.extension == "html") "text/html" else "text/plain"
+            // The type of a mail is that of the letter, not of the file in it.
+            send.hasExtra(Intent.EXTRA_EMAIL) -> context.contentResolver.getType(uri)
+            else -> send.type
+        } ?: "*/*"
         val intent = sending(context, link, uri, type) ?: return false
         // The transfer may outlive the window it began in, and with it the right to read.
         runCatching { context.grantUriPermission(link.app, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
