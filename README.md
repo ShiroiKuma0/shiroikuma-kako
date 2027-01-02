@@ -10,7 +10,7 @@ A fork of [Mozilla Firefox](https://github.com/mozilla-firefox/firefox) (release
 
 Installs **side-by-side** with stock Firefox/Beta/Nightly: app id `shiroikuma.kako` on Android, package `shiroikuma-kako` with its own `~/.mozilla/kako` profile on the desktop.
 
-**📥 Latest release: [`162.0.2+013`](https://github.com/ShiroiKuma0/shiroikuma-kako/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-kako/releases)
+**📥 Latest release: [`162.0.2+018`](https://github.com/ShiroiKuma0/shiroikuma-kako/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-kako/releases)
 
 </div>
 
@@ -82,6 +82,20 @@ to drag to any whole percent from 30 to 400, and −, + and Reset beside it. The
 as you drag. It is laid out anew at the chosen size rather than merely magnified, the browser keeps it
 for that site, and every other site stays as it is. The UI settings list all sites that have
 a zoom of their own, and the backup carries them.
+
+---
+
+## 📂 One file dialog, one share dialog
+
+On Android, a file is picked in the browser's **own dialog**, whoever asks: a web page's
+upload field, the download directory, an extension, a font, a backup. It has five looks,
+sorting, the directories used last, and a search by name, tag or regular expression. It
+needs the access to all files; without that, Android's picker opens as before.
+
+Sharing has a dialog of its own too. Every app is a pill that can be dragged into place,
+hidden, or given another name, icon and colour. **Direct targets** go straight to a paired
+device or one Jami chat, without a stop in between. Copy, print, "Save as PDF" and the
+devices of your account sit in the same list.
 
 ---
 
